@@ -71,12 +71,12 @@ const Pl = 30,
   Hl = {
     normal: {},
     fire: { grass: 2, ice: 2, steel: 2, fire: 0.5, rock: 0.5 },
-    ice: { grass: 2, rock: 2, fire: 0.5, ice: 0.5, steel: 0.5 },
+    ice: { grass: 2, rock: 2, dark: 2, fire: 0.5, ice: 0.5, steel: 0.5 },
     grass: { rock: 2, dark: 2, fire: 0.5, grass: 0.5, steel: 0.5 },
-    rock: { fire: 2, ice: 2, steel: 0.5 },
+    rock: { fire: 2, ice: 2, steel: 2 },
     steel: { ice: 2, rock: 2, fire: 0.5, steel: 0.5 },
     dark: { ghost: 2, fire: 2, dark: 0.5 },
-    ghost: { ghost: 2, grass: 2, normal: 2, dark: 0.5 },
+    ghost: { ghost: 2, normal: 2, dark: 0.5 },
   };
 function He(e, t) {
   let n = 1;

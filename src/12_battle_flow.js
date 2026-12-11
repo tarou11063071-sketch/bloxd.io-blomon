@@ -272,6 +272,10 @@ function B(e, t, n, o, s, a) {
   const r = typeof s == "string" ? [{ str: s }] : s;
   e.w[t] = { k: "t", x: n, y: o, p: r, s: a || 0.3, d: e.P.D - 0.14 };
 }
+// UI部品: Bloxd.io 実在アイテムのアイコン(アイテム実体を表示。画面を閉じる/更新で必ず消去)
+function uiIcon(e, t, n, o, s, a) {
+  s && (e.w[t] = { k: "i", x: n, y: o, item: s, size: a || 0.5, d: e.P.D - 0.14 });
+}
 function Ps(e, t, n, o, s, a) {
   n && j[n] && (e.figs[t] = { k: n, x: o, y: s, h: a });
 }
@@ -314,6 +318,7 @@ function va(e) {
 function Wf(e, t) {
   const n = t.d / To;
   if (t.k === "b") return Rr(e, t.x, t.y + ut.boxDy * t.h, t.d);
+  if (t.k === "i") return g(Rr(e, t.x, t.y, t.d), [0, -0.2, 0]);
   const o = Rr(e, t.x, t.y, t.d);
   return g(o, [0, -(ut.lblDy + 0.6 * t.s * n * ut.txt), 0]);
 }
@@ -333,11 +338,27 @@ function Cs(e, t) {
     (!i || i.k !== r.k) && (z0(r), delete s[a]);
   }
   for (const a in t.w) {
-    const r = t.w[a],
-      i = s[a],
+    const r = t.w[a];
+    let i = s[a];
+    const
       c = Wf(t.P, r),
       f = c.map((u) => u.toFixed(3)).join(",");
-    if (r.k === "b") {
+    if (r.k === "i") {
+      const u = r.item + "|" + r.size;
+      if (i && (i.sig !== u || api.now() - i.t0 > 24e4)) (z0(i), delete s[a], (i = null));
+      if (!i) {
+        const h = p(() =>
+          api.createItemDrop(c[0], c[1], c[2], r.item, 1, !1, {}, 29e4, null, {
+            doPhysics: !1,
+            size: r.size,
+          }),
+        );
+        if (h == null) continue;
+        (Ic(h), zr(e, h), (s[a] = { k: "i", id: h, sig: u, X: f, t0: api.now() }));
+        continue;
+      }
+      i.X !== f && (p(() => api.setPosition(i.id, c[0], c[1], c[2])), (i.X = f));
+    } else if (r.k === "b") {
       const u = JSON.stringify(va(r));
       if (!i) {
         let h = p(() => api.attemptCreateMeshEntity("Box", va(r), "", { doPhysics: !1 }, e));
@@ -387,7 +408,10 @@ function Cs(e, t) {
   ((o.P = t.P), (o.hits = t.hits), (o.figWant = t.figs), (n.ui = o), _0(e));
 }
 function z0(e) {
-  e && e.id !== null && e.id !== void 0 && p(() => api.deleteMeshEntity(e.id));
+  e &&
+    e.id !== null &&
+    e.id !== void 0 &&
+    p(() => (e.k === "i" ? api.deleteItemDrop(e.id) : api.deleteMeshEntity(e.id)));
 }
 function Bo(e) {
   const t = T[e];
@@ -564,9 +588,27 @@ function Yf(e, t, n, o) {
     d = un - Ha;
   if (
     (N(e, "nA", h, 9.55, m, 0.56, O.navy, 1),
-    B(e, "nAt", h, 9.55, [{ str: Ro(s), b: 1 }], 0.32),
+    B(
+      e,
+      "nAt",
+      h,
+      9.55,
+      nameSegs(Ro(s), titleOf(t, n)),
+      ae((titleOf(t, n) ? "「」 " + R(s, titleOf(t, n)) : "") + Ro(s), 0.32, m * 1.5),
+    ),
     N(e, "nB", (7.5 + un) / 2, 9.55, un - 7.5, 0.56, O.navy, 1),
-    B(e, "nBt", (7.5 + un) / 2, 9.55, [{ str: Yn(t, 1 - n), b: 1 }], 0.32),
+    B(
+      e,
+      "nBt",
+      (7.5 + un) / 2,
+      9.55,
+      nameSegs(Yn(t, 1 - n), titleOf(t, 1 - n)),
+      ae(
+        (titleOf(t, 1 - n) ? "「」 " + R(s, titleOf(t, 1 - n)) : "") + Yn(t, 1 - n),
+        0.32,
+        (un - 7.5) * 1.5,
+      ),
+    ),
     a.forEach((_, K) => {
       const le = j0(K),
         fe = i.indexOf(K),
@@ -730,8 +772,9 @@ function Yf(e, t, n, o) {
       }));
   }
   const x = i.length,
-    C = x === Ke;
-  (N(e, "ok", h, 1.55, m, 1, c ? O.none : o === We ? O.btnHi : C ? O.btnOk : O.btn, 1, We),
+    NEED = Math.min(Ke, a.length),
+    C = x >= NEED;
+  (N(e, "ok", h, 1.55, m, 1, c ? O.none : !C ? O.moveOff : o === We ? O.btnHi : O.btnOk, 1, We),
     B(
       e,
       "okt",
@@ -741,7 +784,9 @@ function Yf(e, t, n, o) {
         {
           str: c
             ? "けってい ずみ"
-            : `${x}/${Ke}  ${C ? "これで けってい！" : "せんしゅつ かんりょう"}`,
+            : C
+              ? `${x}/${NEED}  これで けってい！`
+              : `${x}/${NEED}  あと ${NEED - x}たい えらんでね`,
           b: 1,
           c: c ? be : so,
         },

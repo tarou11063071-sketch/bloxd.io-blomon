@@ -477,6 +477,7 @@ function pu(e, t, n, o) {
   ((c.mode = n),
     (c.pt = a),
     (c.names = [Ro(e), Ro(t)]),
+    (c.titles = [achTitle(e), achTitle(t)]),
     (o.b = c),
     (ie[e] = c),
     (ie[t] = c),
@@ -495,7 +496,8 @@ function pu(e, t, n, o) {
       ),
     );
   }
-  X0(`${ro[n]}：${c.names[0]} vs ${c.names[1]} が はじまった！（かんせんできます）`);
+  (p(() => announceTitles(c)),
+    X0(`${ro[n]}：${c.names[0]} vs ${c.names[1]} が はじまった！（かんせんできます）`));
 }
 function Ro(e) {
   return p(() => api.getEntityName(e)) || "プレイヤー";
@@ -668,6 +670,7 @@ function bu(e) {
     (c.mode = "rank"),
     (c.bot = { name: ku(), rp: a }),
     (c.names = [Ro(e), c.bot.name]),
+    (c.titles = [achTitle(e), null]),
     (c.botReadyAt = api.now() + 12e3 + Math.floor(Math.random() * 16e3)),
     (t.b = c),
     (ie[e] = c),
@@ -678,6 +681,7 @@ function bu(e) {
 ：${c.bot.name}（${_t(a)}） と たいせん！ あなたは ${ls[0]}（みなみがわ）  ${qe[gt].name}`,
       { color: "#facc15" },
     ),
+    p(() => announceTitles(c)),
     X0(`${ro.W}：${c.names[0]} vs ${c.names[1]} が はじまった！（かんせんできます）`));
 }
 function tc(e) {

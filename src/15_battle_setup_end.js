@@ -366,6 +366,18 @@ function wc(e, t) {
       !Xe(e) &&
       (b(I(s), 0.5, l.we, l.ye, 25, 0.25, 0.6, 3), (e.Ut = { m: s, t: 0 }));
   } else if (t === We) {
+    // 3たい(てもちが 3たい みまんなら ぜんいん)えらぶまで「けってい」できない
+    const need = Math.min(Ke, e.J[$].length);
+    if (n.length < need) {
+      (p(() => api.playSound(Ve(e), S.cursor, 0.5, 0.6)),
+        ft(e, [
+          {
+            str: `${need}たい すべて えらんでから けっていしてね（あと ${need - n.length}たい）`,
+            style: { color: "#f87171" },
+          },
+        ]));
+      return;
+    }
     if (!e.pvp && !(e.bot && api.now() < (e.botReadyAt || 0))) {
       Ds(e);
       return;
@@ -709,6 +721,11 @@ function Wu(e) {
     Is(e);
     return;
   }
+  // チュートリアルの さいしょの バトルは あいてを 1たい たおした じてんで クリア
+  if (e.tut && Xn(e.J[1]).length < e.J[1].length && Xn(e.J[0]).length > 0) {
+    ((e.Me = !0), (e.Fe = 0), Is(e));
+    return;
+  }
   const t = [0, 1].map((o) => Xn(e.J[o]).length === 0);
   if (t[0] || t[1]) {
     ((e.Me = !0), (e.Fe = t[0] && t[1] ? -1 : t[0] ? 1 : 0), Is(e));
@@ -770,7 +787,7 @@ function Sc(e) {
           f === n ? (s[f].win = (s[f].win || 0) + 1) : (s[f].lose = (s[f].lose || 0) + 1));
     }
   }
-  p(() => vh(e));
+  (p(() => achBattle(e)), p(() => vh(e)));
   for (const o of Ye(e)) {
     const s = ve(e, o),
       a = W(s);
@@ -1043,6 +1060,7 @@ function Qu() {
     have: t,
     party: t.slice(),
     items: Kc(),
+    lc: 0,
     _new: !0,
   };
 }
@@ -1103,6 +1121,7 @@ function W(e) {
     (t.party = t.party
       .filter((s, a) => t.owned[s] && mn(t, s) && t.party.indexOf(s) === a)
       .slice(0, We)),
+    initFeatureData(t),
     (t._parts = o),
     (Ft[e] = t),
     t
@@ -1125,6 +1144,7 @@ function Xu(e) {
         ? [rt.indexOf(s.nature), s.ability, r, s.moves, s.item]
         : [rt.indexOf(s.nature), s.ability, r, s.moves]);
   }
+  syncPreset(e);
   const n = {
     v: 2,
     c: e.coins,
@@ -1138,6 +1158,12 @@ function Xu(e) {
     e.pt && (n.r = e.pt),
     e.lang === "ja" && (n.l = "ja"),
     (e.rp || e.win || e.lose) && (n.k = [e.rp || 0, e.win || 0, e.lose || 0]),
+    Array.isArray(e.presets) &&
+      ((n.pp = e.presets.map((s) => s.join(",")).join("|")), e.pi && (n.pi = e.pi)),
+    e.ach && e.ach.length && (n.ac = e.ach.join(",")),
+    e.achEq && (n.ae = e.achEq),
+    e.sk && e.sk.some((s) => s) && (n.sk = e.sk),
+    e.lc && (n.lc = 1),
     (n.t = e.tut ? 1 : 0),
     e.tutStep && (n.ts = e.tutStep),
     Array.isArray(e.have) && (n.h = e.have.join(",")),
@@ -1186,5 +1212,11 @@ function e1(e) {
     win: Number(n[1]) || 0,
     lose: Number(n[2]) || 0,
     lang: e.l === "ja" ? "ja" : "en",
+    lc: e.lc ? 1 : e.t === 0 ? 0 : 1,
+    pp: typeof e.pp == "string" ? e.pp.split("|").map((s) => s.split(",").filter(Boolean)) : void 0,
+    pi: Number(e.pi) || 0,
+    ach: typeof e.ac == "string" ? e.ac.split(",").filter(Boolean) : [],
+    achEq: typeof e.ae == "string" && e.ae ? e.ae : null,
+    sk: Array.isArray(e.sk) ? e.sk.map((s) => Number(s) || 0) : [0, 0, 0, 0, 0],
   };
 }

@@ -656,7 +656,7 @@ function If(e) {
   }
   return (
     t.push({
-      str: `F ${e.orders[$].length === Ke ? "せんしゅつ かんりょう！" : "せんしゅつ かんりょう（" + e.orders[$].length + "/" + Ke + "）"}
+      str: `F ${e.orders[$].length >= Math.min(Ke, e.J[$].length) ? "せんしゅつ かんりょう！" : "あと " + (Math.min(Ke, e.J[$].length) - e.orders[$].length) + "たい えらぶと けってい できる（" + e.orders[$].length + "/" + Ke + "）"}
 あいて：${e.J[1 - $].map((n, o) => o + 1 + n.name).join(" ")}
 ◎ゆうり ○ややゆうり －ごかく △ややふり ×ふり`,
       style: { color: "#94a3b8" },

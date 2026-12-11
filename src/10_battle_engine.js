@@ -11,22 +11,25 @@ function w0(e, t, n) {
         ne[s].orb &&
         !o.status &&
         !Cn(o, ne[s].orb) &&
-        (M(e, `${H(o)}の ${Mo(s)}が はたらいた！`), An(e, o, ne[s].orb, o, !1));
+        (xo(e, o), M(e, `${H(o)}の ${Mo(s)}が はたらいた！`), An(e, o, ne[s].orb, o, !1));
       continue;
     }
     (s === "apple" &&
       o.hp < o.F &&
       ((o.hp = Math.min(o.F, o.hp + Math.max(1, J(o.F / 16)))),
+      xo(e, o),
       U(e, ia(o), o, o.ne),
       re(e, o),
-      M(e, `${H(o)}は りんごで すこし かいふくした！`)),
+      M(e, `${H(o)}は さくらんぼで すこし かいふくした！`)),
       s === "rotten" &&
         (o.G.indexOf("ghost") >= 0 || o.G.indexOf("dark") >= 0
           ? o.hp < o.F &&
             ((o.hp = Math.min(o.F, o.hp + Math.max(1, J(o.F / 16)))),
+            xo(e, o),
             re(e, o),
             M(e, `${H(o)}は くさったにくで かいふくした！`))
           : ((o.hp -= Math.min(o.hp, Math.max(1, J(o.F / 8)))),
+            xo(e, o),
             re(e, o),
             M(e, `${H(o)}は くさったにくで ダメージを うけた！`),
             ot(e, o))),
@@ -75,7 +78,7 @@ function An(e, t, n, o, s) {
           (t.status = null),
           (t.It = 0),
           xo(e, t),
-          M(e, `${H(t)}は きんのインゴットで ${ns[n]}を なおした！`)),
+          M(e, `${H(t)}は 牛乳で ${ns[n]}を なおした！`)),
         !0);
 }
 function xf(e, t) {
@@ -705,17 +708,20 @@ dy" &&
         n.hp > 0 &&
         he(o) === "helmet" &&
         ((n.hp -= Math.min(n.hp, Math.max(1, J(n.F / 6)))),
+        xo(e, o),
         re(e, n),
-        M(e, `${H(n)}は ゴツゴツいしで きずついた！`)),
+        M(e, `${H(n)}は ごつごつメットで きずついた！`)),
       he(n) === "coin" &&
         n.hp > 0 &&
         n.hp < n.F &&
         ((n.hp = Math.min(n.F, n.hp + Math.max(1, J(u / 8)))),
+        xo(e, n),
         re(e, n),
         M(e, `${H(n)}は こがねのコインで すこし かいふくした！`)),
       he(n) === "lifeorb" &&
         n.hp > 0 &&
         ((n.hp -= Math.min(n.hp, Math.max(1, J(n.F / 10)))),
+        xo(e, n),
         re(e, n),
         M(e, `${H(n)}は きんのけんで いのちを けずった！`)),
       he(o) === "policy" &&

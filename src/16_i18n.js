@@ -12,6 +12,7 @@ function Fa(e, t, n) {
 function ze(e) {
   const t = Ft[e];
   if (!t) return;
+  p(() => achCheck(e));
   const n = Xu(t),
     o = n.o,
     s = [];
@@ -2461,18 +2462,18 @@ Foe: choosing…",
   バトル: "Battle",
 }),
   Object.assign(ja, {
+    さくらんぼ: "Cherry",
     りんご: "Apple",
-    スイカのかけら: "Melon Slice",
     くさったにく: "Rotten Flesh",
     てつのむねあて: "Iron Chestplate",
     かたいダイヤ: "Hard Diamond",
-    ゴツゴツいし: "Rugged Stone",
-    きんのインゴット: "Gold Bar",
+    ごつごつメット: "Rugged Helmet",
+    牛乳: "Milk",
     しろいブロック: "White Block",
-    どろんこブーツ: "Mud Boots",
+    あつぞこブーツ: "Thick-Soled Boots",
     すなけむり: "Sand Veil Dust",
     ナイトのけん: "Knight Sword",
-    ムーンストーンオーブ: "Moonstone Orb",
+    ムーンストーン: "Moonstone",
     かぜきりのや: "Wind Arrow",
     きんのけん: "Gold Sword",
     たつじんのけん:
@@ -2480,20 +2481,20 @@ Foe: choosing…",
 Expert Sword",
     カエデのまるた: "Maple Log",
     ひのたま: "Fireball",
-    せんせいのつるぎ: "Moonstone Sword",
+    せんせいのつるぎ: "Swift Sword",
     いしのおの: "Stone Axe",
     こがねのコイン: "Gold Coin",
-    じゅくしたマンゴー: "Ripe Mango",
+    じゅくしたココナッツ: "Ripe Coconut",
     こおりのたま: "Iceball",
-    こむぎのタネ: "Wheat Seeds",
+    こむぎ: "Wheat",
     たいまつ: "Torch",
     ゆきだま: "Snowball",
     カエデのは: "Maple Leaves",
     こいし: "Pebble",
     てつのぼう: "Iron Bar",
-    くろいブロック: "Black Block",
+    こくようせき: "Obsidian",
     ほね: "Bone",
-    ムーンストーン: "Moonstone",
+    ムーンストーンオーブ: "Moonstone Orb",
     てんきのいし: "Weather Stone",
     ガラスのかけら: "Glass Shard",
     どくのくすり: "Poison Potion",
@@ -2561,27 +2562,25 @@ er lasts 5 turns.",
 Poisons the holder at the end of the turn.",
     "ターンの おわりに じぶんが やけどに なる。": "Burns the holder at the end of the turn.",
     "{0}タイプの わざの いりょくが 1.2ばい。": "{0}-type moves get x1.2 power.",
-    "{0}は スイカのかけらを たべて かいふくした！": "{0} ate its Melon Slice and recovered!",
-    "{0}は じゅくしたマンゴーを たべた！":
-      "\
-{0} ate its Ripe Mango!",
-    "{0}は りんごで すこし かいふくした！": "{0} restored a little HP with its Apple!",
+    "{0}は りんごを たべて かいふくした！": "{0} ate its Apple and recovered!",
+    "{0}は じゅくしたココナッツを たべた！": "{0} ate its Ripe Coconut!",
+    "{0}は さくらんぼで すこし かいふくした！": "{0} restored a little HP with its Cherry!",
     "{0}は くさったにくで かいふくした！": "{0} recovered with its Rotten Flesh!",
     "{0}は くさったにくで ダメージを うけた！": "{0} was hurt by its Rotten Flesh!",
     "{0}の {1}が はたらいた！": "{0}'s {1} activated!",
     "{0}は せんせいのつるぎで すばやく うごいた！":
       "\
-{0} moved quickly thanks to its Moonstone Sword!",
+{0} moved quickly thanks to its Swift Sword!",
     "{0}は てつのむねあての せいで へんかわざが だせない！":
       "{0} can't use status moves because of its Iron Chestplate!",
     "{0}は かたいダイヤで もちこたえた！": "{0} hung on using its Hard Diamond!",
-    "{0}は ゴツゴツいしで きずついた！": "{0} was hurt by the Rugged Stone!",
+    "{0}は ごつごつメットで きずついた！": "{0} was hurt by the Rugged Helmet!",
     "{0}は こがねのコインで すこし かいふくした！":
       "\
 {0} restored a little HP with its Gold Coin!",
     "{0}は きんのけんで いのちを けずった！": "{0} lost some HP to its Gold Sword!",
     "{0}の こおりのたまが はじけた！": "{0}'s Iceball burst!",
-    "{0}は きんのインゴットで {1}を なおした！": "{0} cured its {1} with its Gold Bar!",
+    "{0}は 牛乳で {1}を なおした！": "{0} cured its {1} with its Milk!",
     "{0}は しろいブロックで のうりょくを もとに もどした！":
       "{0} restor\
 ed its stats with its White Block!",
@@ -2766,6 +2765,7 @@ Tutorial complete! You got {0} coins. Try a CPU Battle, or power up your party i
       "Failed to sa\
 ve your data. Please tell us with the bug report button.",
   }));
+Object.assign(ja, I18N_EXTRA);
 const No = new Map(),
   ei = [],
   Rs = /[぀-ヿ一-鿿！-～]/;

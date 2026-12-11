@@ -13,7 +13,8 @@ Bloxd.io 用ポケモン風バトルゲーム(ブロックモンスター)のワ
 ```bash
 npm install          # 初回のみ (acorn / prettier / terser)
 node build.js        # src/*.js -> dist_world_code.js (結合 → terser(空白除去のみ) → 約400文字で CRLF 改行 → 構文チェック)
-node tools/verify.js # 元の blomon.js と構文木(AST)が一致するか検証(初期分割時の整合確認用)
+node tools/verify.js # 元の blomon.js と構文木(AST)が一致するか検証(初期分割時用。機能追加後は差分が出て当然)
+node tools/smoke.js  # モックapiで dist を動かす簡易テスト("no errors" が出ればOK)
 ```
 - Bloxd.io には **`dist_world_code.js` の中身をそのまま貼り付ける**。
 - `build.js` は `src/NN_*.js` を **ファイル名の番号順** に結合し `(()=>{ ... })();` で包む。名前変更(mangle)や最適化はしない。
@@ -38,14 +39,27 @@ node tools/verify.js # 元の blomon.js と構文木(AST)が一致するか検�
 | 13_matchmaking_session | プレイヤーDB、マッチング(`matchmakeToVariation`)、パーティ検証、開始処理 |
 | 14_data_trainers | NPC/ランク用パーティデータ `X` |
 | 15_battle_setup_end | バトル準備(Mob召喚)、終了 `Is`、プロフィール `W` |
-| 16_i18n | 日→英翻訳辞書 `ja`、セーブ処理(`api.log "Bromon save error"`) |
+| 16_0_i18n_extra | 追加機能の翻訳 `I18N_EXTRA`(日→英)。16_i18n の辞書コンパイル前に `Object.assign(ja, I18N_EXTRA)` で合流 |
+| 16_i18n | 日→英翻訳辞書 `ja`、セーブ処理 `ze`(`api.log "Bromon save error"`) |
 | 17_ui_core | UI基盤(middle text / パネル描画)、ホーム画面、ショップ基盤 |
 | 18_ui_screens | てもち・図鑑・スカウト・ランキング・ショップ等の各画面 |
 | 19_tutorial | チュートリアル(`Di` 定義、`Zo` イベント通知、`Ii` タイルクリック) |
 | 20_home_training | ホーム操作・育成(トレーニング) |
+| 22_features | 追加機能: 実績/称号 `ACH`、マイパーティ3枠(`partySwitch`)、言語選択/称号画面(`langScreen`,`titleScreen`)。フック代入(21)より後だが関数宣言のみなので順序問題なし |
 | 21_world_hooks | Bloxd フック代入(`tick`, `playerCommand`, `onPlayerClick`, `onPlayerClickUp`, `onPlayerPressedButton`, `onPlayerSelectInventorySlot`, `onPlayerJoin`) |
 
 分割は「最上位文の連続範囲」で機械的に行ったため、境界付近には隣接機能の関数が混ざることがある。機能に合わせてファイル間で関数を移すのは自由だが、上記の順序依存に注意し、移動後は `node build.js` を必ず通すこと。
+
+## 追加機能メモ(コンテンツ更新)
+- **持ち物 35種** `09_data_items.js` の `ne`。**キー(apple, melon, goldbar…)は保存データと互換のため変えない**。`name`/`icon`(Bloxd.io 実在アイテム名)/`a`(説明)だけ変える。`icon` が不正だと `api.createItemDrop` が失敗しアイコンが出ない(`p()`で握りつぶされる)。
+- **アイコン表示**: UI部品 `uiIcon(s, key, x, y, itemName, size)`(12_battle_flow)。`Cs` が item drop を生成し、画面更新/退出時(`z0`/`Bo`)に必ず削除、24秒超で作り直す。
+- **持ち物の装備UI** `bi(e,"hold",mon)`: 画面下にてもち帯(`holdPanel`/`holdMons`)。アイテムを1クリックで装備/外す/入れ替え(`vi`)。
+- **発動演出** `xo(e, mon)`(09_data_items): 粒子 + アイテム実体を `Qt` で出し、14フレーム後に `Pt` で消す(寿命1.8秒も設定)。
+- **プロフィール拡張**(15_battle_setup_end の `Xu`/`e1`/`W`): `pp`=パーティ3枠, `pi`, `ac`=獲得称号, `ae`=装備称号, `sk`=[連勝,最大連勝,勝利数,ノーダメ勝利,ぎりぎり勝利], `lc`=言語選択済み。DB容量に注意(主プロフィールは短い文字列で保存)。
+- **称号**: `achCheck`(`ze` 冒頭で毎回判定)、`achBattle`(`Sc` から勝敗反映)、見せ合い画面ヘッダは `nameSegs`/`titleOf`(12_battle_flow `Yf`)。
+- **its画面モード**: `shop`/`hold`/`title`/`lang`(`Si` で描画, `eh` でクリック, `featClick` が title/lang を処理)。新モードは `hl`(19_tutorial) と tick の分岐(17_ui_core)にも足す。
+- 初回参加: `fl`(19_tutorial) が `lc` 未設定なら `langSelect` → 選択後 `sr[pid]` で tutorial 開始。tutorial 最初のバトルは相手1体撃破で勝利(`Wu`, `e.tut`)。選出は `Math.min(3, 手持ち)` 体そろうまで「けってい」不可(`wc`)。
+- 翻訳が必要な文字列は `16_0_i18n_extra.js` に日本語キーで追加(動的部分は `{0}`)。辞書にない日本語はそのまま日本語で出る。
 
 ## Bloxd.io API の制約・作法(このコードが前提としているもの)
 - ワールドコードは **1 ファイルの単一スクリプト**。`import`/`require`/外部ファイル/`fetch`/`setTimeout`/`Date` は使えない。時間は `api.now()` とフックの `tick` カウンタ(`oe`)で管理する。

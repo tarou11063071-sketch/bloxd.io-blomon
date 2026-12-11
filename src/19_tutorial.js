@@ -26,6 +26,7 @@ const Bi = 150,
       title: "チュートリアル 3/8：勝ち負けの ルール",
       lines: [
         "あいての 3たいを ぜんぶ たおせば 勝ち（こうさんも できる）。",
+        "この チュートリアルの バトルだけは あいてを 1たい たおせば クリア！",
         "とくせい・じょうたいいじょう（やけど・どく・まひ・こおり・ねむり）・てんき（かいせい・ゆき・すなあらし・まんげつ）が 勝負の カギ。",
         "勝つと コインが もらえる。さいごまで たたかおう！",
       ],
@@ -120,6 +121,10 @@ function Kt(e, t) {
 function fl(e) {
   const t = W(e);
   if (ie[e]) return;
+  if (!t.lc) {
+    langSelect(e);
+    return;
+  }
   ((t.tut = 0), Kt(e, "pick"), Er(e, Ao[0].id));
   const n = ie[e];
   n ? (n.tut = !0) : Kt(e, "scout");
@@ -187,6 +192,8 @@ function hl(e) {
     (e.homeScreen === "dex" ||
       e.homeScreen === "shop" ||
       e.homeScreen === "hold" ||
+      e.homeScreen === "title" ||
+      e.homeScreen === "lang" ||
       e.homeScreen === "scout" ||
       e.homeScreen === "ranking")
   );
@@ -231,6 +238,14 @@ function Ii(e, t) {
   }
   if (t === "dex") {
     E1(e);
+    return;
+  }
+  if (t === "party") {
+    partyCycle(e);
+    return;
+  }
+  if (t === "title") {
+    (G(e, S.click, 1.2), bi(e, "title"));
     return;
   }
   if (t === "shop") {
@@ -297,6 +312,7 @@ function $h(e, t) {
     }
     return !!n.trainSub;
   }
+  if (t === "h_party" || t === "b_party") return (partyCycle(e), !0);
   const o = { b_left: 0, b_right: 1, b_up: 2, b_down: 3, b_toggle: 4, b_train: 5, b_page: 6 };
   if (n.homeScreen === "box" && o[t] !== void 0) return (wl(e, o[t]), !0);
   if (

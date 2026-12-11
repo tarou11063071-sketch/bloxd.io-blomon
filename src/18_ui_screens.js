@@ -1105,6 +1105,8 @@ function Si(e) {
   const t = T[e],
     n = t && t.its;
   if (!n || t.homeScreen !== n.mode) return;
+  if (n.mode === "title") return titleScreen(e, t, n);
+  if (n.mode === "lang") return langScreen(e, t, n);
   const o = W(e),
     s = xs(n.P);
   (N(s, "bg", 3.75, 5, 17.6, 10.4, [14, 16, 40], -1),
@@ -1147,22 +1149,25 @@ function Si(e) {
     v && N(s, "ig", C, x, 7.95, 0.74, O.glow, 1);
     const _ = y === c;
     N(s, "ic" + m, C, x, 7.8, 0.62, P ? O.navy2 : _ ? O.btnOk : v ? O.cardHi : O.move, 2, m);
-    const K =
-      n.mode === "shop"
-        ? `    ${d.price}コイン  もち${fo(o, y)}`
-        : `    のこり ${Math.max(0, ki(o, y))}/${fo(o, y)}`;
-    (B(
-      s,
-      "in" + m,
-      C,
-      x - 0.02,
-      [
-        { str: "■ ", c: J1(y) },
-        { str: d.name, b: 1, c: P ? "#facc15" : de },
-        { str: K, b: 1, c: be, s: 0.82 },
-      ],
-      ae("■ " + R(e, d.name) + R(e, K), 0.27, 15),
-    ),
+    const hd = Qa(o, y).map((q) => j[q].name),
+      K =
+        n.mode === "shop"
+          ? `    ${d.price}コイン  もち${fo(o, y)}`
+          : `    のこり ${Math.max(0, ki(o, y))}/${fo(o, y)}`,
+      HD = n.mode !== "shop" && hd.length ? `  ▶${hd[0]}${hd.length > 1 ? " 他" + (hd.length - 1) : ""}` : "";
+    (uiIcon(s, "ii" + m, C - 3.4, x, d.icon, 0.5),
+      B(
+        s,
+        "in" + m,
+        C + 0.45,
+        x - 0.02,
+        [
+          { str: d.name, b: 1, c: P ? "#facc15" : de },
+          { str: K, b: 1, c: be, s: 0.82 },
+          { str: HD, b: 1, c: "#a7f3d0", s: 0.82 },
+        ],
+        ae(R(e, d.name) + R(e, K) + R(e, HD), 0.27, 12.5),
+      ),
       ye(s, m, C - 3.9, C + 3.9, x - 0.37, x + 0.37));
   }
   (a.length ||
@@ -1186,7 +1191,8 @@ function Si(e) {
     ),
     Vo(s, e, n, 3.8, 3.7, n.page, r));
   const u = n.hov >= 0 && n.hov < Gn && a[n.page * Gn + n.hov] ? a[n.page * Gn + n.hov] : n.sel;
-  if ((N(s, "dp", 4.3, 2.2, 13.6, 1.8, O.navy, 1), u && ne[u])) {
+  if (n.mode === "hold") holdPanel(e, s, n, o, u);
+  else if ((N(s, "dp", 4.3, 2.2, 13.6, 1.8, O.navy, 1), u && ne[u])) {
     const m = ne[u],
       y = Qa(o, u).map((d) => j[d].name);
     (B(
@@ -1270,17 +1276,85 @@ function Si(e) {
       ],
       0.27,
     );
-    const m = n.sel && ne[n.sel] && n.sel !== c,
-      y = n.hov === 310,
-      d = n.hov === 311;
-    (N(s, "hold", 9.9, 0.75, 3, 0.6, m ? (y ? O.btnHi : O.btnOk) : O.moveOff, 1, 310),
-      B(s, "holdt", 9.9, 0.74, [{ str: "もたせる", b: 1 }], 0.26),
-      ye(s, 310, 8.4, 11.4, 0.45, 1.05),
-      N(s, "rm", 7, 0.75, 2.4, 0.6, c ? (d ? O.redHi : O.te) : O.moveOff, 1, 311),
-      B(s, "rmt", 7, 0.74, [{ str: "はずす", b: 1 }], 0.26),
-      ye(s, 311, 5.8, 8.2, 0.45, 1.05));
+    const d = n.hov === 311;
+    (N(s, "rm", 9.9, 0.75, 2.8, 0.6, c ? (d ? O.redHi : O.te) : O.moveOff, 1, 311),
+      B(s, "rmt", 9.9, 0.74, [{ str: "はずす", b: 1 }], 0.26),
+      ye(s, 311, 8.4, 11.4, 0.45, 1.05));
   }
   Cs(e, s);
+}
+// もちもの装備画面で ブロモンを 切り替える 帯に 出す ブロモン一覧(てもち + いま えらんでいる子)
+function holdMons(e, t) {
+  const n = e.party.slice(0, 6);
+  return (t && n.indexOf(t) < 0 && n.unshift(t), n.slice(0, 6));
+}
+// 装備画面の下半分: ブロモン帯(だれが なにを もっているか) + えらんでいる もちものの せつめい
+function holdPanel(e, s, n, o, u) {
+  N(s, "dp", 4.3, 1.65, 13.6, 1.25, O.navy, 1);
+  holdMons(o, n.mon).forEach((mk, k) => {
+    const cx = -3.65 + 2.9 * k,
+      cur = mk === n.mon,
+      hv = n.hov === 220 + k,
+      it = o.owned[mk] && o.owned[mk].item;
+    (hv && !cur && N(s, "mg" + k, cx, 2.75, 2.86, 0.98, O.glow, 0),
+      cur && N(s, "mo" + k, cx, 2.75, 2.86, 0.98, [250, 204, 21], 0),
+      N(s, "mc" + k, cx, 2.75, 2.74, 0.86, cur ? O.navy2 : hv ? O.cardHi : O.card, 1, 220 + k),
+      B(
+        s,
+        "mn" + k,
+        cx,
+        2.97,
+        [{ str: j[mk].name, b: 1, c: cur ? "#facc15" : de }],
+        ae(R(e, j[mk].name), 0.22, 5.2),
+      ),
+      it && ne[it]
+        ? (uiIcon(s, "mi" + k, cx - 0.95, 2.56, ne[it].icon, 0.4),
+          B(
+            s,
+            "mt" + k,
+            cx + 0.25,
+            2.54,
+            [{ str: ne[it].name, b: 1, c: "#c7d2fe" }],
+            ae(R(e, ne[it].name), 0.19, 4.4),
+          ))
+        : B(s, "mt" + k, cx, 2.54, [{ str: "なし", b: 1, c: be }], 0.2),
+      ye(s, 220 + k, cx - 1.4, cx + 1.4, 2.3, 3.2));
+  });
+  if (u && ne[u]) {
+    const m = ne[u],
+      y = Qa(o, u).map((d) => j[d].name);
+    (B(
+      s,
+      "dn",
+      4.3,
+      2.0,
+      [
+        { str: m.name, b: 1, c: "#facc15" },
+        { str: `   ${R(e, y0[m.g])}`, b: 1, c: "#c7d2fe", s: 0.8 },
+        { str: `   もっている ${fo(o, u)}`, b: 1, c: "#c7d2fe", s: 0.8 },
+        { str: `   のこり ${Math.max(0, ki(o, u))}`, b: 1, c: "#c7d2fe", s: 0.8 },
+        { str: y.length ? "   ▶ " + y.join("、") : "", b: 1, c: "#a7f3d0", s: 0.8 },
+      ],
+      0.26,
+    ),
+      hn(R(e, m.a), 38, 2).forEach((d, w) =>
+        B(s, "dd" + w, 4.3, 1.68 - w * 0.34, [{ str: d, b: 1 }], 0.22),
+      ));
+  } else
+    B(
+      s,
+      "dd0",
+      4.3,
+      1.7,
+      [
+        {
+          str: "うえで ブロモンを えらび、もちものを クリック！（もっている ものを もう一度 クリックで はずす）",
+          b: 1,
+          c: be,
+        },
+      ],
+      0.22,
+    );
 }
 function Z1(e) {
   const t = T[e],
@@ -1339,17 +1413,25 @@ function eh(e, t) {
   if (!n || !n.M || !o || n.homeScreen !== o.mode) return !1;
   let s = As(e, t);
   if ((s === null && (s = Tn(e, On(e))), s === null)) return !0;
-  o.hov = s;
+  if (((o.hov = s), o.mode === "title" || o.mode === "lang")) return (featClick(e, o, s), !0);
   const a = Yc(e, o);
   if (s >= 100 && s < 100 + Wc.length) ((o.tab = s - 100), (o.page = 0), G(e, S.click, 1.1));
   else {
     if (s === 300) return (ht(e, o.mode === "hold" ? "box" : "home"), Gs(e), !0);
     if (s === 200 || s === 201) ((o.page += s === 201 ? 1 : -1), G(e, S.cursor, 1.1));
     else if (s === 310 && o.sel) o.mode === "shop" ? X1(e, o.sel) : vi(e, o.mon, o.sel);
-    else if (s === 311 && o.mode === "hold") (vi(e, o.mon, null), G(e, S.close, 1));
-    else if (s >= 0 && s < Gn) {
+    else if (s === 311 && o.mode === "hold") (vi(e, o.mon, null), (o.sel = null), G(e, S.close, 1));
+    else if (s >= 220 && s < 226 && o.mode === "hold") {
+      const r = holdMons(W(e), o.mon)[s - 220];
+      r && ((o.mon = r), (o.sel = W(e).owned[r].item || null), G(e, S.ok, 1.3));
+    } else if (s >= 0 && s < Gn) {
       const r = a[o.page * Gn + s];
-      r && (o.sel === r && o.mode === "hold" ? vi(e, o.mon, r) : ((o.sel = r), G(e, S.ok, 1.3)));
+      if (r)
+        if (o.mode === "hold") {
+          // 1クリックで 装備 / すでに持っていれば はずす / ほかの子が持っていれば 入れ替え
+          const cur = W(e).owned[o.mon] && W(e).owned[o.mon].item;
+          (vi(e, o.mon, cur === r ? null : r), (o.sel = cur === r ? null : r));
+        } else ((o.sel = r), G(e, S.ok, 1.3));
     }
   }
   return (Si(e), !0);

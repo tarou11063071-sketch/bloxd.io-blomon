@@ -519,7 +519,7 @@ function g1(e, t) {
 }
 const li = {
   M: (e) =>
-    li.homeBase.concat([
+    li.homeBase.concat(featureTiles(e), [
       zs(e.pid) === "en"
         ? {
             key: "lang",
@@ -586,7 +586,7 @@ const li = {
       label: "スカウト",
       xe: "Lime Concrete",
       x0: 0,
-      x1: 2,
+      x1: 1,
       y0: 0,
       y1: 2,
       icon: "Gold Coin",
@@ -596,8 +596,8 @@ const li = {
       key: "dex",
       label: "ずかん",
       xe: "Yellow Concrete",
-      x0: 3,
-      x1: 5,
+      x0: 2,
+      x1: 3,
       y0: 0,
       y1: 2,
       icon: "Moons\
@@ -608,8 +608,8 @@ tone Orb",
       key: "shop",
       label: "ショップ",
       xe: "Pink Concrete",
-      x0: 7,
-      x1: 9,
+      x0: 4,
+      x1: 5,
       y0: 0,
       y1: 2,
       icon: "Gold Bar",
@@ -892,10 +892,14 @@ const Rc = [
 KeyG",
       description: "ショップ",
     },
+    { id: "h_party", icon: "fa-solid fa-users", keycode: "KeyB", description: "マイパーティ きりかえ" },
     { id: "h_bug", icon: "fa-solid fa-bug", keycode: "KeyR", description: "ふぐあい ほうこく" },
     { id: "h_exit", icon: "fa-solid fa-door-open", keycode: "KeyX", description: "ホームを でる" },
   ],
-  qa = [{ id: "h_back", icon: "fa-solid fa-arrow-left", keycode: "KeyX", description: "もどる" }],
+  qa = [
+    { id: "h_back", icon: "fa-solid fa-arrow-left", keycode: "KeyX", description: "もどる" },
+    { id: "h_party", icon: "fa-solid fa-users", keycode: "KeyB", description: "マイパーティ きりかえ" },
+  ],
   fi = [
     "ランクマッチで かつと RPが ふえて ランクが あがるよ！",
     "てもちの 6たいは \
@@ -1138,7 +1142,12 @@ function k1(e) {
       K1(e);
       return;
     }
-    if (t.homeScreen === "shop" || t.homeScreen === "hold") {
+    if (
+      t.homeScreen === "shop" ||
+      t.homeScreen === "hold" ||
+      t.homeScreen === "title" ||
+      t.homeScreen === "lang"
+    ) {
       Z1(e);
       return;
     }

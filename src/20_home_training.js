@@ -131,7 +131,7 @@ function qn(e) {
   (S1(e, r, s, f.z + Ee),
     gn(e, r),
     Oh(e, c),
-    Le(e, "t1", `てもち ${n.party.length}/${We}`, [f.x + 6, f.y + 9.5, f.z + Ee]),
+    Le(e, "t1", `マイパーティ${n.pi + 1}  てもち ${n.party.length}/${We}`, [f.x + 6, f.y + 9.5, f.z + Ee]),
     Le(e, "t2", `ボックス ${t.boxPage + 1}/${s}`, [f.x - 2.8, f.y + 3.3, f.z + Ee]),
     Bh(e));
 }
@@ -354,6 +354,7 @@ const Dh = [
     description: "てもちに いれる／はずす",
   },
   { id: "b_page", icon: "fa-solid fa-book-open", keycode: "KeyR", description: "つぎの ページ" },
+  { id: "b_party", icon: "fa-solid fa-users", keycode: "KeyB", description: "マイパーティ きりかえ" },
   {
     id: "b_train",
     icon: "fa-solid fa-dumbbell",
