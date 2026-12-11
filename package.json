@@ -1,0 +1,15 @@
+{
+  "name": "bloxd-io-blomon",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Bloxd.io world code for Blomon (split sources + build)",
+  "scripts": {
+    "build": "node build.js",
+    "verify": "node tools/verify.js"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.2",
+    "prettier": "^3.10.2",
+    "terser": "^5.51.4"
+  }
+}

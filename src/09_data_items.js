@@ -1,0 +1,255 @@
+// 09_data_items.js — 持ち物(アイテム)データ ne
+// (Bloxd.io world code: ビルド時に src/*.js を番号順に結合して 1つのIIFEにします)
+
+const ne = {
+  apple: {
+    name: "りんご",
+    icon: "Apple",
+    price: 100,
+    g: 0,
+    a: "まいターン さいだいHPの 1/16 かいふくする。",
+  },
+  melon: {
+    name: "スイカのかけら",
+    icon: "Watermelon Slice",
+    price: 60,
+    g: 0,
+    a: "HPが はんぶん いかに なると 1かいだけ さいだいHPの 1/4 かいふくする。",
+  },
+  rotten: {
+    name: "くさったにく",
+    icon: "Rotten Flesh",
+    price: 60,
+    g: 0,
+    a: "ゴースト・あくタイプは まいターン 1/16 かいふく。それ いがいは まい\
+ターン 1/8の ダメージ。",
+  },
+  vest: {
+    name: "てつのむねあて",
+    icon: "Iron Chestplate",
+    price: 120,
+    g: 0,
+    a: "とくぼうが 1.5ばい。そのかわり へんかわざが だせない。",
+  },
+  sash: {
+    name: "かたいダイヤ",
+    icon: "Diamond",
+    price: 120,
+    g: 0,
+    a: "HPが まんたんの とき、いちげきで たおされずに HP1で のこる（1かいだけ）。",
+  },
+  helmet: {
+    name: "ゴツゴツいし",
+    icon: "\
+Stone",
+    price: 80,
+    g: 0,
+    a: "ふれる わざを うけると、あいてに さいだいHPの 1/6の ダメージ。",
+  },
+  goldbar: {
+    name: "きんのインゴット",
+    icon: "Gold Bar",
+    price: 60,
+    g: 0,
+    a: "じょうたいいじょうに なると 1かいだけ すぐに なおす。",
+  },
+  whiteherb: {
+    name: "しろいブロック",
+    icon: "White Concrete",
+    price: 50,
+    g: 0,
+    a: "あいてに のうりょくを さげられると 1かいだけ もとに もどす。",
+  },
+  boots: {
+    name: "どろんこブーツ",
+    icon: "Dirt",
+    price: 60,
+    g: 0,
+    a: "ステルスロックと まきびしの ダメージを うけない。",
+  },
+  sand: {
+    name: "すなけむり",
+    icon: "Sand",
+    price: 80,
+    g: 0,
+    a: "あいての わざの めいちゅうりつが 0.9ばいに なる。",
+  },
+  band: {
+    name: "ナイトのけん",
+    icon: "Knight Sword",
+    price: 150,
+    g: 1,
+    choice: "atk",
+    a: "こうげきが 1.5ばい。そのかわり さいしょに だした わざしか だせなくなる（こうたいで もとに\
+ もどる）。",
+  },
+  specs: {
+    name: "ムーンストーンオーブ",
+    icon: "Moonstone Orb",
+    price: 150,
+    g: 1,
+    choice: "spa",
+    a: "とくこうが 1.5ばい。そのかわり さいしょに だした わざしか だせなくなる（こうたいで もとに もどる）。",
+  },
+  scarf: {
+    name: "かぜきりのや",
+    icon: "Arrow",
+    price: 150,
+    g: 1,
+    choice: "spe",
+    a: "すばやさが 1.5ばい。そのかわり さいしょに だした わざしか だせなくなる（こうたいで もとに もどる）。",
+  },
+  lifeorb: {
+    name: "きんのけん",
+    icon: "Gold Sword",
+    price: 150,
+    g: 1,
+    a: "わざの いりょくが 1.3ばい。こうげきする たびに さいだいHPの 1/10を うしなう。",
+  },
+  expert: {
+    name: "たつじんのけん",
+    icon: "Iron Sword",
+    price: 100,
+    g: 1,
+    a: "こうかばつぐんの わざの いりょくが 1.2ばい。",
+  },
+  muscle: {
+    name: "カエデのまるた",
+    icon: "Maple Log",
+    price: 60,
+    g: 1,
+    a: "ぶつりわざの いりょくが 1\
+.1ばい。",
+  },
+  wise: {
+    name: "ひのたま",
+    icon: "Fireball",
+    price: 60,
+    g: 1,
+    a: "とくしゅわざの いりょくが 1.1ばい。",
+  },
+  quick: {
+    name: "せんせいのつるぎ",
+    icon: "Moonstone Sword",
+    price: 80,
+    g: 1,
+    a: "20%で、おなじ ゆうせんどの なかで いちばん さきに うごける。",
+  },
+  axe: {
+    name: "いしのおの",
+    icon: "Stone Axe",
+    price: 80,
+    g: 1,
+    a: "こうげきわざに 10%で あいてを ひるませる こうかが つく。",
+  },
+  coin: {
+    name: "こがねのコイン",
+    icon: "Gold Coin",
+    price: 80,
+    g: 1,
+    a: "あたえた ダメージの 1/8 かいふくする。",
+  },
+  mango: {
+    name: "じゅくしたマンゴー",
+    icon: "Mango",
+    price: 50,
+    g: 1,
+    a: "HPが 1/4 いかに なると 1かいだけ すばやさが あがる。",
+  },
+  policy: {
+    name: "こおりのたま",
+    icon: "Iceball",
+    price: 100,
+    g: 1,
+    a: "こうかばつぐんの わざを うけると 1かいだけ こうげきと とくこうが ぐーんと あがる。",
+  },
+  t_normal: { name: "こむぎのタネ", icon: "Wheat Seeds", price: 60, g: 2, boostType: "normal" },
+  t_fire: { name: "たいまつ", icon: "Torch", price: 60, g: 2, boostType: "fire" },
+  t_ice: { name: "ゆきだま", icon: "Snowball", price: 60, g: 2, boostType: "ice" },
+  t_grass: { name: "カエデのは", icon: "Maple Leaves", price: 60, g: 2, boostType: "grass" },
+  t_rock: { name: "こいし", icon: "Pebble", price: 60, g: 2, boostType: "rock" },
+  t_steel: {
+    name: "\
+てつのぼう",
+    icon: "Iron Bar",
+    price: 60,
+    g: 2,
+    boostType: "steel",
+  },
+  t_dark: { name: "くろいブロック", icon: "Black Concrete", price: 60, g: 2, boostType: "dark" },
+  t_ghost: { name: "ほね", icon: "Bone", price: 60, g: 2, boostType: "ghost" },
+  moonstone: {
+    name: "ムーンストーン",
+    icon: "Moonstone",
+    price: 100,
+    g: 3,
+    a: "じぶんで おこした まんげつが 5ターン つづく。",
+  },
+  wxstone: {
+    name: "てんきのいし",
+    icon: "\
+Ice",
+    price: 100,
+    g: 3,
+    a: "じぶんで おこした かいせい・ゆき・すなあらしが 8ターン つづく。",
+  },
+  clay: {
+    name: "ガラスのかけら",
+    icon: "Glass",
+    price: 80,
+    g: 3,
+    a: "じぶんの リフレクター・ひかりのかべ・オーロラベールが 8ターン つづく。",
+  },
+  toxorb: {
+    name: "どくのくすり",
+    icon: "Poison Potion",
+    price: 50,
+    g: 3,
+    orb: "psn",
+    a: "ターンの おわりに じぶんが どくに なる。",
+  },
+  flameorb: {
+    name: "マグマ",
+    icon: "Magma",
+    price: 50,
+    g: 3,
+    orb: "brn",
+    a: "ターンの おわりに じぶんが やけどに なる。",
+  },
+};
+for (const e in ne) {
+  const t = ne[e];
+  t.boostType && (t.a = `${Y[t.boostType].name}タイプの わざの いりょくが 1.2ばい。`);
+}
+const y0 = ["かいふく・まもり", "こうげき", "タイプ", "てんき・その他"];
+function he(e) {
+  return e && e.item && ne[e.item] && !e.itemGone ? e.item : null;
+}
+function oo(e) {
+  e.itemGone = !0;
+}
+function Mo(e) {
+  return ne[e] ? ne[e].name : "";
+}
+function xo(e, t) {
+  Je(e, () => {
+    const n = I(t);
+    b(n, [0.5, 0.6, 0.5], [255, 240, 160, 1], [255, 255, 255, 0], 18, 0.25, 0.6, 1.5);
+  });
+}
+function St(e, t) {
+  if (!t || t.hp <= 0 || e.Me) return;
+  const n = he(t);
+  (n === "melon" &&
+    t.hp <= t.F / 2 &&
+    (oo(t),
+    (t.hp = Math.min(t.F, t.hp + Math.max(1, J(t.F / 4)))),
+    xo(e, t),
+    U(e, ia(t), t, t.ne),
+    re(e, t),
+    M(e, `${H(t)}は スイカのかけらを たべて かいふくした！`)),
+    n === "mango" &&
+      t.hp <= t.F / 4 &&
+      t.ie.spe < 6 &&
+      (oo(t), xo(e, t), M(e, `${H(t)}は じゅくしたマンゴーを たべた！`), $e(e, t, { spe: 1 })));
+}
