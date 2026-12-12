@@ -514,8 +514,11 @@ function Ma(e) {
       const s = n.figs[o];
       s.id === null ||
         s.id === void 0 ||
-        (p(() => api.setPosition(s.id, s.p[0], s.p[1], s.p[2])),
-        p(() => api.setVelocity(s.id, 0, 0, 0)),
+        // 位置が変わったときだけ送る(ほぼ止まっている絵のモブに毎tick送らない)。ずれ戻し用に 10tick ごとに補正
+        (((s.ps !== s.p[0] + "," + s.p[1] + "," + s.p[2] || oe % 10 === 0) &&
+          ((s.ps = s.p[0] + "," + s.p[1] + "," + s.p[2]),
+          p(() => api.setPosition(s.id, s.p[0], s.p[1], s.p[2])),
+          p(() => api.setVelocity(s.id, 0, 0, 0)))),
         oe % 10 === 0 &&
           (p(() => api.setEntityHeading(s.id, s.yaw + bn)),
           p(() => api.setEntityRotation(s.id, 0, s.yaw + bn, 0))));

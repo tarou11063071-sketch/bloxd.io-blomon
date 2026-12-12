@@ -395,7 +395,9 @@ function ce(e, t) {
   ((e.X = t), e.Se !== null && p(() => api.setPosition(e.Se, t[0], t[1], t[2])));
 }
 function ko(e, t) {
-  ((e.heading = t), e.Se !== null && p(() => api.setEntityHeading(e.Se, t + bn)));
+  const same = e.heading === t && e.hSent === e.Se && e.hAt > oe - 20; // 同じ向きは 20tick に1回だけ送る
+  ((e.heading = t),
+    e.Se !== null && !same && ((e.hSent = e.Se), (e.hAt = oe), p(() => api.setEntityHeading(e.Se, t + bn))));
 }
 function oa(e) {
   if (!e.ne) return;
