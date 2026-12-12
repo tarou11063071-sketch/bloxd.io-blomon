@@ -1155,7 +1155,7 @@ function Si(e) {
           ? `    ${d.price}コイン  もち${fo(o, y)}`
           : `    のこり ${Math.max(0, ki(o, y))}/${fo(o, y)}`,
       HD = n.mode !== "shop" && hd.length ? `  ▶${hd[0]}${hd.length > 1 ? " 他" + (hd.length - 1) : ""}` : "";
-    (uiIcon(s, "ii" + m, C - 3.4, x, d.icon, 0.5),
+    (uiIcon(s, "ii" + m, C - 3.4, x, d.icon, 0.5 * (d.isz || 1)),
       B(
         s,
         "in" + m,
@@ -1308,7 +1308,7 @@ function holdPanel(e, s, n, o, u) {
         ae(R(e, j[mk].name), 0.22, 5.2),
       ),
       it && ne[it]
-        ? (uiIcon(s, "mi" + k, cx - 0.95, 2.56, ne[it].icon, 0.4),
+        ? (uiIcon(s, "mi" + k, cx - 0.95, 2.56, ne[it].icon, 0.4 * (ne[it].isz || 1)),
           B(
             s,
             "mt" + k,

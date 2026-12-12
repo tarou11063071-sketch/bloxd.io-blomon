@@ -60,7 +60,8 @@ const ne = {
   },
   boots: {
     name: "あつぞこブーツ",
-    icon: "Leather Boots",
+    icon: "Spikes",
+    isz: 0.75,
     price: 60,
     g: 0,
     a: "ステルスロックと まきびしの ダメージを うけない。",
@@ -238,7 +239,7 @@ function xo(e, t) {
         top = g(n, [0, (t.sp ? t.sp.I : 1) + 0.9 + o * 0.04, 0]);
       if (o === 0) {
         b(n, [0.5, 0.6, 0.5], [255, 240, 160, 1], [255, 255, 255, 0], 18, 0.25, 0.6, 1.5);
-        ic && (id = Qt(e, ic, top, 0.9, 1800));
+        ic && (id = Qt(e, ic, top, 0.9 * ((ne[k] && ne[k].isz) || 1), 1800));
       } else id != null && De(id, top);
       o === 13 && id != null && (Pt(e, id), (id = null));
     },
