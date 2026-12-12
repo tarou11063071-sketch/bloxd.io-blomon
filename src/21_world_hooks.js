@@ -37,7 +37,7 @@ const tickMain = (e) => {
     }
   (oe % 100 === 50 && p(() => bh()), lu(), oe % 4 === 0 && Pu());
   for (const n in T) i1(n);
-  (oe % 20 === 5 && gu(), oe % 10 === 0 && Su(), oe % 10 === 3 && p(() => mbPass()), oe % 5 === 1 && p(() => fxSweep()), oe % 10 === 7 && p(() => tutPendPass()));
+  (oe % 20 === 5 && gu(), oe % 10 === 0 && Su(), oe % 10 === 3 && p(() => mbPass()), oe % 5 === 1 && p(() => fxSweep()), oe % 10 === 7 && p(() => tutPendPass()), oe % 20 === 9 && p(() => mobHoldPass()));
   const t = [];
   for (const n in ie) {
     const o = ie[n];

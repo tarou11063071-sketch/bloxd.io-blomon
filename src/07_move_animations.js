@@ -1411,6 +1411,16 @@ function sf(e) {
     p(() => api.setMobSetting(e, "attackRadius", 0)),
     p(() => api.setMobSetting(e, "secondaryAttackRadius", 0)),
     p(() => api.setMobSetting(e, "chaseRadius", 0)),
+    p(() => api.setMobSetting(e, "territoryRadius", 0)),
+    p(() => api.setMobSetting(e, "stoppingRadius", 0)),
+    p(() => api.setMobSetting(e, "attackInterval", 1e9)),
+    p(() => api.setMobSetting(e, "attackImpulse", 0)),
+    p(() => api.setMobSetting(e, "secondaryAttackImpulse", 0)),
+    p(() => api.setMobSetting(e, "attackEffectName", null)),
+    p(() => api.setMobSetting(e, "warpTargetSpecialAttackInfo", null)),
+    p(() => api.setMobSetting(e, "chargeSpecialAttackInfo", null)),
+    p(() => api.setMobSetting(e, "evadeInfo", null)),
+    p(() => api.setMobSetting(e, "combatTetherInfo", null)),
     p(() => api.setMobSetting(e, "runAwayRadius", 0)),
     p(() => api.setMobSetting(e, "burstAttackInfo", null)),
     p(() => api.setMobSetting(e, "secondaryBurstAttackInfo", null)),
@@ -1436,6 +1446,17 @@ ideInfo",
   if (!kr) return "preventSpawn";
 }),
   (onPlayerAttemptSpawnMob = () => "preventSpawn"));
+// 表示用モブが「行動中」(おいかけ・こうげき等)になっていたら、すぐ止めて 敵意も消す(1秒ごと)
+function mobHoldPass() {
+  const pl = plist();
+  for (const k in Ue) {
+    const id = isNaN(+k) ? k : +k,
+      s = p(() => api.getMobAiState(id));
+    if (s && s.state === "disabled") continue;
+    (p(() => api.setMobAiState(id, "disabled", {}, { hold: !0 })),
+      pl.forEach((q) => p(() => api.passifyHostility(id, q))));
+  }
+}
 function af() {
   const e = p(() => api.getMobIds()) || [];
   for (const t of e)
