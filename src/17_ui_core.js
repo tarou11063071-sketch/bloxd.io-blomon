@@ -511,9 +511,10 @@ function g1(e, t) {
       m = e.x + h,
       y = e.y + c,
       d = e.z + u;
-    if (api.getBlock(m, y, d) === "Unloaded") return !1;
+    const cur = api.getBlock(m, y, d);
+    if (cur === "Unloaded") return !1;
     const w = m1(h, c, u);
-    (api.getBlock(m, y, d) !== w && as(m, y, d, w), e.ee++, r++);
+    (cur !== w && as(m, y, d, w), e.ee++, r++);
   }
   return (e.ee >= a && (e.built = !0), e.built);
 }
@@ -1115,7 +1116,7 @@ function k1(e) {
             },
           ]),
         )),
-        g1(n, 1e3));
+        g1(n, 200));
       return;
     }
     if (!t.homeReady) {

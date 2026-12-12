@@ -1020,8 +1020,9 @@ function Ju(e, t) {
     const x = e.x + m,
       C = e.y + y,
       v = e.z + d;
-    if (api.getBlock(x, C, v) === "Unloaded") return !1;
-    (api.getBlock(x, C, v) !== w && as(x, C, v, w), e.ee++, u++);
+    const cur = api.getBlock(x, C, v);
+    if (cur === "Unloaded") return !1;
+    (cur !== w && as(x, C, v, w), e.ee++, u++);
   }
   return e.ee >= f ? ((e.built = !0), !0) : !1;
 }

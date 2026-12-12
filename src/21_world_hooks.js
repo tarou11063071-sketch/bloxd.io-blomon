@@ -43,7 +43,7 @@ const tickMain = (e) => {
     const o = ie[n];
     if (!o || t.indexOf(o) >= 0) continue;
     if ((t.push(o), kn(o), o.oe === "build")) {
-      Ju(o.arena, 300) && _u(o);
+      Ju(o.arena, 90) && _u(o);
       continue;
     }
     if (o.oe === "preview") {
