@@ -1402,11 +1402,20 @@ function ys(e, t, n, o, s) {
 }
 function sf(e) {
   // 演出用のモブは、どの画面で出したものでも こうげき・おいかけ・ジャンプを しない(ボックス等を開いても おそってこない)
-  (p(() => api.setMobAiState(e, "disabled", { hold: !0 })),
+  (p(() => api.setMobAiState(e, "disabled", {}, { hold: !0 })),
     p(() => api.setMobSetting(e, "baseWalkingSpeed", 0)),
     p(() => api.setMobSetting(e, "baseRunningSpeed", 0)),
     p(() => api.setMobSetting(e, "hostilityRadius", 0)),
     p(() => api.setMobSetting(e, "attackDamage", 0)),
+    p(() => api.setMobSetting(e, "secondaryAttackDamage", 0)),
+    p(() => api.setMobSetting(e, "attackRadius", 0)),
+    p(() => api.setMobSetting(e, "secondaryAttackRadius", 0)),
+    p(() => api.setMobSetting(e, "chaseRadius", 0)),
+    p(() => api.setMobSetting(e, "runAwayRadius", 0)),
+    p(() => api.setMobSetting(e, "burstAttackInfo", null)),
+    p(() => api.setMobSetting(e, "secondaryBurstAttackInfo", null)),
+    p(() => api.setMobSetting(e, "attackItemName", null)),
+    p(() => api.setMobSetting(e, "secondaryAttackItemName", null)),
     p(() => api.setMobSetting(e, "knockbackReceivedMultiplier", 0)),
     p(() => api.setMobSetting(e, "walkingJumpInfo", null)),
     p(() => api.setMobSetting(e, "runningJumpInfo", null)),
@@ -1430,7 +1439,7 @@ ideInfo",
 function af() {
   const e = p(() => api.getMobIds()) || [];
   for (const t of e)
-    Ue[t] === void 0 ? p(() => api.despawnMob(t)) : p(() => api.setMobAiState(t, "disabled", { hold: !0 }));
+    Ue[t] === void 0 ? p(() => api.despawnMob(t)) : p(() => api.setMobAiState(t, "disabled", {}, { hold: !0 }));
 }
 function i0(e, t, n) {
   const o = j[e];

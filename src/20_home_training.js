@@ -199,7 +199,7 @@ function Th(e) {
     (Ri(e, "fig" + s, null),
       (t.figs[s] = { id: f, k: a.k }),
       (Ue[f] = e),
-      p(() => api.setMobAiState(f, "disabled", { hold: !0 })),
+      p(() => api.setMobAiState(f, "disabled", {}, { hold: !0 })),
       p(() => api.setMobSetting(f, "baseWalkingSpeed", 0)),
       p(() => api.setMobSetting(f, "attackDamage", 0)),
       p(() => api.setMobSetting(f, "knockbackReceivedMultiplier", 0)),

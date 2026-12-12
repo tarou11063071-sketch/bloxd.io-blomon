@@ -967,7 +967,7 @@ function jn(e, t) {
   c != null &&
     ((n.homeMob = c),
     (Ue[c] = e),
-    p(() => api.setMobAiState(c, "disabled", { hold: !0 })),
+    p(() => api.setMobAiState(c, "disabled", {}, { hold: !0 })),
     p(() => api.setMobSetting(c, "baseWalkingSpeed", 0)),
     p(() => api.setMobSetting(c, "attackDamage", 0)),
     p(() => api.setMobSetting(c, "knockbackReceivedMultiplier", 0)),

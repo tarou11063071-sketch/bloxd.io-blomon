@@ -495,7 +495,7 @@ function _0(e) {
     ((Ue[w] = e),
       zr(e, w),
       p(() => api.setOtherEntitySetting(e, w, "lockHeadToBody", !0)),
-      p(() => api.setMobAiState(w, "disabled", { hold: !0 })),
+      p(() => api.setMobAiState(w, "disabled", {}, { hold: !0 })),
       p(() => api.setMobSetting(w, "baseWalkingSpeed", 0)),
       p(() => api.setMobSetting(w, "attackDamage", 0)),
       p(() => api.setMobSetting(w, "knockbackReceivedMultiplier", 0)),

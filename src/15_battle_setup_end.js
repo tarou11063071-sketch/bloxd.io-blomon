@@ -102,7 +102,7 @@ function Ur(e, t, n) {
       ? !1
       : ((t.Se = a),
         (Ue[a] = e.pid || e.pid2),
-        p(() => api.setMobAiState(a, "disabled", { hold: !0 })),
+        p(() => api.setMobAiState(a, "disabled", {}, { hold: !0 })),
         p(() => api.setMobSetting(a, "baseWalkingSpeed", 0)),
         p(() =>
           api.setMobSetting(
