@@ -27,7 +27,7 @@ tick = (e) => {
     }
   (oe % 100 === 50 && p(() => bh()), lu(), oe % 4 === 0 && Pu());
   for (const n in T) i1(n);
-  (oe % 20 === 5 && gu(), oe % 10 === 0 && Su());
+  (oe % 20 === 5 && gu(), oe % 10 === 0 && Su(), oe % 10 === 3 && p(() => mbPass()), oe % 5 === 1 && p(() => fxSweep()));
   const t = [];
   for (const n in ie) {
     const o = ie[n];
@@ -352,6 +352,7 @@ Damage";
     if (n) for (const o of rr(n)) o.Se === e && (o.Se = null);
   }),
   (onPlayerLeave = (e) => {
+   try {
     (delete aa[e], Et(e, !0));
     {
       const n = T[e];
@@ -382,9 +383,13 @@ Damage";
         !t.pid && !t.pid2 ? Xr(t, !1) : Is(t));
     } else Xr(e, !1);
     (_s(e, !0), ze(e), p(() => Sh(e)), delete Ft[e]);
+   } finally {
+    // 退出者に紐づく UI・演出メッシュを 100% 削除(残留リーク防止)
+    (p(() => Bo(e)), p(() => fxPurgePlayer(e)), mbPurge(e));
+   }
   }));
-const Uh = 6,
-  qh = 8;
+const Uh = MB_MAXP,
+  qh = MB_MAXP; // 部屋の最大人数は 6 人(メッシュ予算 1人60個の前提)
 let Sl = !1;
 onPlayerJoin = (e) => {
   if ((Sl || ((Sl = !0), p(() => api.setMaxPlayers(Uh, qh))), $n(e))) {

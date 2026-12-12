@@ -15,6 +15,7 @@ npm install          # 初回のみ (acorn / prettier / terser)
 node build.js        # src/*.js -> dist_world_code.js (結合 → terser(空白除去のみ) → 約400文字で CRLF 改行 → 構文チェック)
 node tools/verify.js # 元の blomon.js と構文木(AST)が一致するか検証(初期分割時用。機能追加後は差分が出て当然)
 node tools/smoke.js  # モックapiで dist を動かす簡易テスト("no errors" が出ればOK)
+node tools/mesh_fx_test.js # メッシュ上限400を再現: 6人同時UI・退出時全削除・リトライ・全技演出の実行/寿命("ALL PASSED")
 ```
 - Bloxd.io には **`dist_world_code.js` の中身をそのまま貼り付ける**。
 - `build.js` は `src/NN_*.js` を **ファイル名の番号順** に結合し `(()=>{ ... })();` で包む。名前変更(mangle)や最適化はしない。
@@ -30,7 +31,9 @@ node tools/smoke.js  # モックapiで dist を動かす簡易テスト("no erro
 | 04_core_utils | 数値ユーティリティ(`J`=切捨て, `te`=4096固定小数乗算)、性格補正 `Sn`、能力値計算 |
 | 05_damage_calc | ダメージ計算(`Vs`)、`p()`ラッパー |
 | 06_world_helpers | パーティクル/サウンド/Mob・ドロップアイテム/メッシュ等のワールド操作ヘルパー |
-| 07_move_animations | 技演出・天候演出・技エフェクト表(`ws`,`p0`,`d0`,`ua`,`m0`) |
+| 07_move_animations | 技演出・天候演出・技エフェクト表(`ws`,`p0`,`d0`,`ua`,`m0`)。`m0` の各設定に技キー `mk` を付与 |
+| 07_1_move_fx | 技演出の強化レイヤー `fxOverlay`(斬撃/牙/ビーム/落下/突進/連射/剣の舞/壁/回復/積み技/専用技)、演出物の強制寿命 `fxReg`/`fxSweep`(最大3.6秒) |
+| 12_0_mesh_budget | 物理なしメッシュ予算(部屋400・予備40・1人 floor(360/人数))。`mbMesh`/`mbDel`/`mbPurge`/`mbPass`、UI部品の優先度 `mbTiers` |
 | 08_battle_helpers | バトル補助(ステータス、素早さ `nt` など) |
 | 09_data_items | 持ち物データ `ne` |
 | 10_battle_engine | バトル本体: 技実行 `Pf`、ターン終了処理 `Hf` |
@@ -61,9 +64,15 @@ node tools/smoke.js  # モックapiで dist を動かす簡易テスト("no erro
 - 初回参加: `fl`(19_tutorial) が `lc` 未設定なら `langSelect` → 選択後 `sr[pid]` で tutorial 開始。tutorial 最初のバトルは相手1体撃破で勝利(`Wu`, `e.tut`)。選出は `Math.min(3, 手持ち)` 体そろうまで「けってい」不可(`wc`)。
 - 翻訳が必要な文字列は `16_0_i18n_extra.js` に日本語キーで追加(動的部分は `{0}`)。辞書にない日本語はそのまま日本語で出る。
 
+## メッシュ予算(12_0_mesh_budget)
+- **メッシュは必ず `mbMesh(pid, type, opts, name, phys, decor)` で作り `mbDel(id)` で消す**(直接 `attemptCreateMeshEntity`/`deleteMeshEntity` を呼ばない)。台帳 `mbLive` で持ち主ごとに数え、`hideDist: 38` を自動付与。`si()` も内部で `mbMesh` を使う。
+- `Cs`(UI描画)は部品を core(ボタン・ボタン文字・背景) / info(その他の文字) / decor(光る枠・ふちどり) に分け、core は必ず、info は公平な取り分 `mbFair()`、decor は `mbCap()` と予備40の範囲でだけ作る。足りない分・生成失敗(null)は `mbPass`(10tickごと)が空きができたら/2.5秒後に作り直す。
+- 退出(`onPlayerLeave` の finally)・画面を閉じる(`Bo`)・バトル終了(`Xr`)で、その人/そのバトルのメッシュと演出物を全削除。部屋の最大人数は `MB_MAXP`=6。
+- 技演出のメッシュは `fxMesh`(飾り扱い。予算がなければ null → 粒子で代用)、アイテム実体は `Qt`/`Oe`(寿命を指定しなければ `FX_TTL` で強制削除)。
+
 ## Bloxd.io API の制約・作法(このコードが前提としているもの)
 - ワールドコードは **1 ファイルの単一スクリプト**。`import`/`require`/外部ファイル/`fetch`/`setTimeout`/`Date` は使えない。時間は `api.now()` とフックの `tick` カウンタ(`oe`)で管理する。
-- グローバル `api` オブジェクトのみで世界を操作する。本コードで使用中: `now, setMobSetting, setPosition, playSound, setOtherEntitySetting, despawnMob, setPlayerDbValue/getPlayerDbValue, getPlayerIds, setCantPickUpItem, getClientOption/setClientOption, deleteItemDrop/createItemDrop, setLifeformScale, setEntityHeading/setEntityRotation, attemptCreateMeshEntity/updateMeshEntity/deleteMeshEntity, getEntityName/getEntityType, getBlock/setBlock, setMobAiState, attemptSpawnMob, getMobIds, getPosition, setVelocity, sendMessage, queueMiddleTextUpper/Lower, matchmakeToVariation/getVariation, get/setLobbyDbValue, getPlayerTargetInfo/getPlayerFacingInfo, get/setSelectedInventorySlotI, clearInventory, attemptCreateThrowable/deleteThrowable, playParticleEffect, shakePlayerCamera, setTargetedPlayerSettingForEveryone, getEntitiesInRect, setMaxPlayers, log`。新しい API を使う前に、必ず Bloxd 公式ドキュメントで存在と引数を確認する。
+- グローバル `api` オブジェクトのみで世界を操作する。本コードで使用中: `now, setMobSetting, setPosition, playSound, setOtherEntitySetting, despawnMob, setPlayerDbValue/getPlayerDbValue, getPlayerIds, setCantPickUpItem, getClientOption/setClientOption, deleteItemDrop/createItemDrop, setLifeformScale, setEntityHeading/setEntityRotation, attemptCreateMeshEntity/updateMeshEntity/deleteMeshEntity, getEntityName/getEntityType, getBlock/setBlock, setMobAiState, attemptSpawnMob, getMobIds, getPosition, setVelocity, sendMessage, queueMiddleTextUpper/Lower, matchmakeToVariation/getVariation, get/setLobbyDbValue, getPlayerTargetInfo/getPlayerFacingInfo, get/setSelectedInventorySlotI, clearInventory, attemptCreateThrowable/deleteThrowable, deleteEntity, playParticleEffect, shakePlayerCamera, setTargetedPlayerSettingForEveryone, getEntitiesInRect, setMaxPlayers, log`。新しい API を使う前に、必ず Bloxd 公式ドキュメントで存在と引数を確認する。
 - API 呼び出しは失敗(無効なID・退出済みプレイヤー等)で例外になり得る。**API 呼び出しは `p(() => api.xxx(...))` で包む**(既存コードの作法。`p` は try/catch して失敗時 `undefined`)。tick 内で例外を出すとゲーム全体が止まる。
 - ワールドコードはフック関数のグローバル代入で動く(`tick = e => {...}` 等。IIFE 内でも `var`/宣言なしの代入でグローバル扱い)。フック名は Bloxd 公式のものと完全一致させる。`tick` は毎 tick 呼ばれるので重い処理を避け、周期処理は `oe%100===0` のように間引く。
 - プレイヤーデータは `api.getPlayerDbValue/setPlayerDbValue`(キー例 `bromon_profile`)に JSON として保存する。DB サイズ・書き込み頻度に制限があるため、保存はバトル終了/重要イベント時のみにする。保存失敗は `api.log` に記録される。

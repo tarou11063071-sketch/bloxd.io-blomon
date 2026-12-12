@@ -299,7 +299,7 @@ function Va(e) {
   e.drag &&
     e.drag.ghost !== null &&
     e.drag.ghost !== void 0 &&
-    p(() => api.deleteMeshEntity(e.drag.ghost));
+    (mbDel(e.drag.ghost), (e.drag.ghost = null));
 }
 function C1(e) {
   const t = T[e];

@@ -12,7 +12,7 @@ function Le(e, t, n, o) {
     o && a.id && p(() => api.setPosition(a.id, o[0], o[1], o[2]));
     return;
   }
-  a && a.id && p(() => api.deleteMeshEntity(a.id));
+  a && a.id && mbDel(a.id);
   const r = n
     ? p(() => si("BloxdBlock", { blockName: "Glass", size: 0.001 }, n, { doPhysics: !1 }, e))
     : null;
@@ -22,7 +22,7 @@ function Le(e, t, n, o) {
 function Un(e) {
   const t = T[e];
   if ((t && t.drag && (Va(t), (t.drag = null)), !(!t || !t.lbl))) {
-    for (const n in t.lbl) t.lbl[n].id && p(() => api.deleteMeshEntity(t.lbl[n].id));
+    for (const n in t.lbl) t.lbl[n].id && mbDel(t.lbl[n].id);
     t.lbl = {};
   }
 }

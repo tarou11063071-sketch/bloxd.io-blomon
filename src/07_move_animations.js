@@ -1834,7 +1834,7 @@ function cf(e, t) {
     const u = Yi[n.key] || Yi.ironguardian;
     ((c.c0 = u.xe), (c.c1 = l.O), (c.deb = u.bit), (c.carry = u.block));
   }
-  ((c.carry = c.carry || e.carry), ff(c));
+  ((c.carry = c.carry || e.carry), ff(c), p(() => fxOverlay(c)));
   const f = c.end + 2;
   return {
     ue: f + 1,
@@ -1867,7 +1867,8 @@ function lf(e) {
     bt(e.u, 1),
     Ct(e.u),
     e.f && e.f.hp > 0 && e.f !== e.u && (bt(e.f, 1), Ct(e.f)),
-    e.camMoved && Jn(e.b, 450));
+    fxEnd(e),
+    e.b.Q && e.b.Q[0] && e.b.Q[1] && p(() => Jn(e.b, 480)));
 }
 function Pn(e, t, n, o) {
   o && e.tiles.push(cs(e.b, t, n, o));
@@ -4509,6 +4510,7 @@ for (const e in m0) {
     n.ze && !t.k && (t.multi = 1),
     n.Pe > 0 && !t.k && (t.fast = 1),
     n.Ce && (t.sig = 1),
+    (t.mk = e),
     (n.anim = e)),
     (Q[e] = rf(t)));
 }

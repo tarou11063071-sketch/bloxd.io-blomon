@@ -42,14 +42,17 @@ function cr(e, t, n, o) {
     b(e, 0.05, l.O, void 0, 6, 0.9, 0.18, 0.2));
 }
 const Ni = { sword: 1.6, seed: 1.3, block: 0.7 };
+// 演出用アイテム実体。寿命を指定しない(=技演出)ものは強制寿命 FX_TTL で必ず消える
 function Qt(e, t, n, o, s) {
-  const a = p(() =>
-    api.createItemDrop(n[0], n[1], n[2], t, 1, !1, {}, s || 2e4, null, {
-      doPhysics: !1,
-      size: o || 1,
-    }),
-  );
+  const c = !s || s <= FX_TTL,
+    a = p(() =>
+      api.createItemDrop(n[0], n[1], n[2], t, 1, !1, {}, c ? Math.min(s || FX_TTL, FX_TTL) : s, null, {
+        doPhysics: !1,
+        size: o || 1,
+      }),
+    );
   if (a == null) return null;
+  c && fxReg.set(a, { k: "d", b: e, until: (p(() => api.now()) || 0) + Math.min(s || FX_TTL, FX_TTL) });
   for (const r of Ye(e)) {
     const i = ve(e, r);
     p(() => api.setCantPickUpItem(i, a));
@@ -63,11 +66,12 @@ function De(e, t) {
 function Pt(e, t) {
   if (t != null) {
     if (e.shots && e.shots.indexOf(t) >= 0) {
-      (p(() => api.deleteThrowable(t)), (e.shots = e.shots.filter((n) => n !== t)));
+      (p(() => api.deleteThrowable(t)), (e.shots = e.shots.filter((n) => n !== t)), fxReg.delete(t));
       return;
     }
     (p(() => api.deleteItemDrop(t)), (e.Ge = e.Ge.filter((n) => n !== t)));
   }
+  t != null && fxReg.delete(t);
 }
 let lr = 0;
 function as(e, t, n, o) {
@@ -117,7 +121,10 @@ function is(e, t, n, o, s) {
       }
   }
   return a !== null
-    ? ((e.shots || (e.shots = [])).push(a), (Gi = api.now()), { id: a, real: !0 })
+    ? ((e.shots || (e.shots = [])).push(a),
+      (Gi = api.now()),
+      fxReg.set(a, { k: "s", b: e, until: Gi + FX_TTL }),
+      { id: a, real: !0 })
     : { id: Qt(e, n, o, 0.7), real: !1 };
 }
 function Qs(e, t) {
@@ -127,7 +134,9 @@ function Zs(e, t) {
   if (!(!t || t.id === null)) {
     if (t.real) {
       const n = t.id;
-      (p(() => api.deleteThrowable(n)), (e.shots = (e.shots || []).filter((o) => o !== n)));
+      (p(() => api.deleteThrowable(n)),
+        (e.shots = (e.shots || []).filter((o) => o !== n)),
+        fxReg.delete(n));
     } else Pt(e, t.id);
     t.id = null;
   }
@@ -149,7 +158,7 @@ function Il(e) {
   }
 }
 function ea(e, t, n, o, s, a, r) {
-  const i = !r && rs.indexOf(t) >= 0 ? Dl(e, t, n, g(n, o)) : Qt(e, t, n, a || Ni.block, 15e3);
+  const i = !r && rs.indexOf(t) >= 0 ? Dl(e, t, n, g(n, o)) : Qt(e, t, n, a || Ni.block, FX_TTL);
   i !== null && e.Dt.push({ id: i, p: n.slice(), v: o.slice(), t: 0, wt: s || 20 });
 }
 function Fe(e, t, n, o, s, a, r, i) {
@@ -320,24 +329,57 @@ function Jn(e, t) {
     a = g(g(n.M, D(o, -6)), g(D(s, -4.5), [0, 3.6, 0]));
   fs(e, a, g(Zt(), D(o, 1.5)), t, !0);
 }
-function It(e, t, n) {
-  const o = t.ne,
-    s = Be(t.M, o.M),
-    a = ct(s),
-    r = t.q === 0 ? -1 : 1,
-    i = g(g(t.M, D(s, -3.4)), g(D(a, 2 * r), [0, 2.2, 0]));
-  fs(e, i, I(o), n === void 0 ? 350 : n);
+// 技カメラ: 攻撃側・防御側・その間のエフェクトが全部入る、引き気味のやや俯瞰の画角
+function It(e, t, n, o) {
+  const s = t && t.ne;
+  if (!s) return Me(e, t, n);
+  camFrame(e, t, s, n === void 0 ? 380 : n, o || 0);
+}
+// 2体を収める斜め後方の引きカメラ(up: 追加の高さ。落下系・専用技で空まで入れる)
+function camFrame(e, t, n, o, s) {
+  const a = Be(t.M, n.M),
+    r = ct(a),
+    i = t.q === 0 ? -1 : 1,
+    c = Math.hypot(n.M[0] - t.M[0], n.M[2] - t.M[2]) || 8,
+    f = Z(I(t), I(n), 0.55),
+    u = Math.max(t.sp.I, n.sp.I),
+    h = g(g(f, D(a, -(c * 0.5 + 4.2 + u * 0.6))), g(D(r, i * (c * 0.38 + 3.2)), [0, 3.6 + u * 0.5 + (s || 0), 0])),
+    m = g(f, [0, 0.2 + (s || 0) * 0.35, 0]);
+  fs(e, camSafe(h, m, [t, n]), m, o === void 0 ? 380 : o);
+}
+// 安全な最小距離: どのモブにも近づきすぎない(注視点から離す方向へ押し戻す)
+function camSafe(e, t, n) {
+  let o = e.slice();
+  for (let s = 0; s < 6; s++) {
+    let a = !1;
+    for (const r of n) {
+      if (!r || !r.M) continue;
+      const i = I(r),
+        c = 4.6 + r.sp.I * 1.4 + r.sp._ * 0.8,
+        f = Math.hypot(o[0] - i[0], o[1] - i[1], o[2] - i[2]);
+      if (f < c) {
+        const u = Ir(Dr(o, t));
+        ((o = g(o, D(u, c - f + 0.3))), (a = !0));
+      }
+    }
+    if (!a) break;
+  }
+  return o;
 }
 function Xt(e, t) {
   const n = Be(e.Q[0].M, e.Q[1].M),
     o = ct(n);
   fs(e, g(g(Zt(), D(o, -11)), [0, 4, 0]), Zt(), t, !0);
 }
+// 自分向けの技カメラ: 寄りすぎないよう距離を取り、少し上から見下ろす(安全距離つき)
 function Me(e, t, n) {
-  const o = Be(t.M, t.ne.M),
+  const o = t.ne ? Be(t.M, t.ne.M) : [0, 0, t.q === 0 ? -1 : 1],
     s = ct(o),
-    a = t.q === 0 ? -1 : 1;
-  fs(e, g(g(t.M, D(o, 3.2)), g(D(s, 1.6 * a), [0, 1.5, 0])), I(t), n === void 0 ? 450 : n);
+    a = t.q === 0 ? -1 : 1,
+    r = 5.4 + t.sp.I * 1.3 + t.sp._ * 0.6,
+    i = g(I(t), [0, 0.25, 0]),
+    c = g(g(t.M, D(o, r)), g(D(s, 2.6 * a), [0, 2.4 + t.sp.I * 0.7, 0]));
+  fs(e, camSafe(c, i, [t]), i, n === void 0 ? 450 : n);
 }
 function ce(e, t) {
   ((e.X = t), e.Se !== null && p(() => api.setPosition(e.Se, t[0], t[1], t[2])));

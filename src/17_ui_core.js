@@ -79,7 +79,7 @@ function Cc(e, t) {
   for (const o of n) p(() => api.sendMessage(o, R(o, e), oi(t)));
 }
 function si(e, t, n, o, s) {
-  return api.attemptCreateMeshEntity(e, t, typeof n == "string" ? R(s, n) : n, o, s);
+  return mbMesh(s, e, t, typeof n == "string" ? R(s, n) : n, o, !1);
 }
 function n1(e, t) {
   const n = W(e);
@@ -812,7 +812,7 @@ function w1(e) {
         Ue[o] === void 0 && p(() => api.despawnMob(o));
         continue;
       }
-      p(() => api.deleteMeshEntity(o)) !== !0 && p(() => api.deleteItemDrop(o));
+      mbDel(o) !== !0 && p(() => api.deleteItemDrop(o));
     }
   }
 }
@@ -843,7 +843,7 @@ function En(e) {
   const t = T[e];
   if (t) {
     for (const n of t.homeIcons || []) p(() => api.deleteItemDrop(n));
-    for (const n of t.homeLabels || []) p(() => api.deleteMeshEntity(n));
+    for (const n of t.homeLabels || []) mbDel(n);
     ((t.homeIcons = []), (t.homeLabels = []));
   }
 }

@@ -313,6 +313,7 @@ function va(e) {
     diffuseColor: [0, 0, 0],
     emissiveColor: n.map((o) => Math.round(o)),
     meshOffset: [0, 0, 0],
+    hideDist: MB_HIDE,
   };
 }
 function Wf(e, t) {
@@ -332,13 +333,32 @@ function Cs(e, t) {
   const n = T[e] || (T[e] = {}),
     o = n.ui || { items: {}, figs: {} },
     s = o.items;
+  mbOpen[e] = 1;
   for (const a in s) {
     const r = s[a],
       i = t.w[a];
     (!i || i.k !== r.k) && (z0(r), delete s[a]);
   }
-  for (const a in t.w) {
+  // メッシュ予算(12_0_mesh_budget): 部品を3段階に分けて作る
+  //  core = ボタン・ボタンの文字・背景/パネル(必ず作る) / info = その他の文字(公平な取り分の範囲で)
+  //  decor = 光る枠・ふちどり(1人の上限と部屋の予備40の範囲でだけ)。足りない分は空きができたら作り直す
+  const mT = mbTiers(t.w),
+    mOk = {};
+  let mOwn = 0;
+  for (const a in s) s[a].k !== "i" && mOwn++;
+  const mOther = Math.max(0, (mbCnt[e] || 0) - mOwn);
+  let mInfo = Math.max(0, mbFair() - mOther - mT.core.length),
+    mDecR = Math.max(0, mbCap() - mOther - mT.core.length - mT.info.length),
+    mShort = 0;
+  for (const a of mT.core) mOk[a] = 1;
+  for (const a of mT.info) mInfo > 0 ? ((mOk[a] = 1), mInfo--) : mShort++;
+  for (const a of mT.dec) s[a] && mDecR > 0 && ((mOk[a] = 2), mDecR--);
+  for (const a of mT.dec) mOk[a] || (mDecR > 0 && mbDecorOk() ? ((mOk[a] = 2), mDecR--) : mShort++);
+  for (const a in s) s[a].k !== "i" && !mOk[a] && (z0(s[a]), delete s[a]);
+  ((o.short = mShort), (o.fail = 0), (o.scene = t), (o.dec = 0));
+  for (const a of mT.order) {
     const r = t.w[a];
+    if (r.k !== "i" && !mOk[a]) continue;
     let i = s[a];
     const
       c = Wf(t.P, r),
@@ -361,22 +381,23 @@ function Cs(e, t) {
     } else if (r.k === "b") {
       const u = JSON.stringify(va(r));
       if (!i) {
-        let h = p(() => api.attemptCreateMeshEntity("Box", va(r), "", { doPhysics: !1 }, e));
-        if (
-          (h == null &&
-            (h = p(() => api.attemptCreateMeshEntity("Box", va(r), " ", { doPhysics: !1 }, e))),
-          h == null)
-        )
+        const hd = mOk[a] === 2;
+        let h = mbMesh(e, "Box", va(r), "", null, hd);
+        if ((h == null && !hd && (h = mbMesh(e, "Box", va(r), " ", null, !1)), h == null)) {
+          hd ? o.short++ : o.fail++;
           continue;
+        }
         (p(() => api.setPosition(h, c[0], c[1], c[2])),
           zr(e, h),
           p(() => api.setOtherEntitySetting(e, h, "nameTagInfo", qf)),
           r.sl !== void 0 &&
             (p(() => api.setOtherEntitySetting(e, h, "interactable", !0)),
             p(() => api.setOtherEntitySetting(e, h, "interactionPrompt", ""))),
-          (s[a] = { k: "b", id: h, sig: u, X: f, sl: r.sl }));
+          (s[a] = { k: "b", id: h, sig: u, X: f, sl: r.sl, dc: hd }),
+          hd && o.dec++);
         continue;
       }
+      i.dc && o.dec++;
       ((i.sl = r.sl),
         i.sig !== u && (p(() => api.updateMeshEntity(i.id, "Box", va(r))), (i.sig = u)),
         i.X !== f && (p(() => api.setPosition(i.id, c[0], c[1], c[2])), (i.X = f)));
@@ -384,16 +405,11 @@ function Cs(e, t) {
       const u = Uf(e, r),
         h = JSON.stringify(u);
       if (!i) {
-        const m = p(() =>
-          api.attemptCreateMeshEntity(
-            "BloxdBlock",
-            { blockName: "Glass", size: 0.001 },
-            " ",
-            { doPhysics: !1 },
-            e,
-          ),
-        );
-        if (m == null) continue;
+        const m = mbMesh(e, "BloxdBlock", { blockName: "Glass", size: 0.001 }, " ", null, !1);
+        if (m == null) {
+          o.fail++;
+          continue;
+        }
         (p(() => api.setPosition(m, c[0], c[1], c[2])),
           zr(e, m),
           p(() => api.setOtherEntitySetting(e, m, "nameTagInfo", u)),
@@ -411,7 +427,7 @@ function z0(e) {
   e &&
     e.id !== null &&
     e.id !== void 0 &&
-    p(() => (e.k === "i" ? api.deleteItemDrop(e.id) : api.deleteMeshEntity(e.id)));
+    (e.k === "i" ? p(() => api.deleteItemDrop(e.id)) : mbDel(e.id));
 }
 function Bo(e) {
   const t = T[e];
@@ -420,6 +436,7 @@ function Bo(e) {
     for (const n in t.ui.figs) L0(e, n);
     t.ui = null;
   }
+  delete mbOpen[e];
 }
 function L0(e, t) {
   const n = T[e],

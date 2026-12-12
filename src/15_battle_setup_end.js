@@ -942,7 +942,8 @@ function Xr(e, t) {
     for (const o of n.He) for (const s of o.Ge) p(() => api.deleteItemDrop(s));
     for (const o of n.Ge.slice()) Pt(n, o);
     for (const o of n.shots) p(() => api.deleteThrowable(o));
-    ((n.shots = []), (n.Dt = []), Il(n), vc(n.pid, n.saved, t), vc(n.pid2, n.saved2, t));
+    (p(() => fxPurgeBattle(n)),
+      (n.shots = []), (n.Dt = []), Il(n), vc(n.pid, n.saved, t), vc(n.pid2, n.saved2, t));
     for (const o of Bt(n).slice()) io(o);
     n.arena && n.arena.b === n && (n.arena.b = null);
   }
