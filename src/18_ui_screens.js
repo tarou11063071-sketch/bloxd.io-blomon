@@ -1155,7 +1155,7 @@ function Si(e) {
           ? `    ${d.price}コイン  もち${fo(o, y)}`
           : `    のこり ${Math.max(0, ki(o, y))}/${fo(o, y)}`,
       HD = n.mode !== "shop" && hd.length ? `  ▶${hd[0]}${hd.length > 1 ? " 他" + (hd.length - 1) : ""}` : "";
-    (uiIcon(s, "ii" + m, C - 3.4, x, d.icon, 0.5 * (d.isz || 1)),
+    (uiIcon(s, "ii" + m, C - 3.1, x, d.icon, 0.5 * (d.isz || 1)),
       B(
         s,
         "in" + m,
