@@ -324,9 +324,8 @@ function Wf(e, t) {
   return g(o, [0, -(ut.lblDy + 0.6 * t.s * n * ut.txt), 0]);
 }
 function zr(e, t) {
+  // 全員(あとから入る人も)に非表示 → 持ち主だけ表示。全員への指定で足りるので、1人ずつの指定は不要
   p(() => api.setTargetedPlayerSettingForEveryone(t, "canSee", !1, !0));
-  for (const n of p(() => api.getPlayerIds()) || [])
-    n !== e && p(() => api.setOtherEntitySetting(n, t, "canSee", !1));
   p(() => api.setOtherEntitySetting(e, t, "canSee", !0));
 }
 function Cs(e, t) {

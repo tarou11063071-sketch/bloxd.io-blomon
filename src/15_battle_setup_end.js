@@ -409,8 +409,8 @@ function Ds(e) {
 function Eu(e) {
   if (Xe(e)) return;
   const t = e.J[0][e.hovers[0]];
-  if (!t || oe % 2) return;
-  const n = (oe / 2) % e.J[1].length,
+  if (!t || oe % 4) return; // 相性リングの更新は 4tick に1回(見た目はほぼ同じで、粒子の数が半分になる)
+  const n = (oe / 4) % e.J[1].length,
     o = e.J[1][n];
   if (!o || o.Se === null) return;
   const s = dc(t, o),

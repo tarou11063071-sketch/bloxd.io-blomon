@@ -124,3 +124,12 @@ function mbTiers(e) {
   }
   return { core: t, info: n, dec: o, order: t.concat(s, n, o) };
 }
+// プレイヤー一覧のキャッシュ(同じ tick の中では api.getPlayerIds を1回だけ呼ぶ。参加/退出で破棄)
+let plCache = null,
+  plAt = -1;
+function plist() {
+  return (plCache && plAt === oe) ? plCache : ((plAt = oe), (plCache = p(() => api.getPlayerIds()) || []));
+}
+function plDirty() {
+  plCache = null;
+}

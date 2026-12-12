@@ -362,6 +362,7 @@ Damage";
     if (n) for (const o of rr(n)) o.Se === e && (o.Se = null);
   }),
   (onPlayerLeave = (e) => {
+   plDirty();
    try {
     (delete aa[e], Et(e, !0));
     {
@@ -402,6 +403,7 @@ const Uh = MB_MAXP,
   qh = MB_MAXP; // 部屋の最大人数は 6 人(メッシュ予算 1人60個の前提)
 let Sl = !1;
 onPlayerJoin = (e) => {
+  plDirty();
   if ((Sl || ((Sl = !0), p(() => api.setMaxPlayers(Uh, qh))), $n(e))) {
     const n = p(() => api.getPlayerDbValue(e, "bromon_server_reg"));
     qe[n] && ((gt = n), ac());

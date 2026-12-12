@@ -793,7 +793,7 @@ function y1() {
   return (Wo.push(t), t);
 }
 function Ic(e) {
-  const t = p(() => api.getPlayerIds()) || [];
+  const t = plist();
   for (const n of t) p(() => api.setCantPickUpItem(n, e));
 }
 function w1(e) {
