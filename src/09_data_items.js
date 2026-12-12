@@ -53,7 +53,7 @@ const ne = {
   },
   whiteherb: {
     name: "しろいブロック",
-    icon: "White Concrete", isz: 0.8,
+    icon: "White Concrete", isz: 0.7,
     price: 50,
     g: 0,
     a: "あいてに のうりょくを さげられると 1かいだけ もとに もどす。",
@@ -67,7 +67,7 @@ const ne = {
   },
   sand: {
     name: "すなけむり",
-    icon: "Sand", isz: 0.8,
+    icon: "Sand", isz: 0.7,
     price: 80,
     g: 0,
     a: "あいての わざの めいちゅうりつが 0.9ばいに なる。",
@@ -112,7 +112,7 @@ const ne = {
   },
   muscle: {
     name: "カエデのまるた",
-    icon: "Maple Log", isz: 0.8,
+    icon: "Maple Log", isz: 0.7,
     price: 60,
     g: 1,
     a: "ぶつりわざの いりょくが 1.1ばい。",
@@ -162,7 +162,7 @@ const ne = {
   t_normal: { name: "こむぎ", icon: "Wheat", isz: 0.5, price: 60, g: 2, boostType: "normal" },
   t_fire: { name: "たいまつ", icon: "Torch", isz: 0.5, price: 60, g: 2, boostType: "fire" },
   t_ice: { name: "ゆきだま", icon: "Snowball", isz: 0.5, price: 60, g: 2, boostType: "ice" },
-  t_grass: { name: "カエデのは", icon: "Maple Leaves", isz: 0.8, price: 60, g: 2, boostType: "grass" },
+  t_grass: { name: "カエデのは", icon: "Maple Leaves", isz: 0.7, price: 60, g: 2, boostType: "grass" },
   t_rock: { name: "こいし", icon: "Pebble", isz: 0.5, price: 60, g: 2, boostType: "rock" },
   t_steel: {
     name: "てつのぼう",
@@ -171,7 +171,7 @@ const ne = {
     g: 2,
     boostType: "steel",
   },
-  t_dark: { name: "こくようせき", icon: "Obsidian", isz: 0.8, price: 60, g: 2, boostType: "dark" },
+  t_dark: { name: "こくようせき", icon: "Obsidian", isz: 0.7, price: 60, g: 2, boostType: "dark" },
   t_ghost: { name: "ほね", icon: "Bone", isz: 0.5, price: 60, g: 2, boostType: "ghost" },
   moonstone: {
     name: "ムーンストーンオーブ",
@@ -182,14 +182,14 @@ const ne = {
   },
   wxstone: {
     name: "てんきのいし",
-    icon: "Mega Compressed Messy Stone", isz: 0.8,
+    icon: "Mega Compressed Messy Stone", isz: 0.7,
     price: 100,
     g: 3,
     a: "じぶんで おこした かいせい・ゆき・すなあらしが 8ターン つづく。",
   },
   clay: {
     name: "ガラスのかけら",
-    icon: "Glass", isz: 0.8,
+    icon: "Glass", isz: 0.7,
     price: 80,
     g: 3,
     a: "じぶんの リフレクター・ひかりのかべ・オーロラベールが 8ターン つづく。",
@@ -204,7 +204,7 @@ const ne = {
   },
   flameorb: {
     name: "マグマ",
-    icon: "Magma", isz: 0.8,
+    icon: "Magma", isz: 0.7,
     price: 50,
     g: 3,
     orb: "brn",

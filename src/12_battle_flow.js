@@ -273,8 +273,8 @@ function B(e, t, n, o, s, a) {
   e.w[t] = { k: "t", x: n, y: o, p: r, s: a || 0.3, d: e.P.D - 0.14 };
 }
 // UI部品: Bloxd.io 実在アイテムのアイコン(アイテム実体を表示。画面を閉じる/更新で必ず消去)
-function uiIcon(e, t, n, o, s, a) {
-  s && (e.w[t] = { k: "i", x: n, y: o, item: s, size: a || 0.5, d: e.P.D - 0.14 });
+function uiIcon(e, t, n, o, s, a, dy) {
+  s && (e.w[t] = { k: "i", x: n, y: o, item: s, size: a || 0.5, d: e.P.D - 0.14, dy: dy || 0 });
 }
 function Ps(e, t, n, o, s, a) {
   n && j[n] && (e.figs[t] = { k: n, x: o, y: s, h: a });
@@ -319,7 +319,7 @@ function va(e) {
 function Wf(e, t) {
   const n = t.d / To;
   if (t.k === "b") return Rr(e, t.x, t.y + ut.boxDy * t.h, t.d);
-  if (t.k === "i") return g(Rr(e, t.x, t.y, t.d), [0, -0.2, 0]);
+  if (t.k === "i") return g(Rr(e, t.x, t.y, t.d), [0, -0.2 + (t.dy || 0), 0]);
   const o = Rr(e, t.x, t.y, t.d);
   return g(o, [0, -(ut.lblDy + 0.6 * t.s * n * ut.txt), 0]);
 }
