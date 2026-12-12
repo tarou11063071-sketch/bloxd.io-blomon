@@ -281,9 +281,7 @@ function _u(e) {
       const s = g(o.M, [0, 0, 6]);
       o.ne = { M: s, sp: o.sp, X: s };
     }
-  (Wr(e),
-    Ru(e),
-    Kr(e),
+  (Kr(e),
     fs(e, [V.x + 0.5, V.y + 21, V.z + 13], [V.x + 0.5, V.y, V.z + 0.5], 0, !0),
     mt(e, (t) => {
       (gc(e), p(() => A0(t, 0)), Yr(e, 0));
@@ -304,12 +302,14 @@ function yc(e) {
   for (let t = 0; t < 2; t++)
     for (let n = 0; n < e.J[t].length; n++) {
       const o = e.J[t][n];
-      o.Se !== null && p(() => api.setMobSetting(o.Se, "name", R(e.pid, mc(e, t, n))));
+      if (o.Se === null) continue;
+      const nm = R(e.pid, mc(e, t, n));
+      o.nmSet !== nm + "|" + o.Se && ((o.nmSet = nm + "|" + o.Se), p(() => api.setMobSetting(o.Se, "name", nm)));
     }
 }
 function Yr(e, t) {
   if (t >= 0 && t < e.J[$].length) {
-    e.hovers[$] !== t && ((e.hovers[$] = t), e.pvp || (yc(e), Wr(e)), (e.pe = !0));
+    e.hovers[$] !== t && ((e.hovers[$] = t), e.pvp || yc(e), (e.pe = !0));
     const n = e.J[$][t],
       o = n.Ie,
       s = [],
@@ -391,7 +391,7 @@ function wc(e, t) {
     }
     ft(e, [{ str: "けってい！ あいての せんしゅつを まっています...", style: { color: "#fc1" } }]);
   }
-  (e.pvp || (Wr(e), zu(e)), Kr(e), gc(e), e.ready[$] || Yr(e, t), (e.pe = !0));
+  (Kr(e), gc(e), e.ready[$] || Yr(e, t), (e.pe = !0));
 }
 function Ds(e) {
   e.tut && p(() => Zo(e.pid, "picked"));
