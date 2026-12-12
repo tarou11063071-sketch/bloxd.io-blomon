@@ -781,7 +781,7 @@ function Sc(e) {
         r = 1 - n,
         i = Math.round(25 + Math.max(-10, Math.min(10, (a[r] - a[n]) / 20))),
         c = Math.round(18 + Math.max(-8, Math.min(8, (a[r] - a[n]) / 20)));
-      ((t.rpBefore = a.slice()), (t.rp[n] = a[n] + i), (t.rp[r] = Math.max(0, a[r] - c)));
+      ((t.rpBefore = a.slice()), (t.rp[n] = a[n] + i), (t.rp[r] = Math.max(0, a[r] - c - (e.left === r + 1 ? 15 : 0))));
       for (const f of [0, 1])
         ((s[f].rp = t.rp[f]),
           f === n ? (s[f].win = (s[f].win || 0) + 1) : (s[f].lose = (s[f].lose || 0) + 1));
