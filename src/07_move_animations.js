@@ -4377,7 +4377,7 @@ ar",
     rottenclaw: { go: "dash", h: "claw", c: l.be, c2: l.dark, scar: "Dirt" },
     snipe: { s: "beam", c: l.te, c2: l.dark },
     kowtowcleave: { go: "warp", h: "slash", it: "Iron Sword", big: 1, ex: "night" },
-    moonlightjudge: { go: "fly", h: "slash", it: "Moonstone Sword", ex: "moon" },
+    moonlightjudge: { go: "fly", h: "slash", it: "Moonstone Dagger", ex: "moon" },
     witchcurse: {
       s: "orb",
       it: "Poison Potion",

@@ -43,14 +43,24 @@ function cr(e, t, n, o) {
 }
 const Ni = { sword: 1.6, seed: 1.3, block: 0.7 };
 // 演出用アイテム実体。寿命を指定しない(=技演出)ものは強制寿命 FX_TTL で必ず消える
+const badItem = {};
 function Qt(e, t, n, o, s) {
-  const c = !s || s <= FX_TTL,
-    a = p(() =>
+  badItem[t] && (t = "Gold Coin");
+  const c = !s || s <= FX_TTL;
+  let a = null;
+  const mk = (t) =>
+    p(() =>
       api.createItemDrop(n[0], n[1], n[2], t, 1, !1, {}, c ? Math.min(s || FX_TTL, FX_TTL) : Math.min(s, 3e6), null, {
         doPhysics: !1,
         size: o || 1,
       }),
     );
+  // 名前が無効なアイテムは null になる: 何度か失敗したら以後は Gold Coin で代用し、今回も代用でやり直す
+  if (((a = mk(t)), a == null && t !== "Gold Coin")) {
+    badItem["#" + t] = (badItem["#" + t] || 0) + 1;
+    badItem["#" + t] >= 3 && (badItem[t] = 1);
+    a = mk("Gold Coin");
+  }
   if (a == null) return null;
   c && fxReg.set(a, { k: "d", b: e, until: (p(() => api.now()) || 0) + Math.min(s || FX_TTL, FX_TTL) });
   for (const r of Ye(e)) {

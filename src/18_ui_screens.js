@@ -808,7 +808,7 @@ function G1(e, t, n) {
       const y = _e[h];
       if (!y) return;
       const d = 4.45 - m * 1.05,
-        w = hn(R(t, y.a), 29, 2);
+        w = hn(R(t, y.a), 31, 3);
       (B(
         e,
         "an" + m,
@@ -818,7 +818,7 @@ function G1(e, t, n) {
         0.27,
       ),
         w.forEach((x, C) =>
-          B(e, "ad" + m + C, 8.3, d - 0.35 - C * 0.31, [{ str: x, b: 1 }], 0.22),
+          B(e, "ad" + m + C, 8.3, d - 0.33 - C * 0.27, [{ str: x, b: 1 }], 0.2),
         ));
     }));
   const u = (c.moves || [])
@@ -919,8 +919,8 @@ function U1(e, t, n) {
       ],
       0.28,
     ),
-      hn(R(t, c.a), 34, 2).forEach((u, h) =>
-        B(e, "mdd" + h, 4.3, 1.84 - h * 0.42, [{ str: u, b: 1 }], 0.25),
+      hn(R(t, c.a), 36, 3).forEach((u, h) =>
+        B(e, "mdd" + h, 4.3, 1.9 - h * 0.36, [{ str: u, b: 1 }], 0.24),
       ));
   }
 }
@@ -959,10 +959,10 @@ function q1(e, t, n) {
         .filter((h) => (j[h].se || []).indexOf(i) >= 0)
         .map((h) => R(t, j[h].name));
     (B(e, "adn", 4.3, 2.32, [{ str: c.name, b: 1, c: c.color || "#facc15" }], 0.28),
-      hn(R(t, c.a), 34, 1)
-        .concat([W1(R(t, "もっている ブロモン：") + f.join("・"), 60)])
-        .forEach((h, m) =>
-          B(e, "add" + m, 4.3, 1.84 - m * 0.42, [{ str: h, c: m ? "#c7d2fe" : de, b: 1 }], 0.25),
+      hn(R(t, c.a), 36, 3)
+        .concat(hn(R(t, "もっている ブロモン：") + f.join("・"), 44, 1))
+        .forEach((h, m, all) =>
+          B(e, "add" + m, 4.3, 1.95 - m * 0.34, [{ str: h, c: m === all.length - 1 ? "#c7d2fe" : de, b: 1 }], 0.23),
         ));
   }
 }
@@ -980,8 +980,8 @@ function qc(e, t, n) {
         u = D0(i[1]).map((h) => Math.round(h * 0.5));
       (N(e, "ic" + c, -2.75, f, 3.2, 0.9, u, 2),
         B(e, "it" + c, -2.75, f - 0.02, [{ str: i[0], b: 1, c: de }], ae(R(t, i[0]), 0.28, 10)),
-        hn(R(t, i[2]), 34, 2).forEach((h, m) =>
-          B(e, "ix" + c + m, 5.35, f + 0.22 - m * 0.44, [{ str: h, b: 1 }], 0.26),
+        hn(R(t, i[2]), 36, 3).forEach((h, m) =>
+          B(e, "ix" + c + m, 5.35, f + 0.34 - m * 0.34, [{ str: h, b: 1 }], 0.24),
         ));
     }),
     Vo(e, t, n, 3.8, 0.5, a, o.length));

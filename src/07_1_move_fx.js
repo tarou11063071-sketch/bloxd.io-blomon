@@ -144,6 +144,7 @@ function fxOverlay(e) {
     s = o || Math.max(2, e.end - 12);
   n && (e.P *= 1.2);
   const a = e.V && e.f && e.f !== e.u;
+  fxOrbThemes[e.o.mk] && e.o.s === "orb" && e.f && e.f !== e.u && fxOrb(e, s, fxOrbThemes[e.o.mk]);
   t === "slash" && a
     ? fxSlash(e, s - 1)
     : t === "fang" && a
@@ -499,4 +500,67 @@ function fxSig(e, t) {
         r === 6 && Ne(e, [s[0], s[1], s[2], 0.22]),
         r === 9 && Ge(e));
     }));
+}
+// ---------- 名前どおりの玉技: 技ごとの見た目(核の色・形・まわりの演出)で、ためる→飛ぶ→着弾 ----------
+// core=核の色 glow=光の色 ring=まわりをまわる粒の色 amb=飛ぶ間に出す粒 sz=大きさ spin=回転
+const fxOrbThemes = {
+  shadowball: { core: [28, 0, 52], glow: [175, 70, 255], ring: [10, 0, 20], amb: "wisp", sz: 0.95, spin: 1, inward: 1, hit: "dark" },
+  energyball: { core: [60, 230, 70], glow: [190, 255, 120], ring: [30, 160, 50], amb: "leaf", sz: 0.8, spin: 1, hit: "leaf" },
+  voltswitch: { core: [255, 240, 90], glow: [255, 255, 255], ring: [255, 220, 40], amb: "spark", sz: 0.6, spin: 3, hit: "spark" },
+  flashcannon: { core: [235, 240, 255], glow: [160, 190, 255], ring: [150, 160, 180], amb: "spark", sz: 0.75, spin: 0, hit: "flash" },
+  ghostboost: { core: [200, 220, 255], glow: [150, 90, 255], ring: [90, 40, 160], amb: "wisp", sz: 0.8, spin: 1, hit: "dark" },
+};
+function fxOrb(e, t, th) {
+  const n = e.u,
+    o = e.f,
+    s = e.o.slow ? 12 : 8,
+    a = t - (s - 1) - 8,
+    r = () => g(bo(n), g(D(e.d, 0.7), [0, 0.3, 0])),
+    i = no(e, I(o)),
+    c = ct(e.d),
+    f = th.sz * Math.min(1.3, 0.8 + e.P * 0.3),
+    u = [];
+  let h = 0;
+  const m = (y, d, w) => {
+    const x = [y, y, y];
+    for (let C = 0; C < u.length; C++) {
+      fxSize(u[C], x, C === 0 ? th.core : C === 1 ? th.glow : th.ring);
+      fxMove(u[C], d, [(C * 0.8 + w * 0.2 * th.spin) % 6.283, (w * 0.35 * th.spin + C * 0.5) % 6.283, (C === 2 ? 0.8 : 0) + (w * 0.15 * th.spin)]);
+    }
+  };
+  fxE(e, a, 8, (y) => {
+    const d = r(),
+      w = (0.25 + (y + 1) * 0.09) * f;
+    (y === 0 && (u.push(fxMesh(e, d, [0.1, 0.1, 0.1], th.core, 1800), fxMesh(e, d, [0.1, 0.1, 0.1], th.glow, 1800), fxMesh(e, d, [0.1, 0.1, 0.1], th.ring, 1800)), A(e.b, S.open, 0.5, 0.7)),
+      m(w, d, y),
+      u[0] == null && q(d, th.glow, w * 1.2, 0.25));
+    for (let x = 0; x < 3; x++) {
+      const C = y * 0.9 + x * 2.1,
+        v = (th.inward ? 1.5 - y * 0.15 : 0.5 + y * 0.08) * f;
+      q(g(d, g(D(c, Math.cos(C) * v), [0, Math.sin(C) * v, 0])), x % 2 ? th.ring : th.glow, 0.24, 0.2);
+    }
+    (y % 3 === 1 && lt(th.amb === "spark" ? "" : th.amb, d, 0.5, 4), (h = y));
+  });
+  fxE(e, a + 8, s, (y) => {
+    const d = L(y, 0, s - 1),
+      w = g(Z(r(), i, $t(d)), [0, Math.sin(d * Math.PI) * (e.o.arc || 0.4), 0]);
+    (m(f, w, 8 + y * 1.5),
+      u[0] == null && q(w, th.glow, f * 1.1, 0.25),
+      b(w, 0.25 * f, th.glow, fxRGBA(th.ring, 0), 8, 0.34, 0.35, 0.4),
+      th.amb && lt(th.amb, w, 0.3, 3),
+      y % 2 === 0 && Mn(w, th.ring, 0.9 * f, 2));
+  });
+  fxE(e, a + 8 + s, 6, (y) => {
+    const d = I(o);
+    (y === 0 &&
+      ((u[0] != null || u[1] != null) && u.forEach((x) => fxKill(e, x)),
+      b(d, 0.4, th.core, th.glow, 36, 0.5, 0.5, 5),
+      b(d, 0.2, th.glow, fxRGBA(th.ring, 0), 26, 0.3, 0.5, 6),
+      Qn(d, e.d, 1.1 + f, th.glow, 16),
+      me(e.b, 0.35, 140),
+      th.hit === "dark" && Ot(o.M, th.ring),
+      th.hit === "leaf" && lt("leaf", d, 0.9, 20),
+      th.hit === "spark" && b(d, [0.8, 0.8, 0.8], th.core, l.ye, 24, 0.22, 0.4, 6)),
+      y === 2 && Ze(o.M, 1 + f * 0.5, th.glow, 10));
+  });
 }
