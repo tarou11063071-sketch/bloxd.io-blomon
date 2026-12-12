@@ -1401,7 +1401,14 @@ function ys(e, t, n, o, s) {
   return (a != null && sf(a), a);
 }
 function sf(e) {
-  (p(() => api.setMobSetting(e, "walkingJumpInfo", null)),
+  // 演出用のモブは、どの画面で出したものでも こうげき・おいかけ・ジャンプを しない(ボックス等を開いても おそってこない)
+  (p(() => api.setMobAiState(e, "disabled", { hold: !0 })),
+    p(() => api.setMobSetting(e, "baseWalkingSpeed", 0)),
+    p(() => api.setMobSetting(e, "baseRunningSpeed", 0)),
+    p(() => api.setMobSetting(e, "hostilityRadius", 0)),
+    p(() => api.setMobSetting(e, "attackDamage", 0)),
+    p(() => api.setMobSetting(e, "knockbackReceivedMultiplier", 0)),
+    p(() => api.setMobSetting(e, "walkingJumpInfo", null)),
     p(() => api.setMobSetting(e, "runningJumpInfo", null)),
     p(() => api.setMobSetting(e, "baseJumpImpulseY", 0)),
     p(() => api.setMobSetting(e, "baseJumpImpulseXZ", 0)),
@@ -1422,7 +1429,8 @@ ideInfo",
   (onPlayerAttemptSpawnMob = () => "preventSpawn"));
 function af() {
   const e = p(() => api.getMobIds()) || [];
-  for (const t of e) Ue[t] === void 0 && p(() => api.despawnMob(t));
+  for (const t of e)
+    Ue[t] === void 0 ? p(() => api.despawnMob(t)) : p(() => api.setMobAiState(t, "disabled", { hold: !0 }));
 }
 function i0(e, t, n) {
   const o = j[e];
