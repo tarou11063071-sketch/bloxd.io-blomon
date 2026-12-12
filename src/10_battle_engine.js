@@ -1106,6 +1106,7 @@ function ot(e, t) {
 function Hf(e) {
   const t = e.Q.slice().sort((o, s) => nt(s) - nt(o) || Math.random() - 0.5);
   e.ce && --e.ce.turns <= 0 && ql(e);
+  veilCheck(e);
   const n = nn(e);
   if (n === "sand")
     for (const o of t) {

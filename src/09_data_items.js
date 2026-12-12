@@ -90,7 +90,7 @@ const ne = {
   },
   scarf: {
     name: "かぜきりのや",
-    icon: "Arrow of Swiftness", isz: 0.5,
+    icon: "Arrow of Speed", isz: 0.5,
     price: 150,
     g: 1,
     choice: "spe",

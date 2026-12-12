@@ -814,13 +814,22 @@ function mr(e, t, n) {
     U(e, Ql(t), n, n ? n.ne : null),
     M(e, Rt[t].start),
     ds(e) && M(e, "しかし てんきの えいきょうは なくなっている！"),
+    veilCheck(e),
     !0
   );
+}
+// オーロラベールは「ゆき」の間だけ。ゆきが終わる/べつの てんきに かわる/こうかが きえたら、のこりターンが あっても きえる
+function veilCheck(e) {
+  if (!e.field || nn(e) === "snow") return;
+  for (const t of [0, 1]) {
+    const n = e.field[t];
+    n && n.veil > 0 && ((n.veil = 0), M(e, Dt(t, Co.veil.off[0], Co.veil.off[1])), (e.pe = !0));
+  }
 }
 function ql(e) {
   if (!e.ce) return;
   const t = e.ce.type;
-  ((e.ce = null), (e.pe = !0), M(e, Rt[t].end), Je(e, () => Kl(e)));
+  ((e.ce = null), (e.pe = !0), M(e, Rt[t].end), Je(e, () => Kl(e)), veilCheck(e));
 }
 function gr(e) {
   if (!e.ce) return null;
