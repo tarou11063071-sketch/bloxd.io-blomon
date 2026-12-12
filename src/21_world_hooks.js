@@ -12,7 +12,17 @@ let oe = 0;
 function rr(e) {
   return e.J[0].concat(e.J[1]);
 }
+// tick 本体で例外が出ても次の tick は動く。原因調査用にスタックを api.log へ(間引き)
+let tickErrAt = -1e9;
 tick = (e) => {
+  try {
+    tickMain(e);
+  } catch (x) {
+    oe - tickErrAt > 200 &&
+      ((tickErrAt = oe), p(() => api.log("Bromon tick error: " + String((x && x.stack) || x).slice(0, 600))));
+  }
+};
+const tickMain = (e) => {
   (oe++, oe % 100 === 0 && af());
   for (const n of Object.keys(sr))
     if (oe >= sr[n]) {
@@ -27,7 +37,7 @@ tick = (e) => {
     }
   (oe % 100 === 50 && p(() => bh()), lu(), oe % 4 === 0 && Pu());
   for (const n in T) i1(n);
-  (oe % 20 === 5 && gu(), oe % 10 === 0 && Su(), oe % 10 === 3 && p(() => mbPass()), oe % 5 === 1 && p(() => fxSweep()));
+  (oe % 20 === 5 && gu(), oe % 10 === 0 && Su(), oe % 10 === 3 && p(() => mbPass()), oe % 5 === 1 && p(() => fxSweep()), oe % 10 === 7 && p(() => tutPendPass()));
   const t = [];
   for (const n in ie) {
     const o = ie[n];

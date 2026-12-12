@@ -892,13 +892,13 @@ const Rc = [
 KeyG",
       description: "ショップ",
     },
-    { id: "h_party", icon: "fa-solid fa-users", keycode: "KeyB", description: "マイパーティ きりかえ" },
+    { id: "h_party", icon: "fa-solid fa-box-open", keycode: "KeyB", description: "マイパーティ → ボックスへ" },
     { id: "h_bug", icon: "fa-solid fa-bug", keycode: "KeyR", description: "ふぐあい ほうこく" },
     { id: "h_exit", icon: "fa-solid fa-door-open", keycode: "KeyX", description: "ホームを でる" },
   ],
   qa = [
     { id: "h_back", icon: "fa-solid fa-arrow-left", keycode: "KeyX", description: "もどる" },
-    { id: "h_party", icon: "fa-solid fa-users", keycode: "KeyB", description: "マイパーティ きりかえ" },
+    { id: "h_party", icon: "fa-solid fa-box-open", keycode: "KeyB", description: "マイパーティ → ボックスへ" },
   ],
   fi = [
     "ランクマッチで かつと RPが ふえて ランクが あがるよ！",

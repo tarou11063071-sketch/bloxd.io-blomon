@@ -49,6 +49,8 @@ const I18N_EXTRA = {
   "マイパーティ {0} に きりかえた（{1}）": "Switched to My Party {0} ({1})",
   からっぽ: "empty",
   "マイパーティ きりかえ": "Switch My Party",
+  "マイパーティ → ボックスへ": "My Party → Box",
+  "クリックで ボックスを ひらく（マイパーティの きりかえは ボックスで Bキー）": "Click to open the Box (switch My Party in the Box with B)",
   "クリックで マイパーティを 1→2→3 と きりかえる（Bキーでも OK）":
     "Click to cycle My Party 1 → 2 → 3 (or press B)",
   "かくとくした しょうごうを そうびする（あいてにも 見える）":

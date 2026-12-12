@@ -46,7 +46,7 @@ const Ni = { sword: 1.6, seed: 1.3, block: 0.7 };
 function Qt(e, t, n, o, s) {
   const c = !s || s <= FX_TTL,
     a = p(() =>
-      api.createItemDrop(n[0], n[1], n[2], t, 1, !1, {}, c ? Math.min(s || FX_TTL, FX_TTL) : s, null, {
+      api.createItemDrop(n[0], n[1], n[2], t, 1, !1, {}, c ? Math.min(s || FX_TTL, FX_TTL) : Math.min(s, 3e6), null, {
         doPhysics: !1,
         size: o || 1,
       }),
@@ -294,7 +294,7 @@ function A(e, t, n, o) {
 function me(e, t, n) {
   for (const o of Ye(e)) {
     const s = ve(e, o);
-    p(() => api.shakePlayerCamera(s, t, n));
+    p(() => api.shakePlayerCamera(s, Math.max(0, Math.min(1, +t || 0)), Math.max(1, Math.min(1500, Math.round(+n || 200)))));
   }
 }
 function I(e) {

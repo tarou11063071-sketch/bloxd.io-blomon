@@ -927,10 +927,12 @@ function $e(e, t, n, o) {
       M(e, `${H(t)}の ${ir[s]}は もう ${a > 0 ? "あがらない" : "さがらない"}！`);
       continue;
     }
-    t.ie[s] = i;
+    // 表示用の段階 ieD は、技の演出とメッセージの順番が来てから反映する
+    ((!t.ieD || !(e.cur || e.Yt.length)) && (t.ieD = Object.assign({}, t.ie)), (t.ieB = e), (t.ie[s] = i));
     const c = i - r,
       f = c >= 3 ? "ぐぐーんと" : c === 2 ? "ぐーんと" : c <= -2 ? "がくっと" : "";
     (U(e, s0(t, c > 0), t, t.ne),
+      xn(e, { ue: 0, start: () => { (t.ieD || (t.ieD = Object.assign({}, t.ie)))[s] = i; e.pe = !0; } }),
       M(e, `${H(t)}の ${ir[s]}が ${f ? f + " " : ""}${c > 0 ? "あがった" : "さがった"}！`),
       (e.pe = !0),
       o &&

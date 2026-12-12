@@ -125,7 +125,7 @@ function syncPreset(t) {
 function partySwitch(e, k) {
   const t = W(e),
     n = T[e];
-  if (!n || ie[e] || n.ct || n.homeScreen === "lang") return;
+  if (!n || ie[e] || n.ct || n.homeScreen !== "box") return;
   syncPreset(t);
   t.pi = ((k % 3) + 3) % 3;
   t.party = t.presets[t.pi].filter((s, i, a) => t.owned[s] && mn(t, s) && a.indexOf(s) === i).slice(0, We);
@@ -303,7 +303,7 @@ function featureTiles(e) {
       y0: 0,
       y1: 2,
       icon: "Iron Helmet",
-      a: "クリックで マイパーティを 1→2→3 と きりかえる（Bキーでも OK）",
+      a: "クリックで ボックスを ひらく（マイパーティの きりかえは ボックスで Bキー）",
     },
     {
       key: "title",

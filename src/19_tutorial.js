@@ -107,9 +107,19 @@ function ll(e) {
     o.push({ str: "（/skip で スキップ）", style: { color: "#cbd5e1", fontSize: "13px" } }),
     p(() => z(e, "LeftInfoText", o)));
 }
+// ホームで やるステップ(スカウト以降)は、ホーム画面に もどってから 案内を出す
+const tutHomeSteps = { scout: 1, box: 1, train: 1, battle: 1, misc: 1 };
+function tutAtHome(e) {
+  const t = T[e];
+  return !ie[e] && !!t && !!t.M && t.homeScreen === "home" && !t.ct;
+}
 function Kt(e, t) {
   const n = W(e);
-  ((n.tutStep = t), ze(e), ll(e));
+  if (((n.tutStep = t), ze(e), tutHomeSteps[t] && !tutAtHome(e))) {
+    ((T[e] || (T[e] = {})).tutPend = t), p(() => z(e, "LeftInfoText", ""));
+    return;
+  }
+  (T[e] && delete T[e].tutPend, ll(e));
   const o = Di[t];
   if (o) {
     (p(() => Uo(e, [{ str: o.title, style: { color: "#facc15" } }], 2500)),
@@ -241,7 +251,7 @@ function Ii(e, t) {
     return;
   }
   if (t === "party") {
-    partyCycle(e);
+    ht(e, "box");
     return;
   }
   if (t === "title") {
@@ -312,7 +322,9 @@ function $h(e, t) {
     }
     return !!n.trainSub;
   }
-  if (t === "h_party" || t === "b_party") return (partyCycle(e), !0);
+  // マイパーティの入れ替えはボックスの中だけ。ほかの画面のボタンはボックスを開く
+  if (t === "b_party" && n.homeScreen === "box") return (partyCycle(e), !0);
+  if (t === "h_party" || t === "b_party") return (n.homeScreen !== "box" && ht(e, "box"), !0);
   const o = { b_left: 0, b_right: 1, b_up: 2, b_down: 3, b_toggle: 4, b_train: 5, b_page: 6 };
   if (n.homeScreen === "box" && o[t] !== void 0) return (wl(e, o[t]), !0);
   if (
@@ -337,4 +349,18 @@ b_item"
     h_shop: "shop",
   };
   return s[t] ? (n.homeScreen !== "home" && ht(e, "home"), Ii(e, s[t]), !0) : !1;
+}
+
+// tick から: 保留中のチュートリアル案内を、ホーム画面に もどったら出す
+function tutPendPass() {
+  for (const e in T) {
+    const t = T[e].tutPend;
+    if (!t) continue;
+    const n = Ft[e];
+    if (!n || n.tutStep !== t) {
+      delete T[e].tutPend;
+      continue;
+    }
+    tutAtHome(e) && Kt(e, t);
+  }
 }

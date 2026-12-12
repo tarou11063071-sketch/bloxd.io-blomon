@@ -482,10 +482,12 @@ function ma(e, t) {
   ];
 }
 function C0(e) {
-  const t = [];
+  const t = [],
+    b0 = e.ieB || e.bt,
+    v = e.ieD && b0 && (b0.cur || (b0.Yt && b0.Yt.length)) ? e.ieD : e.ie; // 演出が追いつくまでは表示用の段階
   e.status && t.push(ns[e.status]);
   for (const n of ["atk", "def", "spa", "spd", "spe"])
-    e.ie[n] && t.push(`${ir[n]}${e.ie[n] > 0 ? "+" : ""}${e.ie[n]}`);
+    v[n] && t.push(`${ir[n]}${v[n] > 0 ? "+" : ""}${v[n]}`);
   return (
     e.nt && t.push("やどりぎ"),
     e.salted && t.push("しおづけ"),
