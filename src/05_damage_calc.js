@@ -81,6 +81,9 @@ function Vs(e, t, n, o, s, a) {
     e.ability === "hustle" && h && (w = te(w, 1.5)),
     ((f === "band" && h) || (f === "specs" && !h && !n.useDefAtk)) && (w = te(w, 1.5)),
     u === "vest" && !(h || n.hitsDef) && (x = te(x, 1.5)),
+    // 本家どおり: すなあらし中のいわタイプはとくぼう1.5倍、ゆき中のこおりタイプはぼうぎょ1.5倍
+    ms(t) === "sand" && t.G.indexOf("rock") >= 0 && !(h || n.hitsDef) && (x = te(x, 1.5)),
+    ms(t) === "snow" && t.G.indexOf("ice") >= 0 && (h || n.hitsDef) && (x = te(x, 1.5)),
     e.flashFire && n.type === "fire" && (w = te(w, 1.5)),
     e.ability === "hungry" && h && e.hp <= J(e.F / 2) && ((w = te(w, 1.2)), c(e, "hungry")),
     e.ability === "solarpower" && !h && r === "sun" && ((w = te(w, 1.3)), c(e, "solarpower")),

@@ -705,7 +705,7 @@ const Rt = {
       name: "かいせい",
       turns: 5,
       boost: "fire",
-      mul: 1.3,
+      mul: 1.5,
       color: "#fbbf24",
       K: [255, 190, 90, 0.1],
       start: "ひざしが つよくなった！",
@@ -715,8 +715,8 @@ const Rt = {
     snow: {
       name: "ゆき",
       turns: 5,
-      boost: "ice",
-      mul: 1.3,
+      boost: null,
+      mul: 1,
       color: "#bae6fd",
       K: [170, 210, 255, 0.12],
       start: "ゆきが ふりはじめた！",
@@ -726,8 +726,8 @@ const Rt = {
     sand: {
       name: "すなあらし",
       turns: 5,
-      boost: "rock",
-      mul: 1.2,
+      boost: null,
+      mul: 1,
       color: "#d6b26e",
       K: [210, 170, 100, 0.16],
       start: "すなあらしが ふきはじめた！",
@@ -765,7 +765,7 @@ function ms(e) {
 function Ji(e) {
   return (
     e.G.indexOf("rock") >= 0 ||
-    e.G.indexOf("ghost") >= 0 ||
+    e.G.indexOf("steel") >= 0 ||
     e.ability === "sandrush" ||
     e.ability === "sandforce"
   );

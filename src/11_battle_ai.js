@@ -21,7 +21,7 @@ function pa(e, t) {
   let n = 0;
   const o = (s) => e.moves.some((a) => F[a.id][s]);
   return (
-    e.G.indexOf(Rt[t].boost) >= 0 && (n += 1),
+    (Rt[t].boost ? e.G.indexOf(Rt[t].boost) >= 0 : (t === "sand" ? e.G.indexOf("rock") >= 0 : e.G.indexOf("ice") >= 0)) && (n += 1),
     o("weatherBall") && (n += 0.7),
     t === "snow" && o("snowSure") && (n += 0.6),
     t === "sun" && o("weatherHeal") && (n += 0.4),
