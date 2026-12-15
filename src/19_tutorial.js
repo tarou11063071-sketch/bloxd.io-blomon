@@ -205,6 +205,7 @@ function hl(e) {
       e.homeScreen === "title" ||
       e.homeScreen === "mission" ||
       e.homeScreen === "tower" ||
+      e.homeScreen === "draft" ||
       e.homeScreen === "lang" ||
       e.homeScreen === "scout" ||
       e.homeScreen === "ranking")
@@ -266,6 +267,10 @@ function Ii(e, t) {
   }
   if (t === "tower") {
     (G(e, S.click, 1.2), bi(e, "tower"));
+    return;
+  }
+  if (t === "draft") {
+    (G(e, S.click, 1.2), bi(e, "draft"));
     return;
   }
   if (t === "shop") {

@@ -1104,6 +1104,7 @@ function Si(e) {
   if (n.mode === "lang") return langScreen(e, t, n);
   if (n.mode === "mission") return missionScreen(e, t, n);
   if (n.mode === "tower") return towerScreen(e, t, n);
+  if (n.mode === "draft") return draftScreen(e, t, n);
   const o = W(e),
     s = xs(n.P);
   (N(s, "bg", 3.75, 5, 17.6, 10.4, [14, 16, 40], -1),
@@ -1408,7 +1409,7 @@ function eh(e, t) {
   if (!n || !n.M || !o || n.homeScreen !== o.mode) return !1;
   let s = As(e, t);
   if ((s === null && (s = Tn(e, On(e))), s === null)) return !0;
-  if (((o.hov = s), o.mode === "title" || o.mode === "lang" || o.mode === "mission" || o.mode === "tower")) return (featClick(e, o, s), !0);
+  if (((o.hov = s), o.mode === "title" || o.mode === "lang" || o.mode === "mission" || o.mode === "tower" || o.mode === "draft")) return (featClick(e, o, s), !0);
   const a = Yc(e, o);
   if (s >= 100 && s < 100 + Wc.length) ((o.tab = s - 100), (o.page = 0), G(e, S.click, 1.1));
   else {

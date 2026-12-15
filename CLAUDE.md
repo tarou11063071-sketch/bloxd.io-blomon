@@ -19,6 +19,7 @@ node tools/smoke.js  # モックapiで dist を動かす簡易テスト("no erro
 node tools/dist_run_test.js # 本番(圧縮+名前短縮)の dist が実際に動くか(フック定義/join/tick/退出でエラーなし)
 node tools/mission_tower_test.js # デイリーミッション・バトルタワー(連勝/コイン/称号/ランキング/退出=敗北/画面メッシュ)
 node tools/mesh_fx_test.js # メッシュ上限400を再現: 6人同時UI・退出時全削除・リトライ・全技演出の実行/寿命("ALL PASSED")
+node tools/draft_test.js # ドラフトバトル(型データ検証・ドラフト進行・4形式の大会・日英UI・メッシュ数・報酬/称号/保存・退出後の全削除)("ALL PASSED")
 ```
 - Bloxd.io には **`dist_world_code.js` の中身をそのまま貼り付ける**。
 - `build.js` は `src/NN_*.js` を **ファイル名の番号順** に結合し `(()=>{ ... })();` で包み、terser で compress + mangle(IIFE 内の名前のみ)する。**tools/ のテスト(smoke / mesh_fx / mission_tower)は内部関数名で参照するため `dist_world_code.debug.js`(未mangle)を読む**。本番版は `dist_run_test.js` で動作確認する。
@@ -53,6 +54,9 @@ node tools/mesh_fx_test.js # メッシュ上限400を再現: 6人同時UI・退�
 | 20_home_training | ホーム操作・育成(トレーニング) |
 | 22_features | 追加機能: 実績/称号 `ACH`、マイパーティ3枠(`partySwitch`)、言語選択/称号画面(`langScreen`,`titleScreen`)。フック代入(21)より後だが関数宣言のみなので順序問題なし |
 | 23_missions_tower | デイリーミッション(`MS_DEF`,`msEnsure/msAdd/msClaim`, 画面 `missionScreen`)とバトルタワー(`towerCfg/towerStart/towerBattle/towerForfeit`, 画面 `towerScreen`, ランキングのタワータブ `towerRankTab`)。its モード `mission`/`tower` |
+| 24_0_draft_sets | ドラフトバトルの型データ `DR_SETS`(全38種×6〜8型: `[型名ja, 型名en, とくせい, 努力値, せいかく, "技4つ", 持ち物キー]`)。独自型(ふしのきし全抜き・ゆきふらしふぶき・いたずらごころ妨害・すなおこし砂エース・さいせいりょく耐久 など)入り |
+| 24_draft_battle | ドラフトバトルのロジック(`DR_FMT` 4形式, 候補プール `drMakePool`(一般→600族→準伝説→禁止伝説), 全巡一斉指名・競合くじ引き `drResolve`, CPU指名 `drCpuPick`, 日程 `drBuildSchedule`, CPU同士の自動シミュ `drSim`/`drProceed`, 順位・報酬 `drFinish`, 対戦開始 `draftStart`, フック `draftBattle`/`draftAfter`/`draftForfeit`/`draftLeave`) |
+| 24_1_draft_ui | ドラフトバトルの画面 `draftScreen`(形式選択/指名/オープン・くじ引き/チーム確認/大会表/結果)とクリック `draftClick`。文言は `drT(e, 日, 英)` で直接日英指定 |
 | 21_world_hooks | Bloxd フック代入(`tick`, `playerCommand`, `onPlayerClick`, `onPlayerClickUp`, `onPlayerPressedButton`, `onPlayerSelectInventorySlot`, `onPlayerJoin`) |
 
 分割は「最上位文の連続範囲」で機械的に行ったため、境界付近には隣接機能の関数が混ざることがある。機能に合わせてファイル間で関数を移すのは自由だが、上記の順序依存に注意し、移動後は `node build.js` を必ず通すこと。
@@ -94,3 +98,12 @@ node tools/mesh_fx_test.js # メッシュ上限400を再現: 6人同時UI・退�
 - 保存: プロフィール `dm`(ミッション。`"日|id,id,id|進捗|受取フラグ"`) / `tw`=[最高連勝, いまの連勝, ボス撃破数]。ランキング `Ae[name][5]` = タワー最高連勝(ロビーDBに同期)。
 - ミッション進捗のフック: `missionEff`(10_battle_engine こうかばつぐん) / `missionKo`(`ot` たおれた) / `missionBattle`(`Sc` 終了) / `msAdd(e,"scout")`(`ah` スカウト)。日付は `api.now()` を日本時間(UTC+9)で日換算。
 - タワー: `towerStart`(`Er` と同じ作り。敵は `fc(cfg,…)` に設定オブジェクトを渡して生成)。5の倍数がボス(禁止伝説入り)。勝利コインは `Sc` の `e.tower` 分岐、連勝は `towerBattle`、退出/切断は `towerForfeit`(21_world_hooks の onPlayerLeave)で敗北扱い。試合後 `Xr` → `towerAfter` → `towerPendPass`(10tickごと)で画面を再表示。
+
+## ドラフトバトル(24_*)
+- バトルメニュー8枚目のタイル(its モード `draft`)。1人用: ドラフト会議でチームを作り、4形式(8チームT/4チームT/6チームリーグ+決勝/3チームリーグ)の大会に挑む。状態は `T[pid].dr`(保存しない。退出/リタイアで破棄)。`dr.st` = `pick`→`reveal`→`review`→`bracket`→`end`。
+- 候補プール数 = 合計指名数。毎巡、プレイヤーとCPUが同時指名 → 競合は `drResolve` で抽選(`dr.rev` の行を `draftAnimPass` が10tickごとに進めて演出)。負けた側は残りから再指名し、全員が揃うまで繰り返す。
+- 型: 各ブロモンは指名後に `DR_SETS[種族]` からランダムで1型(育成パーティとは独立)。同一チーム内の持ち物ダブりは外す。型名・技・特性・持ち物・努力値は `drSetInfo`/チーム確認画面で表示。
+- 大会: CPU同士は `drProceed` が `drSim`(`Gr` ベースの勝率+ばらつき)で自動消化し、プレイヤーの試合で停止(`dr.pm`)。試合は通常のバトル(`draftStart` → `u.draft={id,m,oi}`, `Ft="draft"`)。終了時 `Sc` → `draftBattle`(勝敗記録・次へ進行)、`Xr` → `draftAfter`(`draftPendPass` が画面を再表示)。退出/切断は `draftForfeit`(敗北)+`draftLeave`(状態破棄)。各試合開始時にHP/PP全回復(新規に構築)。
+- 保存: プロフィール `dv`=[優勝, 準優勝, 完走, 全勝優勝]。ACH `dr_play`/`dr_win`/`dr_win5`/`dr_perfect`。コイン: 試合ごと勝80/負20(`Sc`) + 順位報酬(`DR_FMT[].rw`, 優勝が最大)。
+- 画面の部品は全て `Cs` 経由(メッシュ予算の対象。6人時でも1画面 約51メッシュ以内、ボタン/文字が優先)。**メッシュは直接作らない**。ヒット番号: 300 もどる, 600-611 こうほ, 620-623, 630-633, 640-651 せってい, 660-672, 680。
+- 翻訳: ドラフト画面の文言は動的部分が多く辞書(`ja`)だと崩れるため `drT(e, ja, en)` で直接指定(ブロモン名・技名は表示時に自動翻訳)。称号名/説明/メニュータイルだけ `16_0_i18n_extra.js` に辞書登録。

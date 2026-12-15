@@ -657,14 +657,21 @@ lass",
       "Diamond Sword",
       "ひとりで れんしょうに ちょうせん！ 5れんしょうごとに タワーボスが でる",
     ],
+    [
+      "draft",
+      "ドラフトバトル",
+      "Cyan Concrete",
+      "Moonstone Orb",
+      "ひとりよう：ドラフト会議で チームを つくって トーナメント・リーグせんに ちょうせん！",
+    ],
   ].map((e, t) => ({
     key: e[0],
     label: e[1],
     xe: e[2],
     icon: e[3],
     a: e[4],
-    x0: t === 6 ? 0 : (t % 3) * 4,
-    x1: t === 6 ? 11 : (t % 3) * 4 + 3,
+    x0: t === 6 ? 0 : t === 7 ? 6 : (t % 3) * 4,
+    x1: t === 6 ? 5 : t === 7 ? 11 : (t % 3) * 4 + 3,
     y0: [6, 3, 0][Math.floor(t / 3)],
     y1: [6, 3, 0][Math.floor(t / 3)] + 2,
   })),
@@ -1156,6 +1163,7 @@ function k1(e) {
       t.homeScreen === "title" ||
       t.homeScreen === "mission" ||
       t.homeScreen === "tower" ||
+      t.homeScreen === "draft" ||
       t.homeScreen === "lang"
     ) {
       Z1(e);

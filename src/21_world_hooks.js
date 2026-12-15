@@ -37,7 +37,7 @@ const tickMain = (e) => {
     }
   (oe % 100 === 50 && p(() => bh()), lu(), oe % 4 === 0 && Pu());
   for (const n in T) i1(n);
-  (oe % 20 === 5 && gu(), oe % 10 === 0 && Su(), oe % 10 === 3 && p(() => mbPass()), oe % 5 === 1 && p(() => fxSweep()), oe % 10 === 7 && (p(() => tutPendPass()), p(() => towerPendPass())), oe % 20 === 9 && p(() => mobHoldPass()));
+  (oe % 20 === 5 && gu(), oe % 10 === 0 && Su(), oe % 10 === 3 && p(() => mbPass()), oe % 5 === 1 && p(() => fxSweep()), oe % 10 === 7 && (p(() => tutPendPass()), p(() => towerPendPass()), p(() => draftPendPass()), p(() => draftAnimPass())), oe % 20 === 9 && p(() => mobHoldPass()));
   const t = [];
   for (const n in ie) {
     const o = ie[n];
@@ -392,7 +392,8 @@ Damage";
         (t.cur = null),
         (t.oe = "anim"),
         !t.pid && !t.pid2 ? Xr(t, !1) : Is(t));
-    } else (t && t.tower && !t.settled && p(() => towerForfeit(t)), Xr(e, !1));
+    } else (t && t.tower && !t.settled && p(() => towerForfeit(t)), t && t.draft && !t.settled && p(() => draftForfeit(t)), Xr(e, !1));
+    p(() => draftLeave(e));
     (_s(e, !0), ze(e), p(() => Sh(e)), delete Ft[e]);
    } finally {
     // 退出者に紐づく UI・演出メッシュを 100% 削除(残留リーク防止)

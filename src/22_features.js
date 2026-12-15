@@ -23,6 +23,10 @@ const ACH = [
   { id: "tw10", ja: "タワー 10れんしょう", da: "バトルタワーで 10れんしょう した", ok: (t) => t.tw && t.tw.best >= 10 },
   { id: "tw_boss", ja: "タワーボス ハンター", da: "バトルタワーで タワーボスを たおした", ok: (t) => t.tw && t.tw.boss >= 1 },
   { id: "tw20", ja: "タワー せいはしゃ", da: "バトルタワーで 20れんしょう した", ok: (t) => t.tw && t.tw.best >= 20 },
+  { id: "dr_play", ja: "ドラフト ルーキー", da: "ドラフトバトルの たいかいを さいごまで あそんだ", ok: (t) => t.dv && t.dv[2] >= 1 },
+  { id: "dr_win", ja: "ドラフト おう", da: "ドラフトバトルで ゆうしょうした", ok: (t) => t.dv && t.dv[0] >= 1 },
+  { id: "dr_win5", ja: "ドラフト レジェンド", da: "ドラフトバトルで 5かい ゆうしょうした", ok: (t) => t.dv && t.dv[0] >= 5 },
+  { id: "dr_perfect", ja: "ぜんしょう ゆうしょう", da: "ドラフトバトルで ぜんしょうで ゆうしょうした", ok: (t) => t.dv && t.dv[3] >= 1 },
   { id: "rank_moon", ja: "ムーンオーブランク とうたつ", da: "ランクが ムーンオーブ に なった", ok: (t) => Bn(t.rp || 0) >= 15 },
 ];
 const ACH_BY_ID = {};
@@ -47,6 +51,8 @@ function initFeatureData(t) {
   const tw = t.tw || {};
   t.tw = { best: Math.max(0, tw.best | 0), run: Math.max(0, tw.run | 0), boss: Math.max(0, tw.boss | 0) };
   t.tw.run > t.tw.best && (t.tw.best = t.tw.run);
+  const dv = Array.isArray(t.dv) ? t.dv : [];
+  t.dv = [0, 1, 2, 3].map((i) => Math.max(0, Number(dv[i]) || 0));
 }
 
 // 実績の判定。新しく条件を満たしたものを獲得し、通知する
@@ -272,6 +278,7 @@ function featClick(e, o, s) {
   }
   if (o.mode === "mission") return missionClick(e, o, s);
   if (o.mode === "tower") return towerClick(e, o, s);
+  if (o.mode === "draft") return draftClick(e, o, s);
   if (s === 300) {
     (ht(e, "home"), Gs(e));
     return;
