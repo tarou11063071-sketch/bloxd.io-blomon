@@ -5,7 +5,7 @@ const vm = require('vm'), fs = require('fs'), path = require('path');
 let src = fs.readFileSync(path.join(__dirname, '..', 'dist_world_code.debug.js'), 'utf8');
 const cut = src.lastIndexOf('})();');
 src = src.slice(0, cut) +
-  ';globalThis.__t={T,Ft,W,ie,j,F,ne,_e,Y,Gr,i0,Cu,Sn,DR_FMT,DR_SETS,DR_RAR,DR_WIN_COIN,drNew,drPoolPlan,drMakePool,drResolve,drPlayerPick,drNextAfterReveal,drCpuPick,drBuildSchedule,drProceed,drStartTournament,drTable,drSim,drMon,drTeamMons,drPlace,drStageNames,draftClick,draftStart,draftBattle,draftLeave,draftPendPass,draftAnimPass,Sc,Xr,Si,bi,ht,li,achCheck,ACH,Xu,e1,mbCnt,mbTotal,mbLive,ha,R,zs,Ro};' + src.slice(cut);
+  ';globalThis.__t={T,Ft,W,ie,j,F,ne,_e,Y,Gr,i0,Cu,Sn,DR_FMT,DR_SETS,DR_RAR,DR_WIN_COIN,drNew,drPoolPlan,drMakePool,drResolve,drLotPick,drPlayerPick,drNextAfterReveal,drCpuPick,drBuildSchedule,drProceed,drStartTournament,drTable,drSim,drMon,drTeamMons,drPlace,drStageNames,draftClick,draftStart,draftBattle,draftLeave,draftPendPass,draftAnimPass,Sc,Xr,Si,bi,ht,li,achCheck,ACH,Xu,e1,mbCnt,mbTotal,mbLive,ha,R,zs,Ro};' + src.slice(cut);
 
 let clock = 1e6, nid = 1000;
 const players = [], meshes = new Map(), drops = new Set(), throws = new Set(), errs = [], db = {}, jpTexts = new Set();
@@ -123,15 +123,50 @@ const { j, F, ne, DR_SETS, DR_FMT } = t;
     if (dr.st !== 'review' || dr.pool.length !== 0) { allOk = false; why += ` st=${dr.st} pool=${dr.pool.length}`; }
     if (!dr.teams.every((x) => x.mons.length === dr.size)) { allOk = false; why += ' teamsize'; }
     if (new Set(keys).size !== total || !keys.every((k) => startPool.includes(k))) { allOk = false; why += ' dup/foreign'; }
-    // もちもの かぶりなし(可能な範囲で)、型は その種族の 型表のなか
+    // 型は その種族の 型表のなか(型は さいしょから きまっているので もちものの かぶりは ありうる)
     for (const tm of dr.teams) {
-      const items = tm.mons.map((m) => DR_SETS[m.key][m.si][6]);
       if (!tm.mons.every((m) => m.si >= 0 && m.si < DR_SETS[m.key].length)) allOk = false;
-      if (new Set(items).size < items.length - 1) { allOk = false; why += ' items'; }
     }
   }
   check(allOk, 'draft completes for all formats: every team full, pool fully distributed' + why);
   check(contests > 0 && repicks > 0, `contested picks lottery happened (${contests} contests, ${repicks} re-picks over ${rounds} reveals)`);
+}
+
+// ---- 3b. 型は さいしょから きまっている / くじびき(プレイヤーが ふだを えらぶ)
+{
+  let ok = true, why = '';
+  for (let rep = 0; rep < 20; rep++) {
+    const dr = t.drNew(rep % 4, 4), snap = Object.assign({}, dr.sets);
+    if (!dr.pool.every((k) => Number.isInteger(snap[k]) && snap[k] >= 0 && snap[k] < DR_SETS[k].length)) { ok = false; why += ' sets-missing'; }
+    let g = 0;
+    while (dr.st !== 'review' && g++ < 400) dr.st === 'pick' ? t.drPlayerPick(dr, dr.pool[Math.floor(Math.random() * dr.pool.length)]) : t.drNextAfterReveal(dr);
+    if (!dr.teams.every((x) => x.mons.every((m) => m.si === snap[m.key]))) { ok = false; why += ' set-changed'; }
+  }
+  check(ok, 'each candidate has its build fixed from the start (picked mons keep it)' + why);
+  // 競合の くじびき: 全チームが 同じ ブロモンを 指名 → ふだ ひき
+  let allOk = true, wins0 = 0, N = 600, cnt = {};
+  for (let i = 0; i < N; i++) {
+    const dr = t.drNew(0, 4), key = dr.pool[0];
+    for (const ti of dr.need) dr.picks[ti] = key;
+    t.drResolve(dr);
+    const l = dr.lot, row = dr.rev.rows[0];
+    if (!l || l.n !== 8 || row.win !== null || dr.need.length !== 0) { allOk = false; break; }
+    if (t.drLotPick(dr, 99)) { allOk = false; break; } // はんい外は むこう
+    const c = Math.floor(Math.random() * l.n);
+    if (!t.drLotPick(dr, c) || t.drLotPick(dr, 0)) { allOk = false; break; }
+    const sorted = l.hold.slice().sort((a, b) => a - b).join();
+    if (sorted !== row.ts.slice().sort((a, b) => a - b).join()) { allOk = false; break; } // ふだは ぜんいんに 1まいずつ
+    if (row.win !== l.hold[l.hit] || (c === l.hit) !== (row.win === 0)) { allOk = false; break; }
+    if (dr.nx.length !== 7 || dr.need.length !== 7 || dr.need.includes(row.win)) { allOk = false; break; }
+    if (!dr.teams[row.win].mons.some((m) => m.key === key)) { allOk = false; break; }
+    row.win === 0 && wins0++; cnt[row.win] = (cnt[row.win] || 0) + 1;
+  }
+  check(allOk, 'lottery: cards are dealt to every contender, one winner, losers re-pick');
+  check(Math.abs(wins0 / N - 1 / 8) < 0.06, `lottery is fair (player wins ${wins0}/${N} of 1/8)`);
+  // プレイヤーが かかわらない 競合は 自動(ふだ なし)
+  const d2 = t.drNew(0, 4), k2 = d2.pool[0];
+  d2.need = [1, 2, 3]; d2.picks = { 1: k2, 2: k2, 3: k2 }; t.drResolve(d2);
+  check(!d2.lot && d2.rev.rows[0].win !== null && d2.need.length === 2, 'CPU-only contests resolve automatically');
 }
 
 // ---- 4. 大会進行(ロジックのみ): 4形式 × 多数回。CPU同士は自動、プレイヤー試合は強制勝敗
@@ -192,6 +227,22 @@ check(t.li.battle.every((a, i) => t.li.battle.every((b, k) => i === k || a.x1 < 
 let maxMesh = 0;
 const shot = (label) => { tick(3); maxMesh = Math.max(maxMesh, t.mbCnt[P] || 0); check((t.mbCnt[P] || 0) > 5 && t.mbTotal() <= 400, `${label}: meshes ${t.mbCnt[P]}`); };
 const clickS = (slot) => { const o = t.T[P].its; call(t.draftClick, P, o, slot); };
+// くじびき(プレイヤーが ふだを えらぶ)があれば UI で ひく
+let lotsSeen = 0;
+const lotStep = (shotName) => {
+  const d = t.T[P].dr; if (!d || !d.lot || d.lot.done) return;
+  tick(1); lotsSeen++;
+  if (d.lot.pick === null) {
+    check(d.rstep === d.rev.rows[d.lot.ri].at, 'animation waits for the player at the lottery row');
+    shotName && shot('lottery cards ' + shotName);
+    clickS(690 + Math.floor(Math.random() * d.lot.n));
+    check(d.lot.pick !== null && d.rev.rows[d.lot.ri].win !== null, 'lottery: the chosen card decides the winner');
+    check(d.rev.rows[d.lot.ri].win === d.lot.hold[d.lot.hit], 'lottery: winner holds the winning card');
+    shotName && shot('lottery result ' + shotName);
+  }
+  clickS(698);
+};
+const revealAdvance = () => { clickS(633); lotStep(); clickS(633); clickS(633); };
 for (const L of ['en', 'ja']) {
   lang = L; prof.lang = L;
   delete t.T[P].dr; call(t.bi, P, 'draft'); shot(`setup(${L})`);
@@ -202,11 +253,13 @@ for (const L of ['en', 'ja']) {
   check(!!dr && dr.n === 6 && dr.size === 4 && dr.pool.length === 24, `format 3 started: 6 teams x 4 (${L})`);
   shot(`pick(${L})`);
   clickS(601); clickS(620); clickS(621); clickS(623); shot(`pick select/paging/auto(${L})`);
-  clickS(630); shot(`team view in draft(${L})`); clickS(300);
+  clickS(630); shot(`board in draft(${L})`); clickS(701); shot(`team view from board(${L})`); clickS(300); check(t.T[P].its.sub === 'board', 'back from team returns to board'); clickS(300);
   clickS(632); clickS(620); // リタイア1回目(確認) → 別操作で解除
   check(!!t.T[P].dr, 'retire needs a second confirm');
   clickS(622); tick(1); dr = t.T[P].dr; check(dr.st === 'reveal' && dr.rev.rows.length >= 1, `reveal opens after pick (${L})`);
   // くじびき演出を 進める
+  for (let k = 0; k < 14; k++) { tick(10); maxMesh = Math.max(maxMesh, t.mbCnt[P] || 0); }
+  lotStep(L);
   for (let k = 0; k < 14; k++) { tick(10); maxMesh = Math.max(maxMesh, t.mbCnt[P] || 0); }
   check(dr.rstep >= dr.rev.max, 'reveal animation progresses to the end');
   shot(`reveal(${L})`);
@@ -216,7 +269,7 @@ for (const L of ['en', 'ja']) {
   while (t.T[P].dr.st !== 'review' && guard++ < 200) {
     dr = t.T[P].dr;
     if (dr.st === 'pick') { clickS(600 + Math.floor(Math.random() * Math.min(12, dr.pool.length - (dr.page || 0) * 12))); clickS(622); }
-    else if (dr.st === 'reveal') { clickS(633); clickS(633); }
+    else if (dr.st === 'reveal') revealAdvance();
     tick(1);
   }
   dr = t.T[P].dr; check(dr.st === 'review' && dr.teams.every((x) => x.mons.length === 4), `draft finished via UI (${L})`);
@@ -242,7 +295,8 @@ for (const L of ['en', 'ja']) {
   clickS(680); check(!t.T[P].dr, 'play again clears the tournament');
   for (const [fi, slot] of [[0, 640], [1, 641], [3, 643]]) {
     clickS(slot); dr = t.T[P].dr; shot(`pick fmt${fi}(${L})`);
-    for (let g = 0; g < 400 && t.T[P].dr.st !== 'review'; g++) { dr = t.T[P].dr; dr.st === 'pick' ? (clickS(600), clickS(622)) : (clickS(633), clickS(633)); }
+    for (let g = 0; g < 400 && t.T[P].dr.st !== 'review'; g++) { dr = t.T[P].dr; dr.st === 'pick' ? (clickS(600), clickS(622)) : revealAdvance(); }
+    clickS(630); shot(`board full fmt${fi}(${L})`); clickS(300);
     clickS(672); shot(`bracket fmt${fi}(${L})`);
     const lim = DR_FMT[fi].type === 'tour' ? 8 : 6;
     for (let g = 0; g < lim && t.T[P].dr.st === 'bracket'; g++) { clickS(670); tick(20); const bt = t.ie[P]; if (!bt) break; bt.Fe = g % 2; bt.Me = true; call(t.Sc, bt); call(t.Xr, bt, true); tick(40); }
@@ -275,7 +329,7 @@ check(jpTexts.size === 0, 'no untranslated Japanese in English mode: ' + [...jpT
 {
   clickS(640); tick(2);
   const dr = t.T[P].dr; check(!!dr, 'new tournament for leave test');
-  for (let g = 0; g < 400 && t.T[P].dr.st !== 'review'; g++) { const d = t.T[P].dr; d.st === 'pick' ? (clickS(600), clickS(622)) : (clickS(633), clickS(633)); }
+  for (let g = 0; g < 400 && t.T[P].dr.st !== 'review'; g++) { const d = t.T[P].dr; d.st === 'pick' ? (clickS(600), clickS(622)) : revealAdvance(); }
   clickS(672); clickS(670); tick(30);
   check(!!t.ie[P] && t.ie[P].draft, 'battle running before leaving');
   players.length = 0; call(ctx.onPlayerLeave, P, false); tick(20);

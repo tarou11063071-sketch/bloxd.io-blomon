@@ -39,6 +39,7 @@ function draftScreen(e, t, n) {
     s = xs(n.P);
   N(s, "bg", 3.75, 5, 17.6, 10.4, [14, 16, 40], -1);
   if (!dr) return drSetupView(e, t, n, s);
+  if (n.sub === "board") return drBoardView(e, t, n, s, dr);
   if (n.sub === "team") return drTeamView(e, t, n, s, dr);
   if (n.sub === "table" || dr.st === "bracket") return drBracketView(e, t, n, s, dr);
   if (dr.st === "pick") return drPickView(e, t, n, s, dr);
@@ -82,7 +83,7 @@ function drPickView(e, t, n, s, dr) {
   (!dr.cur || pool.indexOf(dr.cur) < 0) && (dr.cur = pool[n.page * DR_PAGE] || pool[0]);
   const re = dr.pass > 0;
   drL(e, s, "hd", 0.7, 9.6, re ? drT(e, "はずれ しめい！ のこりから えらびなおそう", "Lottery lost! Pick again from the rest") : drT(e, `ドラフト かいぎ　だい ${dr.rd + 1} じゅんめ / ぜんぶで ${dr.size} じゅんめ`, `Draft Meeting   Round ${dr.rd + 1} of ${dr.size}`), "#facc15", 0.3, 11.8);
-  drL(e, s, "sub", 0.7, 9.0, drT(e, `こうほ ${pool.length}たい　あなたの チーム ${dr.teams[0].mons.length}/${dr.size}たい　かたは ゲットしたあと ランダムで きまる`, `${pool.length} candidates   Your team ${dr.teams[0].mons.length}/${dr.size}   The build is drawn at random after you get it`), be, 0.2, 11.8);
+  drL(e, s, "sub", 0.7, 9.0, drT(e, `こうほ ${pool.length}たい　あなたの チーム ${dr.teams[0].mons.length}/${dr.size}たい　えらぶと もちもの・わざも わかる`, `${pool.length} candidates   Your team ${dr.teams[0].mons.length}/${dr.size}   Each one's ability, item and moves are shown`), be, 0.2, 11.8);
   for (let i = 0; i < DR_PAGE; i++) {
     const k = pool[n.page * DR_PAGE + i];
     if (!k) continue;
@@ -100,7 +101,7 @@ function drPickView(e, t, n, s, dr) {
   const cur = dr.cur;
   drBtn(e, s, n, "ok", 0.9, 2.95, 7.6, 1.0, cur ? drT(e, `この ブロモンを しめい！：${j[cur].name}`, `Nominate: ${j[cur].name}`) : drT(e, "ブロモンを えらんでね", "Choose a Bromon"), 622, cur ? "ok" : "off", 0.28);
   drBtn(e, s, n, "au", -2.9, 1.8, 3.7, 0.7, drT(e, "おまかせ しめい", "Auto pick"), 623, "def", 0.23);
-  drBtn(e, s, n, "tm", 0.9, 1.8, 3.7, 0.7, drT(e, "チームを みる", "View teams"), 630, "def", 0.23);
+  drBtn(e, s, n, "tm", 0.9, 1.8, 3.7, 0.7, drT(e, "ぜんチームの しめい", "All teams' picks"), 630, "def", 0.23);
   drBtn(e, s, n, "rt", 4.7, 1.8, 3.7, 0.7, n.rtc ? drT(e, "ほんとうに リタイア？", "Really retire?") : drT(e, "リタイア", "Retire"), 632, "red", 0.23);
   // くわしい せつめい
   N(s, "dp", 9.65, 5.2, 5.6, 9.0, O.navy, 0);
@@ -114,10 +115,14 @@ function drPickView(e, t, n, s, dr) {
     drL(e, s, "dw", 9.65, 5.3, drT(e, `${sp.W}　ごうけい ${bst}`, `${sp.W}   Total ${bst}`), DR_RC[DR_RAR[sp.W]], 0.24, 5.2);
     drL(e, s, "s1", 9.65, 4.7, drT(e, `HP ${b.hp}　こうげき ${b.atk}　ぼうぎょ ${b.def}`, `HP ${b.hp}   Atk ${b.atk}   Def ${b.def}`), "#fb923c", 0.22, 5.2);
     drL(e, s, "s2", 9.65, 4.2, drT(e, `とくこう ${b.spa}　とくぼう ${b.spd}　すばやさ ${b.spe}`, `SpA ${b.spa}   SpD ${b.spd}   Spe ${b.spe}`), "#60a5fa", 0.22, 5.2);
-    const abs = sp.se.map((a) => (_e[a] ? _e[a].name : a)).join("・");
-    drL(e, s, "ab", 9.65, 3.55, drT(e, `とくせい：${abs}`, `Abilities: ${abs}`), de, 0.21, 5.2);
-    drL(e, s, "ks", 9.65, 2.95, drT(e, `かた：${DR_SETS[cur].length}しゅるいの なかから ランダム`, `Build: random from ${DR_SETS[cur].length} types`), "#facc15", 0.21, 5.2);
-    drL(e, s, "ht", 9.65, 2.35, drT(e, "ほかの チームと かぶったら くじびき！", "If another team picks it too: lottery!"), be, 0.2, 5.2);
+    // 型は さいしょから きまっている: とくせい・もちもの・わざ・努力値を みて えらぶ(型の名前は だしない)
+    const f = drSetInfo(e, { key: cur, si: dr.sets[cur] });
+    drL(e, s, "ab", 9.65, 3.65, drT(e, `とくせい：${f.ab}`, `Ability: ${f.ab}`), de, 0.25, 5.2);
+    drL(e, s, "it", 9.65, 3.15, drT(e, `もちもの：${f.item}　${f.nat}`, `Item: ${f.item}   ${f.nat}`), de, 0.25, 5.2);
+    drL(e, s, "m1", 9.65, 2.55, drT(e, `わざ：${f.moves[0]} / ${f.moves[1]}`, `Moves: ${f.moves[0]} / ${f.moves[1]}`), "#bfdbfe", 0.25, 5.2);
+    drL(e, s, "m2", 9.65, 2.1, `${f.moves[2]} / ${f.moves[3]}`, "#bfdbfe", 0.25, 5.2);
+    drL(e, s, "ev", 9.65, 1.55, drEvText(e, f.ev), be, 0.22, 5.2);
+    drL(e, s, "ht", 9.65, 1.0, drT(e, "ほかの チームと かぶったら くじびき！", "If another team picks it too: lottery!"), "#facc15", 0.22, 5.2);
   } else drL(e, s, "dn", 9.65, 5.2, drT(e, "ブロモンを えらぶと くわしく 見られる", "Select a Bromon to see details"), be, 0.24, 5.2);
   drBack(e, s, n);
   Cs(e, s);
@@ -127,7 +132,9 @@ function drPickView(e, t, n, s, dr) {
 function drRevealView(e, t, n, s, dr) {
   const rv = dr.rev,
     st = dr.rstep,
-    done = st >= rv.max;
+    lt = dr.lot,
+    done = st >= rv.max && !(lt && !lt.done);
+  if (lt && !lt.done && st >= rv.rows[lt.ri].at) return drLotView(e, t, n, s, dr, lt);
   drL(e, s, "hd", 3.75, 9.6, drT(e, `いっせい しめい オープン！　だい ${dr.rd + 1} じゅんめ${dr.pass > 1 ? "（はずれ しめい）" : ""}`, `All nominations revealed!   Round ${dr.rd + 1}${dr.pass > 1 ? " (re-pick)" : ""}`), "#facc15", 0.3, 16);
   rv.rows.forEach((r, i) => {
     if (st < r.at) return;
@@ -172,7 +179,69 @@ function drRevealView(e, t, n, s, dr) {
           ? drT(e, "ドラフト しゅうりょう！ チームを かくにん", "Draft complete! Check your team")
           : drT(e, "つぎの じゅんめへ", "Next round");
   drBtn(e, s, n, "nx", 3.75, 1.7, 9.6, 1.0, label, 633, "ok", 0.3);
-  drBtn(e, s, n, "tm", 10.3, 0.75, 3.6, 0.7, drT(e, "チームを みる", "View teams"), 630, "def", 0.23);
+  drBtn(e, s, n, "tm", 10.3, 0.75, 3.6, 0.7, drT(e, "ぜんチームの しめい", "All teams' picks"), 630, "def", 0.23);
+  drBack(e, s, n);
+  Cs(e, s);
+}
+
+// ===================== くじびき(プレイヤーが ふだを えらぶ) =====================
+// 競合した チームの かずだけ ふだが ふせてある。「あたり」は 1まい。プレイヤーが 1まい えらび、のこりの ふだは ほかの チームに くばられる
+function drLotView(e, t, n, s, dr, lt) {
+  const row = dr.rev.rows[lt.ri],
+    nm = j[row.key].name,
+    picked = lt.pick !== null,
+    cw = Math.min(2.1, 16.2 / lt.n - 0.15),
+    x0 = 3.75 - ((lt.n - 1) * (cw + 0.15)) / 2;
+  drL(e, s, "hd", 3.75, 9.55, drT(e, "くじびき！", "Lottery!"), "#facc15", 0.4);
+  drL(e, s, "sb", 3.75, 8.8, drT(e, `${nm} を ほしがっている チームが ${lt.n}チーム！ ふだを 1まい えらんでね`, `${lt.n} teams want ${nm}! Pick one card`), de, 0.28, 16);
+  drL(e, s, "sc", 3.75, 8.2, row.ts.map((x) => drTn(e, dr, x)).join(" / "), be, 0.24, 16);
+  drL(e, s, "sd", 3.75, 7.65, drT(e, "あたりの ふだは 1まいだけ。ひいた チームが ゲット！", "Only one card is the winner. That team gets it!"), "#fde68a", 0.24, 16);
+  for (let i = 0; i < lt.n; i++) {
+    const x = x0 + i * (cw + 0.15),
+      y = 5.3,
+      hv = n.hov === 690 + i;
+    if (!picked) {
+      N(s, "k" + i, x, y, cw, 2.6, hv ? O.selHi : O.sel, 1, 690 + i);
+      drL(e, s, "kt" + i, x, y + 0.2, "?", "#fff", 0.7);
+      drL(e, s, "kn" + i, x, y - 0.8, `${i + 1}`, be, 0.3);
+      ye(s, 690 + i, x - cw / 2, x + cw / 2, y - 1.3, y + 1.3);
+    } else {
+      const hit = i === lt.hit,
+        mine = i === lt.pick;
+      N(s, "k" + i, x, y, cw, 2.6, hit ? O.btnOk : mine ? O.te : O.moveOff, 1);
+      drL(e, s, "kt" + i, x, y + 0.25, hit ? drT(e, "あたり！", "Winner!") : drT(e, "はずれ", "Miss"), hit ? "#fde047" : "#cbd5e1", hit ? 0.3 : 0.26, cw - 0.1);
+      drL(e, s, "kn" + i, x, y - 0.55, drTn(e, dr, lt.hold[i]), lt.hold[i] === 0 ? "#86efac" : "#fff", 0.24, cw - 0.1);
+    }
+  }
+  if (picked) {
+    const win = row.win === 0;
+    drL(e, s, "rs", 3.75, 3.0, win ? drT(e, `あたり！ ${nm} は あなたの チームに！`, `You won! ${nm} joins your team!`) : drT(e, `はずれ… ${nm} は ${drTn(e, dr, row.win)} へ`, `Missed… ${nm} goes to ${drTn(e, dr, row.win)}`), win ? "#86efac" : "#fca5a5", 0.32, 16);
+    drBtn(e, s, n, "ct", 3.75, 1.7, 7.6, 1.0, drT(e, "つづける", "Continue"), 698, "ok", 0.3);
+  }
+  drBack(e, s, n);
+  Cs(e, s);
+}
+
+// ===================== ぜんチームの しめい いちらん =====================
+// いつでも ひらける。ぜんチームの かくてい ずみの しめい(とった じゅん)が みえる。チームを おすと くわしい かたも みられる
+function drBoardView(e, t, n, s, dr) {
+  const cols = dr.size,
+    cw = Math.min(2.4, 11.6 / cols),
+    nrow = dr.teams.length,
+    dy = Math.min(0.95, 6.9 / nrow);
+  drL(e, s, "hd", 3.75, 9.75, drT(e, `ぜんチームの しめい（のこり こうほ ${dr.pool.length}たい）`, `All teams' picks (${dr.pool.length} candidates left)`), "#facc15", 0.3, 16);
+  dr.teams.forEach((tm, i) => {
+    const y = 8.9 - i * dy,
+      hv = n.hov === 700 + i;
+    N(s, "b" + i, 3.75, y, 16.8, dy - 0.1, i === 0 ? O.navy2 : hv ? O.cardHi : O.move, 1, 700 + i);
+    drL(e, s, "bn" + i, -1.4, y - 0.01, drTn(e, dr, i), i === 0 ? "#86efac" : "#facc15", 0.26, 3.6);
+    tm.mons.forEach((m, c) => {
+      const sp = j[m.key];
+      drL(e, s, `bm${i}_${c}`, 1.35 + cw * (c + 0.5), y - 0.01, sp.name, DR_RC[DR_RAR[sp.W]], 0.24, cw - 0.1);
+    });
+    ye(s, 700 + i, -3.5, -0.0, y - dy / 2, y + dy / 2);
+  });
+  drL(e, s, "tp", 3.75, 1.3, drT(e, "チームの なまえを おすと、ぜんぶの たいの わざ・もちものを みられる", "Tap a team to see every Bromon's moves and item"), be, 0.22, 16);
   drBack(e, s, n);
   Cs(e, s);
 }
@@ -267,7 +336,7 @@ function drBracketView(e, t, n, s, dr) {
     drL(e, s, "inf", 3.75, 1.85, drT(e, `つぎの しあい：${drStageLabel(dr)}　vs ${drTn(e, dr, oi)}`, `Next match: ${drStg(e, drStageLabel(dr))}  vs ${drTn(e, dr, oi)}`), "#facc15", 0.28, 14);
     drBtn(e, s, n, "go", 8.4, 0.75, 6.4, 0.9, drT(e, "しあい かいし！", "Start match!"), 670, "ok", 0.3);
   }
-  drBtn(e, s, n, "tm", -0.2, 0.75, 3.4, 0.7, drT(e, "チームを みる", "View teams"), 630, "def", 0.23);
+  drBtn(e, s, n, "tm", -0.2, 0.75, 3.4, 0.7, drT(e, "ぜんチームの しめい", "All teams' picks"), 630, "def", 0.23);
   if (!ended) drBtn(e, s, n, "rt", 3.35, 0.75, 3.4, 0.7, n.rtc ? drT(e, "ほんとうに リタイア？", "Really retire?") : drT(e, "リタイア", "Retire"), 632, "red", 0.22);
   drBack(e, s, n);
   Cs(e, s);
@@ -284,7 +353,7 @@ function drEndView(e, t, n, s, dr) {
   drL(e, s, "c", 3.75, 4.6, drT(e, `じゅんいの ほうしゅう：${r.coins}コイン`, `Placement prize: ${r.coins} coins`), "#fc1", 0.3, 14);
   drBtn(e, s, n, "ag", 3.75, 3.0, 8.4, 1.0, drT(e, "もういちど あそぶ（かたちを えらびなおし）", "Play again (choose a format)"), 680, "ok", 0.27);
   drBtn(e, s, n, "tb", 0.2, 1.7, 4.6, 0.8, drT(e, "たいかいひょう", "Bracket"), 631, "def", 0.24);
-  drBtn(e, s, n, "tm", 7.4, 1.7, 4.6, 0.8, drT(e, "チームを みる", "View teams"), 630, "def", 0.24);
+  drBtn(e, s, n, "tm", 7.4, 1.7, 4.6, 0.8, drT(e, "ぜんチームの しめい", "All teams' picks"), 630, "def", 0.24);
   drBack(e, s, n);
   Cs(e, s);
 }
@@ -295,6 +364,7 @@ function draftClick(e, o, s) {
     dr = t && t.dr,
     pf = W(e);
   if (s === 300) {
+    if (o.sub === "team" && o.fromBoard) return ((o.sub = "board"), (o.fromBoard = !1), Si(e));
     if (o.sub) return ((o.sub = null), (o.rtc = !1), Si(e));
     return (ht(e, "home"), Gs(e), Fn(e));
   }
@@ -323,10 +393,15 @@ function draftClick(e, o, s) {
   else if (s === 622 && dr.st === "pick" && dr.cur) {
     drPlayerPick(dr, dr.cur) ? (G(e, S.ok, 1.2), (o.page = 0)) : G(e, S.cursor, 0.6);
   } else if (s === 623 && dr.st === "pick") ((dr.cur = drCpuPick(dr, 0)), (o.page = Math.floor(dr.pool.indexOf(dr.cur) / DR_PAGE)), G(e, S.cursor, 1.2));
-  else if (s === 630) ((o.sub = "team"), (dr.view = dr.view || 0), G(e, S.click, 1.1));
+  else if (s === 630) ((o.sub = "board"), (o.fromBoard = !1), G(e, S.click, 1.1));
+  else if (s >= 700 && s < 700 + dr.n && o.sub === "board") ((dr.view = s - 700), (o.sub = "team"), (o.fromBoard = !0), G(e, S.click, 1.1));
+  else if (s >= 690 && s < 698 && dr.lot && dr.lot.pick === null) drLotPick(dr, s - 690) ? G(e, S.ok, 1.3) : G(e, S.cursor, 0.7);
+  else if (s === 698 && dr.lot && dr.lot.pick !== null && !dr.lot.done) ((dr.lot.done = !0), G(e, S.click, 1.1));
   else if (s === 631) ((o.sub = "table"), G(e, S.click, 1.1));
   else if (s === 633 && dr.st === "reveal") {
-    dr.rstep < dr.rev.max ? ((dr.rstep = dr.rev.max), G(e, S.cursor, 1)) : (drNextAfterReveal(dr), (o.page = 0), G(e, S.click, 1.1));
+    const lt = dr.lot,
+      stop = lt && !lt.done ? dr.rev.rows[lt.ri].at : dr.rev.max; // くじびきが のこっていれば そこまで
+    dr.rstep < stop ? ((dr.rstep = stop), G(e, S.cursor, 1)) : dr.rstep >= dr.rev.max && !(lt && !lt.done) && (drNextAfterReveal(dr), (o.page = 0), G(e, S.click, 1.1));
   } else if (s === 660 || s === 661) ((dr.view = (((dr.view || 0) + (s === 661 ? 1 : -1)) % dr.n + dr.n) % dr.n), G(e, S.cursor, 1.1));
   else if (s === 670 && dr.st === "bracket") {
     G(e, S.ok, 1.2);

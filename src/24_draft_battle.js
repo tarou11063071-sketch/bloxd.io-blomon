@@ -58,27 +58,15 @@ function drMakePool(n) {
 function drSetOf(m) {
   return DR_SETS[m.key][m.si];
 }
-// 同じチームで もちものが かぶらない型から ランダムに選ぶ(なければ どれか)
-function drChooseSet(team, key) {
-  const sets = DR_SETS[key],
-    used = {};
-  for (const m of team.mons) used[drSetOf(m)[6]] = 1;
-  const ok = [];
-  sets.forEach((s, i) => used[s[6]] || ok.push(i));
-  return ok.length ? ok[drRnd(ok.length)] : drRnd(sets.length);
-}
+// 型は 候補が プールに ならんだ時点で ぜんぶ きまっている(dr.sets[種族] = 型の番号)。指名する人は その中身を みて えらぶ
 function drMon(key, si, side) {
   const s = DR_SETS[key][si],
     m = i0(key, side, { sp: Cu(s[3]), nature: s[4], ability: s[2], moves: s[5].split(" "), item: s[6] });
   return ((m.setName = s[0]), (m.setTags = ""), m);
 }
-// チームの バトル用ブロモンを 新しく作る(HP・PPは ぜんかいふく。もちものの かぶりは はずす)
+// チームの バトル用ブロモンを 新しく作る(HP・PPは ぜんかいふく)
 function drTeamMons(team, side) {
-  const used = {};
-  return team.mons.map((x) => {
-    const m = drMon(x.key, x.si, side);
-    return (m.item && used[m.item] ? (m.item = null) : m.item && (used[m.item] = 1), m);
-  });
+  return team.mons.map((x) => drMon(x.key, x.si, side));
 }
 // 表示用: [名前, 型名(いまの言語), とくせい名, もちもの名, 努力値の文字列, わざ名の配列]
 function drSetInfo(e, m) {
@@ -133,7 +121,10 @@ function drNew(fi, size) {
       pm: null,
       res: null,
     };
-  return ((dr.pool = drMakePool(drTotal(dr))), drBeginRound(dr), dr);
+  dr.pool = drMakePool(drTotal(dr));
+  dr.sets = {};
+  dr.pool.forEach((k) => (dr.sets[k] = drRnd(DR_SETS[k].length)));
+  return (drBeginRound(dr), dr);
 }
 function drBeginRound(dr) {
   ((dr.need = dr.teams.map((t, i) => i)), (dr.picks = {}), (dr.pass = 0), (dr.cur = null), (dr.st = "pick"));
@@ -141,6 +132,17 @@ function drBeginRound(dr) {
 }
 
 // ===================== CPU の指名 =====================
+// CPU が 型の中身を みて つける 点数: 努力値の ふりかたが 種族値の とくいな 方向と あっているほど よい
+function drSetFit(k, si) {
+  const b = j[k].base,
+    s = DR_SETS[k][si],
+    ev = {};
+  String(s[3]).replace(/([HABCDS])(\d+)/g, (a, c, n) => (ev[c] = +n));
+  const atk = (ev.A || 0) >= 32 && b.atk >= b.spa ? 1 : (ev.C || 0) >= 32 && b.spa >= b.atk ? 1 : 0,
+    bulk = (ev.H || 0) >= 32 && ((ev.B || 0) >= 32 || (ev.D || 0) >= 32) ? 0.6 : 0,
+    fast = (ev.S || 0) >= 32 && b.spe >= 80 ? 0.5 : 0;
+  return atk + bulk + fast;
+}
 function drCpuPick(dr, ti) {
   const t = dr.teams[ti],
     have = {};
@@ -149,7 +151,7 @@ function drCpuPick(dr, ti) {
     bs = -1e9;
   for (const k of dr.pool) {
     const sp = j[k];
-    let sc = drBst(k) / 45 + DR_RAR[sp.W] * (t.greed || 0.8) + Math.random() * (t.noise || 1.2);
+    let sc = drBst(k) / 45 + DR_RAR[sp.W] * (t.greed || 0.8) + Math.random() * (t.noise || 1.2) + drSetFit(k, dr.sets[k]);
     for (const ty of sp.G) sc -= (have[ty] || 0) * 0.9;
     sc > bs && ((bs = sc), (best = k));
   }
@@ -161,6 +163,10 @@ function drCpuPicks(dr) {
 
 // ===================== 一斉指名 → 競合抽選 =====================
 // いま の じゅんの 指名(dr.picks)を オープンして、単独指名は かくてい、競合は 抽選。はずれた チームは dr.need に のこる
+function drAward(dr, row) {
+  for (const ti of row.ts) ti !== row.win && dr.nx.push(ti);
+  dr.teams[row.win].mons.push({ key: row.key, si: dr.sets[row.key] });
+}
 function drResolve(dr) {
   const groups = {},
     order = [];
@@ -168,19 +174,39 @@ function drResolve(dr) {
     const k = dr.picks[ti];
     (groups[k] || ((groups[k] = []), order.push(k)), groups[k].push(ti));
   }
-  const rows = [],
-    next = [];
+  const rows = [];
   let at = 0;
+  dr.nx = [];
+  dr.lot = null;
   for (const k of order) {
     const ts = groups[k],
-      win = ts.length === 1 ? ts[0] : ts[drRnd(ts.length)];
-    for (const ti of ts) ti !== win && next.push(ti);
-    dr.teams[win].mons.push({ key: k, si: drChooseSet(dr.teams[win], k) });
+      row = { key: k, ts, win: null, at, len: ts.length > 1 ? 3 : 1 };
     dr.pool.splice(dr.pool.indexOf(k), 1);
-    const len = ts.length > 1 ? 3 : 1;
-    (rows.push({ key: k, ts, win, at, len }), (at += len));
+    if (ts.length === 1) row.win = ts[0];
+    else if (ts.indexOf(0) >= 0) {
+      // プレイヤーが 競合に まきこまれた: くじびきは プレイヤーが ふだを えらんで きめる(drLotPick)
+      const cpu = ts.filter((x) => x !== 0);
+      ((row.len = 1), (dr.lot = { ri: rows.length, n: ts.length, hit: drRnd(ts.length), cw: cpu[drRnd(cpu.length)], pick: null, hold: null, done: !1 }));
+    } else row.win = ts[drRnd(ts.length)];
+    (rows.push(row), (at += row.len));
+    row.win !== null && drAward(dr, row);
   }
-  ((dr.rev = { rows, max: at, pass: dr.pass }), (dr.rstep = 0), (dr.need = next.sort((a, b) => a - b)), (dr.picks = {}), dr.pass++, (dr.st = "reveal"));
+  ((dr.rev = { rows, max: at, pass: dr.pass }), (dr.rstep = 0), (dr.picks = {}), dr.pass++, (dr.st = "reveal"));
+  dr.need = dr.lot ? [] : dr.nx.sort((a, b) => a - b);
+}
+// くじびき: プレイヤーが ふだ c(0〜n-1)を えらぶ。あたりの ふだは 1まい(hit)。あたりを ひいた チームが かち
+function drLotPick(dr, c) {
+  const l = dr.lot;
+  if (!l || l.pick !== null || !(c >= 0 && c < l.n)) return !1;
+  const row = dr.rev.rows[l.ri],
+    win = c === l.hit ? 0 : l.cw,
+    hold = new Array(l.n).fill(null),
+    rest = drShuffle(row.ts.filter((x) => x !== 0 && x !== win));
+  hold[c] = 0;
+  win !== 0 && (hold[l.hit] = win);
+  for (let i = 0; i < l.n; i++) hold[i] === null && (hold[i] = rest.shift());
+  ((l.pick = c), (l.hold = hold), (row.win = win), drAward(dr, row), (dr.need = dr.nx.sort((a, b) => a - b)));
+  return !0;
 }
 // 指名画面から「しめい する」: プレイヤーの指名 + CPU の指名を まとめて オープン
 function drPlayerPick(dr, key) {
@@ -190,6 +216,7 @@ function drPlayerPick(dr, key) {
 // リビール画面の「つぎへ」: はずれが のこれば 外れ指名、なければ 次の巡目(または ドラフト終了)
 function drNextAfterReveal(dr) {
   if (dr.st !== "reveal") return;
+  dr.lot && dr.lot.pick === null && drLotPick(dr, drRnd(dr.lot.n)); // まだ ひいていなければ おまかせ
   if (dr.need.length) {
     drCpuPicks(dr);
     if (dr.need.indexOf(0) >= 0) {
@@ -444,6 +471,8 @@ function draftAnimPass() {
       dr = t.dr;
     if (!dr || dr.st !== "reveal" || !dr.rev || t.homeScreen !== "draft" || !t.its || t.its.mode !== "draft" || t.its.sub) continue;
     if (dr.rstep >= dr.rev.max) continue;
+    const lt = dr.lot;
+    if (lt && !lt.done && dr.rstep >= dr.rev.rows[lt.ri].at) continue; // くじびきの ふだを えらぶまで 止める
     dr.rstep++;
     const row = dr.rev.rows.find((r) => dr.rstep === r.at + r.len);
     row && G(e, row.len > 1 ? S.ok : S.cursor, row.len > 1 ? 1.3 : 1.1);
