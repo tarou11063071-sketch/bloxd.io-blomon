@@ -563,7 +563,7 @@ const li = {
       label: "ボックス",
       xe: "Light Blue Concrete",
       x0: 7,
-      x1: 11,
+      x1: 9,
       y0: 6,
       y1: 8,
       icon: "Caught Mob Slime Default",
@@ -648,7 +648,14 @@ lass",
       "ランキング",
       "Yellow Concrete",
       "Gold Bar",
-      "RPランキングと、ブロモン・わざ・もちもの・とくせいの しようりつを 見る",
+      "RPランキングと、バトルタワーの れんしょうと、ブロモン・わざ・もちもの・とくせいの しようりつを 見る",
+    ],
+    [
+      "tower",
+      "バトルタワー",
+      "Red Concrete",
+      "Diamond Sword",
+      "ひとりで れんしょうに ちょうせん！ 5れんしょうごとに タワーボスが でる",
     ],
   ].map((e, t) => ({
     key: e[0],
@@ -656,10 +663,10 @@ lass",
     xe: e[2],
     icon: e[3],
     a: e[4],
-    x0: (t % 3) * 4,
-    x1: (t % 3) * 4 + 3,
-    y0: t < 3 ? 5 : 1,
-    y1: t < 3 ? 8 : 4,
+    x0: t === 6 ? 0 : (t % 3) * 4,
+    x1: t === 6 ? 11 : (t % 3) * 4 + 3,
+    y0: [6, 3, 0][Math.floor(t / 3)],
+    y1: [6, 3, 0][Math.floor(t / 3)] + 2,
   })),
   friend: (e) => {
     const t = e.friendRoom || 1,
@@ -1147,6 +1154,8 @@ function k1(e) {
       t.homeScreen === "shop" ||
       t.homeScreen === "hold" ||
       t.homeScreen === "title" ||
+      t.homeScreen === "mission" ||
+      t.homeScreen === "tower" ||
       t.homeScreen === "lang"
     ) {
       Z1(e);

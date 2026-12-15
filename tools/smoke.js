@@ -1,7 +1,7 @@
 // モックの Bloxd api で dist_world_code.js を動かす簡易スモークテスト(node tools/smoke.js)。
 // 言語選択・称号・マイパーティ・もちもの画面(アイコン)・持ち物ポップアップの実行時エラーを検出する。
 const vm=require('vm'),fs=require('fs');
-let src=fs.readFileSync(require('path').join(__dirname,'..','dist_world_code.js'),'utf8');
+let src=fs.readFileSync(require('path').join(__dirname,'..','dist_world_code.debug.js'),'utf8');
 const i=src.lastIndexOf('})();');
 src=src.slice(0,i)+';globalThis.__t={T,W,ue,featClick,eh,bi,Si,ht,partySwitch,partyCycle,achCheck,achBattle,ACH,Ft,ie,xo,ne,vi,holdMons,Ii,fl,ze,sr,Wu,ke};'+src.slice(i);
 const db={};let nid=1000;const calls={},texts=[],drops=new Set(),deleted=new Set();

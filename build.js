@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // build.js — src/*.js を番号順に結合し、Bloxd.io にそのまま貼れる dist_world_code.js を出力する。
 //   node build.js
-// 手順: 結合(1つのIIFEで包む) -> terser(空白/コメント除去のみ。名前変更・最適化なし)
+// 手順: 結合(1つのIIFEで包む) -> terser(compress+mangle) -> デバッグ版も別出力
 //       -> 元の blomon.js と同様に約400文字ごとに安全な位置で CRLF 改行 -> 構文チェック
 const fs = require('fs');
 const path = require('path');
@@ -11,6 +11,7 @@ const { minify } = require('terser');
 
 const SRC_DIR = path.join(__dirname, 'src');
 const OUT = path.join(__dirname, 'dist_world_code.js');
+const DEBUG = path.join(__dirname, 'dist_world_code.debug.js');
 const LINE_MAX = 400; // 元ファイルの最大行長は約417文字
 const EOL = '\r\n';
 
@@ -41,13 +42,28 @@ function wrapLines(code) {
 (async () => {
   const srcs = readSources();
   const joined = '(()=>{\n' + srcs.map(s => s.code).join('\n') + '\n})();';
-  const res = await minify(joined, {
+  // デバッグ版(名前そのまま・空白除去のみ): tools/*.js のテストが内部関数名で参照するために使う
+  const dbg = await minify(joined, {
     compress: false, mangle: false,
     format: { comments: false, semicolons: true },
+  });
+  if (dbg.error) throw dbg.error;
+  const dbgOut = wrapLines(dbg.code);
+  new vm.Script(dbgOut, { filename: 'dist_world_code.debug.js' });
+  fs.writeFileSync(DEBUG, dbgOut);
+  // 本番版: 圧縮(compress)+名前短縮(mangle, IIFE内のみ)。フック名などの未宣言グローバルは変わらない
+  const res = await minify(joined, {
+    ecma: 2020,
+    compress: { passes: 3, toplevel: true, unsafe: false, keep_fargs: true, side_effects: true, ecma: 2020, pure_getters: false },
+    mangle: { toplevel: true },
+    format: { comments: false, semicolons: true, ascii_only: false },
   });
   if (res.error) throw res.error;
   const out = wrapLines(res.code);
   new vm.Script(out, { filename: 'dist_world_code.js' }); // 構文チェック(実行はしない)
   fs.writeFileSync(OUT, out);
-  console.log(`OK: ${srcs.length} files -> ${path.relative(__dirname, OUT)} (${out.length} chars, ${out.split('\n').length} lines)`);
+  const bytes = Buffer.byteLength(out, 'utf8');
+  console.log(`OK: ${srcs.length} files -> ${path.relative(__dirname, OUT)}`);
+  console.log(`  圧縮後: ${out.length} 文字 / ${bytes} バイト (${out.split('\n').length} 行)`);
+  console.log(`  デバッグ版(空白除去のみ): ${dbgOut.length} 文字 -> 削減 ${(100 - (out.length / dbgOut.length) * 100).toFixed(1)}%`);
 })().catch(e => { console.error('BUILD FAILED:', e.message || e); process.exit(1); });

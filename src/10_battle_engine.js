@@ -692,7 +692,7 @@ dy" &&
     d && (se(e, o, "undyingknight"), M(e, `${H(o)}は ふしの ちからで もちこたえた！`)),
     o._sashMsg && ((o._sashMsg = !1), xo(e, o), M(e, `${H(o)}は かたいダイヤで もちこたえた！`)),
     i > 1
-      ? (Sr(e, "こうかは ばつぐん！", "#f87171", 25), M(e, "こうかは ばつぐんだ！"))
+      ? (p(() => missionEff(e, n, o)), Sr(e, "こうかは ばつぐん！", "#f87171", 25), M(e, "こうかは ばつぐんだ！"))
       : i < 1 && M(e, "こうかは いまひとつの ようだ"),
     r.ze && M(e, `${h}かい あたった！`),
     r.recharge && (n.Nt = !0),
@@ -1086,7 +1086,7 @@ function Mr(e) {
 }
 function ot(e, t) {
   if (!t || t.hp > 0 || t.he) return;
-  ((t.he = !0), U(e, nf(t), t, t.ne), M(e, `${H(t)}は たおれた！`));
+  ((t.he = !0), p(() => missionKo(e, t)), U(e, nf(t), t, t.ne), M(e, `${H(t)}は たおれた！`));
   const n = e.dbAttacker;
   (t.destinyBond &&
     n &&

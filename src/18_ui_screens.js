@@ -1102,6 +1102,8 @@ function Si(e) {
   if (!n || t.homeScreen !== n.mode) return;
   if (n.mode === "title") return titleScreen(e, t, n);
   if (n.mode === "lang") return langScreen(e, t, n);
+  if (n.mode === "mission") return missionScreen(e, t, n);
+  if (n.mode === "tower") return towerScreen(e, t, n);
   const o = W(e),
     s = xs(n.P);
   (N(s, "bg", 3.75, 5, 17.6, 10.4, [14, 16, 40], -1),
@@ -1406,7 +1408,7 @@ function eh(e, t) {
   if (!n || !n.M || !o || n.homeScreen !== o.mode) return !1;
   let s = As(e, t);
   if ((s === null && (s = Tn(e, On(e))), s === null)) return !0;
-  if (((o.hov = s), o.mode === "title" || o.mode === "lang")) return (featClick(e, o, s), !0);
+  if (((o.hov = s), o.mode === "title" || o.mode === "lang" || o.mode === "mission" || o.mode === "tower")) return (featClick(e, o, s), !0);
   const a = Yc(e, o);
   if (s >= 100 && s < 100 + Wc.length) ((o.tab = s - 100), (o.page = 0), G(e, S.click, 1.1));
   else {
@@ -1703,6 +1705,7 @@ function ah(e) {
   const a = oh(o);
   a &&
     ((o.coins -= uo),
+    p(() => msAdd(e, "scout", 1)),
     Array.isArray(o.have) || (o.have = Object.keys(j).filter((r) => mn(o, r))),
     o.have.push(a),
     ze(e),
@@ -1838,7 +1841,8 @@ function ph(e) {
     e.length >= 5 &&
     e.slice(0, 4).every((t) => typeof t == "number" && isFinite(t)) &&
     typeof e[4] == "string" &&
-    e[4].length < 400
+    e[4].length < 400 &&
+    (e[5] === void 0 || (typeof e[5] == "number" && isFinite(e[5])))
   );
 }
 function dh(e) {
@@ -1850,7 +1854,7 @@ function dh(e) {
       n.length > 40 ||
       !ph(o) ||
       (e.s !== tr && (o[4] = ""),
-      (!Ae[n] || Ae[n][3] < o[3]) && ((Ae[n] = o.slice(0, 5)), (t = !0)));
+      (!Ae[n] || Ae[n][3] < o[3]) && ((Ae[n] = o.slice(0, 6)), (t = !0)));
   }
   t && (sl(), Ut++);
 }
@@ -1858,13 +1862,14 @@ function $i(e) {
   const t = W(e),
     n = String(p(() => api.getEntityName(e)) || "");
   !n ||
-    !((t.win || 0) + (t.lose || 0) > 0 || (t.use && t.use.length)) ||
+    !((t.win || 0) + (t.lose || 0) > 0 || (t.use && t.use.length) || (t.tw && t.tw.best > 0)) ||
     ((Ae[n] = [
       t.rp || 0,
       t.win || 0,
       t.lose || 0,
       p(() => api.now()) || 0,
       (t.use || []).join(","),
+      (t.tw && t.tw.best) || 0,
     ]),
     sl(),
     Ut++);
@@ -1994,7 +1999,7 @@ function Mh() {
     .filter((e) => Ae[e][1] + Ae[e][2] > 0)
     .sort((e, t) => Ae[t][0] - Ae[e][0] || Ae[t][1] - Ae[e][1]);
 }
-const xh = ["RPランキング", "ブロモン しようりつ"],
+const xh = ["RPランキング", "ブロモン しようりつ", "バトルタワー"],
   xt = 12;
 function or(e, t) {
   return zs(e) === "en" ? "#" + (t + 1) : t + 1 + "位";
@@ -2115,6 +2120,8 @@ function Ti(e) {
         [{ str: `いま あつまっている きろく：${Object.keys(Ae).length}人`, b: 1, c: be }],
         0.22,
       ));
+  } else if (n.tab === 2) {
+    a = towerRankTab(e, o, n, s);
   } else {
     const r = cl(),
       i = r.list;
@@ -2231,7 +2238,7 @@ function Ah(e, t) {
   if (!n || !n.M || !o || n.homeScreen !== "ranking") return !1;
   const s = el(e, t);
   if (s === null) return !0;
-  if (((o.hov = s), s === 100 || s === 101)) ((o.tab = s - 100), (o.page = 0), G(e, S.click, 1.1));
+  if (((o.hov = s), s === 100 || s === 101 || s === 102)) ((o.tab = s - 100), (o.page = 0), G(e, S.click, 1.1));
   else {
     if (s === 300) return (ht(e, "battle"), Gs(e), !0);
     if (s === 200 || s === 201) ((o.page += s === 201 ? 1 : -1), G(e, S.cursor, 1.1));

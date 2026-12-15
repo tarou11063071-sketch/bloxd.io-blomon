@@ -19,6 +19,10 @@ const ACH = [
   { id: "rank_iron", ja: "てつランク とうたつ", da: "ランクが てつ に なった", ok: (t) => Bn(t.rp || 0) >= 6 },
   { id: "rank_gold", ja: "きんランク とうたつ", da: "ランクが きん に なった", ok: (t) => Bn(t.rp || 0) >= 9 },
   { id: "rank_diamond", ja: "ダイヤランク とうたつ", da: "ランクが ダイヤ に なった", ok: (t) => Bn(t.rp || 0) >= 12 },
+  { id: "tw5", ja: "タワー 5れんしょう", da: "バトルタワーで 5れんしょう した", ok: (t) => t.tw && t.tw.best >= 5 },
+  { id: "tw10", ja: "タワー 10れんしょう", da: "バトルタワーで 10れんしょう した", ok: (t) => t.tw && t.tw.best >= 10 },
+  { id: "tw_boss", ja: "タワーボス ハンター", da: "バトルタワーで タワーボスを たおした", ok: (t) => t.tw && t.tw.boss >= 1 },
+  { id: "tw20", ja: "タワー せいはしゃ", da: "バトルタワーで 20れんしょう した", ok: (t) => t.tw && t.tw.best >= 20 },
   { id: "rank_moon", ja: "ムーンオーブランク とうたつ", da: "ランクが ムーンオーブ に なった", ok: (t) => Bn(t.rp || 0) >= 15 },
 ];
 const ACH_BY_ID = {};
@@ -40,6 +44,9 @@ function initFeatureData(t) {
   const sk = Array.isArray(t.sk) ? t.sk : [];
   t.sk = [0, 1, 2, 3, 4].map((i) => Number(sk[i]) || 0);
   t.lc === void 0 && (t.lc = 1);
+  const tw = t.tw || {};
+  t.tw = { best: Math.max(0, tw.best | 0), run: Math.max(0, tw.run | 0), boss: Math.max(0, tw.boss | 0) };
+  t.tw.run > t.tw.best && (t.tw.best = t.tw.run);
 }
 
 // 実績の判定。新しく条件を満たしたものを獲得し、通知する
@@ -263,6 +270,8 @@ function featClick(e, o, s) {
     }
     return;
   }
+  if (o.mode === "mission") return missionClick(e, o, s);
+  if (o.mode === "tower") return towerClick(e, o, s);
   if (s === 300) {
     (ht(e, "home"), Gs(e));
     return;
@@ -294,6 +303,7 @@ function featureTiles(e) {
   const t = Ft[e.pid],
     k = (t && t.pi) || 0;
   return [
+    missionTile(e.pid),
     {
       key: "party",
       label: `マイパーティ ${k + 1}`,

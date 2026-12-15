@@ -203,6 +203,8 @@ function hl(e) {
       e.homeScreen === "shop" ||
       e.homeScreen === "hold" ||
       e.homeScreen === "title" ||
+      e.homeScreen === "mission" ||
+      e.homeScreen === "tower" ||
       e.homeScreen === "lang" ||
       e.homeScreen === "scout" ||
       e.homeScreen === "ranking")
@@ -256,6 +258,14 @@ function Ii(e, t) {
   }
   if (t === "title") {
     (G(e, S.click, 1.2), bi(e, "title"));
+    return;
+  }
+  if (t === "mission") {
+    (G(e, S.click, 1.2), bi(e, "mission"));
+    return;
+  }
+  if (t === "tower") {
+    (G(e, S.click, 1.2), bi(e, "tower"));
     return;
   }
   if (t === "shop") {

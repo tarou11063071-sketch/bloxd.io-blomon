@@ -2,7 +2,7 @@
 // (Bloxd.io world code: ビルド時に src/*.js を番号順に結合して 1つのIIFEにします)
 
 function fc(e, t, n) {
-  const o = Ho(e),
+  const o = typeof e == "object" ? e : Ho(e),
     s = qe[Pr(n)];
   let a = Object.keys(j)
     .filter((d) => o.rt.indexOf(j[d].W) >= 0 && s.rt.indexOf(j[d].W) >= 0)
@@ -205,7 +205,7 @@ function Lu(e) {
 }
 function Kr(e) {
   const t = Math.max(0, Math.ceil((e.previewEnd - api.now()) / 1e3)),
-    n = e.mode === "npc" ? "CPUバトル" : ro[e.mode] || "バトル";
+    n = e.tower ? "バトルタワー" : e.mode === "npc" ? "CPUバトル" : ro[e.mode] || "バトル";
   mt(e, (o, s) =>
     p(() =>
       z(o, "middleTextTop", [
@@ -763,7 +763,8 @@ function Sc(e) {
           : (t.rp[0] = Math.max(0, a - Math.round(18 + Math.max(-8, Math.min(8, (a - r) / 20))))),
         (s.rp = t.rp[0]),
         n === 0 ? (s.win = (s.win || 0) + 1) : (s.lose = (s.lose || 0) + 1)));
-  } else if (!e.pvp) t.coins[0] = n === 0 ? Ho(e.Ft).Mt : n < 0 ? 30 : e.Zt ? 0 : 20;
+  } else if (e.tower) t.coins[0] = n === 0 ? towerCoins(e.tower.floor, e.tower.boss) : 0;
+  else if (!e.pvp) t.coins[0] = n === 0 ? Ho(e.Ft).Mt : n < 0 ? 30 : e.Zt ? 0 : 20;
   else {
     const o = Zr[e.mode] || Zr.casual;
     for (const s of [0, 1])
@@ -787,7 +788,7 @@ function Sc(e) {
           f === n ? (s[f].win = (s[f].win || 0) + 1) : (s[f].lose = (s[f].lose || 0) + 1));
     }
   }
-  (p(() => achBattle(e)), p(() => vh(e)));
+  (p(() => achBattle(e)), p(() => vh(e)), p(() => towerBattle(e)), p(() => missionBattle(e)));
   for (const o of Ye(e)) {
     const s = ve(e, o),
       a = W(s);
@@ -945,7 +946,7 @@ function Xr(e, t) {
     (p(() => fxPurgeBattle(n)),
       (n.shots = []), (n.Dt = []), Il(n), vc(n.pid, n.saved, t), vc(n.pid2, n.saved2, t));
     for (const o of Bt(n).slice()) io(o);
-    n.arena && n.arena.b === n && (n.arena.b = null);
+    (p(() => towerAfter(n)), n.arena && n.arena.b === n && (n.arena.b = null));
   }
 }
 const Ce = { x0: -9, x1: 9, z0: -13, z1: 15, yLow: -2, yHigh: 7 };
@@ -1166,6 +1167,8 @@ function Xu(e) {
     e.achEq && (n.ae = e.achEq),
     e.sk && e.sk.some((s) => s) && (n.sk = e.sk),
     e.lc && (n.lc = 1),
+    e.dm && (n.dm = msSer(e.dm)),
+    e.tw && (e.tw.best || e.tw.run || e.tw.boss) && (n.tw = [e.tw.best, e.tw.run, e.tw.boss || 0]),
     (n.t = e.tut ? 1 : 0),
     e.tutStep && (n.ts = e.tutStep),
     Array.isArray(e.have) && (n.h = e.have.join(",")),
@@ -1220,5 +1223,7 @@ function e1(e) {
     ach: typeof e.ac == "string" ? e.ac.split(",").filter(Boolean) : [],
     achEq: typeof e.ae == "string" && e.ae ? e.ae : null,
     sk: Array.isArray(e.sk) ? e.sk.map((s) => Number(s) || 0) : [0, 0, 0, 0, 0],
+    dm: msParse(e.dm),
+    tw: Array.isArray(e.tw) ? { best: Number(e.tw[0]) || 0, run: Number(e.tw[1]) || 0, boss: Number(e.tw[2]) || 0 } : void 0,
   };
 }

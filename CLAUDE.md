@@ -12,13 +12,16 @@ Bloxd.io 用ポケモン風バトルゲーム(ブロックモンスター)のワ
 ## ワークフロー
 ```bash
 npm install          # 初回のみ (acorn / prettier / terser)
-node build.js        # src/*.js -> dist_world_code.js (結合 → terser(空白除去のみ) → 約400文字で CRLF 改行 → 構文チェック)
+node build.js        # src/*.js -> dist_world_code.js (結合 → terser(compress+mangle) → 約400文字で CRLF 改行 → 構文チェック → 文字数/バイト数を表示)
+                     # 同時に dist_world_code.debug.js(名前そのまま・空白除去のみ。テスト用・git管理外)も出力する
 node tools/verify.js # 元の blomon.js と構文木(AST)が一致するか検証(初期分割時用。機能追加後は差分が出て当然)
 node tools/smoke.js  # モックapiで dist を動かす簡易テスト("no errors" が出ればOK)
+node tools/dist_run_test.js # 本番(圧縮+名前短縮)の dist が実際に動くか(フック定義/join/tick/退出でエラーなし)
+node tools/mission_tower_test.js # デイリーミッション・バトルタワー(連勝/コイン/称号/ランキング/退出=敗北/画面メッシュ)
 node tools/mesh_fx_test.js # メッシュ上限400を再現: 6人同時UI・退出時全削除・リトライ・全技演出の実行/寿命("ALL PASSED")
 ```
 - Bloxd.io には **`dist_world_code.js` の中身をそのまま貼り付ける**。
-- `build.js` は `src/NN_*.js` を **ファイル名の番号順** に結合し `(()=>{ ... })();` で包む。名前変更(mangle)や最適化はしない。
+- `build.js` は `src/NN_*.js` を **ファイル名の番号順** に結合し `(()=>{ ... })();` で包み、terser で compress + mangle(IIFE 内の名前のみ)する。**tools/ のテスト(smoke / mesh_fx / mission_tower)は内部関数名で参照するため `dist_world_code.debug.js`(未mangle)を読む**。本番版は `dist_run_test.js` で動作確認する。
 - 結合順 = 元コードの実行順。`const/let` は宣言前に参照できない(TDZ)ので、**ファイルの順序・追加位置に注意**。関数宣言は巻き上げられるが、トップレベルで即時実行される式は順序依存。
 - 新規ファイルを足すときは `NN_name.js` 形式の番号を付ける。`tools/split.js` は初回分割用(再実行すると `src/` が上書きされるので通常は使わない)。
 
@@ -49,6 +52,7 @@ node tools/mesh_fx_test.js # メッシュ上限400を再現: 6人同時UI・退�
 | 19_tutorial | チュートリアル(`Di` 定義、`Zo` イベント通知、`Ii` タイルクリック) |
 | 20_home_training | ホーム操作・育成(トレーニング) |
 | 22_features | 追加機能: 実績/称号 `ACH`、マイパーティ3枠(`partySwitch`)、言語選択/称号画面(`langScreen`,`titleScreen`)。フック代入(21)より後だが関数宣言のみなので順序問題なし |
+| 23_missions_tower | デイリーミッション(`MS_DEF`,`msEnsure/msAdd/msClaim`, 画面 `missionScreen`)とバトルタワー(`towerCfg/towerStart/towerBattle/towerForfeit`, 画面 `towerScreen`, ランキングのタワータブ `towerRankTab`)。its モード `mission`/`tower` |
 | 21_world_hooks | Bloxd フック代入(`tick`, `playerCommand`, `onPlayerClick`, `onPlayerClickUp`, `onPlayerPressedButton`, `onPlayerSelectInventorySlot`, `onPlayerJoin`) |
 
 分割は「最上位文の連続範囲」で機械的に行ったため、境界付近には隣接機能の関数が混ざることがある。機能に合わせてファイル間で関数を移すのは自由だが、上記の順序依存に注意し、移動後は `node build.js` を必ず通すこと。
@@ -85,3 +89,8 @@ node tools/mesh_fx_test.js # メッシュ上限400を再現: 6人同時UI・退�
 2. `node build.js` が `OK` を出す(構文エラーなし)。
 3. `dist_world_code.js` を Bloxd.io に貼って動作確認(ローカルでは `api` が無いので実行テスト不可)。
 4. 元コードとの等価性が必要な作業(リファクタ・移動のみ)では `node tools/verify.js`(`blomon.js` 基準)で `IDENTICAL AST` を確認。機能変更後は差分が出て当然なので、`blomon.js` を更新するか verify の対象を直前の `dist_world_code.js` に変えて使う。
+
+## デイリーミッション / バトルタワー(23_missions_tower)
+- 保存: プロフィール `dm`(ミッション。`"日|id,id,id|進捗|受取フラグ"`) / `tw`=[最高連勝, いまの連勝, ボス撃破数]。ランキング `Ae[name][5]` = タワー最高連勝(ロビーDBに同期)。
+- ミッション進捗のフック: `missionEff`(10_battle_engine こうかばつぐん) / `missionKo`(`ot` たおれた) / `missionBattle`(`Sc` 終了) / `msAdd(e,"scout")`(`ah` スカウト)。日付は `api.now()` を日本時間(UTC+9)で日換算。
+- タワー: `towerStart`(`Er` と同じ作り。敵は `fc(cfg,…)` に設定オブジェクトを渡して生成)。5の倍数がボス(禁止伝説入り)。勝利コインは `Sc` の `e.tower` 分岐、連勝は `towerBattle`、退出/切断は `towerForfeit`(21_world_hooks の onPlayerLeave)で敗北扱い。試合後 `Xr` → `towerAfter` → `towerPendPass`(10tickごと)で画面を再表示。

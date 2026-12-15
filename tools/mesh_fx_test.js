@@ -1,7 +1,7 @@
 // メッシュ予算・退出時の全削除・技演出(全技)の実行時エラー/寿命を、上限400を再現したモック api で検査する。
 //   node tools/mesh_fx_test.js
 const vm = require('vm'), fs = require('fs'), path = require('path');
-let src = fs.readFileSync(path.join(__dirname, '..', 'dist_world_code.js'), 'utf8');
+let src = fs.readFileSync(path.join(__dirname, '..', 'dist_world_code.debug.js'), 'utf8');
 const cut = src.lastIndexOf('})();');
 src = src.slice(0, cut) +
   ';globalThis.__t={featClick,sr,Ft,T,W,ie,Q,F,mbLive,mbCnt,mbOpen,mbCap,mbTotal,mbPass,fxReg,fxSweep,E1,F1,wi,ht,fxCat,m0,ue};' + src.slice(cut);
