@@ -6,19 +6,22 @@
 // n.sub: null / "team"(チーム かくにん) / "table"(たいかいひょう) のオーバーレイ。ヒット番号: 300 もどる, 600-611 こうほ, 620-623 ページ/しめい, 630-633, 640-651 せってい, 660-672
 const DR_PAGE = 12;
 
+// ae(文, 大きさ, 文字数の目安) の目安は「世界の幅 ÷ 大きさ」。幅(世界座標)から換算して、必要なときだけ縮める
+const drFit = (e, txt, size, w) => ae(R(e, txt), size, (w / size) * 0.95);
 // 部品: ボタン(箱 + 文字 + ヒット領域)
 function drBtn(e, s, n, id, x, y, w, h, label, sl, kind, size) {
   const hv = n.hov === sl,
     col = kind === "ok" ? (hv ? O.btnHi : O.btnOk) : kind === "red" ? (hv ? O.redHi : O.te) : kind === "off" ? O.moveOff : kind === "sel" ? (hv ? O.selHi : O.sel) : hv ? O.cardHi : O.card;
   N(s, id, x, y, w, h, col, 1, sl);
-  B(s, id + "t", x, y - 0.01, [{ str: label, b: 1, c: kind === "off" ? be : "#fff" }], ae(R(e, label), size || 0.26, w - 0.3));
+  B(s, id + "t", x, y - 0.01, [{ str: label, b: 1, c: kind === "off" ? be : "#fff" }], drFit(e, label, size || 0.26, w - 0.3));
   kind === "off" || ye(s, sl, x - w / 2, x + w / 2, y - h / 2, y + h / 2);
 }
 // 部品: 文字(1行)。str か セグメント配列
 function drTx(e, s, id, x, y, segs, size, maxw, col) {
   const a = typeof segs == "string" ? [{ str: segs, b: 1, c: col || de }] : segs,
     txt = a.map((v) => v.str).join("");
-  B(s, id, x, y, a, maxw ? ae(R(e, txt), size, maxw) : size);
+  size = Math.max(size, 0.24); // 小さすぎると読めないので下限
+  B(s, id, x, y, a, maxw ? drFit(e, txt, size, maxw) : size);
 }
 function drBack(e, s, n) {
   N(s, "cl", -3.75, 0.75, 1.8, 0.56, n.hov === 300 ? O.redHi : O.te, 1, 300);
@@ -106,7 +109,7 @@ function drPickView(e, t, n, s, dr) {
       b = sp.base,
       bst = drBst(cur);
     drTx(e, s, "dn", 9.65, 9.4, [{ str: sp.name, b: 1, c: DR_RC[DR_RAR[sp.W]] }], 0.34, 5.2);
-    Ps(s, "fig", cur, 9.65, 7.55, 2.5);
+    Ps(s, "fig", cur, 9.65, 6.35, 2.1); // (x, 足もとの y, たかさ)
     drL(e, s, "dt", 9.65, 5.85, drT(e, `タイプ：${drTypes(cur)}`, `Type: ${drTypes(cur)}`), de, 0.25, 5.2);
     drL(e, s, "dw", 9.65, 5.3, drT(e, `${sp.W}　ごうけい ${bst}`, `${sp.W}   Total ${bst}`), DR_RC[DR_RAR[sp.W]], 0.24, 5.2);
     drL(e, s, "s1", 9.65, 4.7, drT(e, `HP ${b.hp}　こうげき ${b.atk}　ぼうぎょ ${b.def}`, `HP ${b.hp}   Atk ${b.atk}   Def ${b.def}`), "#fb923c", 0.22, 5.2);
@@ -190,9 +193,10 @@ function drTeamView(e, t, n, s, dr) {
       f = drSetInfo(e, m);
     N(s, "c" + i, x, y, 8.5, 2.35, O.move, 1);
     drTx(e, s, "n" + i, x, y + 0.85, [{ str: sp.name, b: 1, c: DR_RC[DR_RAR[sp.W]] }, { str: `　【${f.set}】`, b: 1, c: "#facc15" }], 0.27, 8);
-    drL(e, s, "a" + i, x, y + 0.3, drT(e, `とくせい：${f.ab}　もちもの：${f.item}　${f.nat}`, `Ability: ${f.ab}   Item: ${f.item}   ${f.nat}`), de, 0.2, 8);
-    drL(e, s, "m" + i, x, y - 0.25, drT(e, `わざ：${f.moves.join(" / ")}`, `Moves: ${f.moves.join(" / ")}`), "#bfdbfe", 0.2, 8);
-    drL(e, s, "e" + i, x, y - 0.8, drT(e, `のうりょくポイント：${drEvText(e, f.ev)}`, `Stat points: ${drEvText(e, f.ev)}`), be, 0.19, 8);
+    drL(e, s, "a" + i, x, y + 0.42, drT(e, `とくせい：${f.ab}　もちもの：${f.item}　${f.nat}`, `Ability: ${f.ab}   Item: ${f.item}   ${f.nat}`), de, 0.24, 8);
+    drL(e, s, "m" + i, x, y - 0.06, drT(e, `わざ：${f.moves[0]} / ${f.moves[1]}`, `Moves: ${f.moves[0]} / ${f.moves[1]}`), "#bfdbfe", 0.24, 8);
+    drL(e, s, "n2" + i, x, y - 0.45, `${f.moves[2]} / ${f.moves[3]}`, "#bfdbfe", 0.24, 8);
+    drL(e, s, "e" + i, x, y - 0.86, drT(e, `のうりょくポイント：${drEvText(e, f.ev)}`, `Stat points: ${drEvText(e, f.ev)}`), be, 0.22, 8);
   });
   tm.mons.length || drL(e, s, "no", 3.75, 5.2, drT(e, "まだ ブロモンが いません", "No Bromon yet"), be, 0.28);
   if (review) {
