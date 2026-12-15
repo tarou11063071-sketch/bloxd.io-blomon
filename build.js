@@ -48,7 +48,16 @@ function wrapLines(code) {
   const jaSrc = srcs.find(s => s.f === '16_1_ja_dict.js'), exSrc = srcs.find(s => s.f === '16_0_i18n_extra.js');
   const pk = packDict(jaSrc.code, exSrc.code);
   console.log(`  辞書圧縮: ${pk.stats.entries} 項目 ${pk.stats.raw} 文字 -> ${pk.stats.packed} 文字 (トークン ${pk.stats.tokens})`);
-  const prodJoined = '(()=>{\n' + srcs.map(s => (s === jaSrc ? pk.jaCode : s === exSrc ? pk.extraCode : s.code)).join('\n') + '\n})();';
+  // 本番は フック代入を IIFE の外(トップレベル)で行う: Bloxd.io は ワールドコードの先頭階層の `tick = ...` などを
+  // コールバックとして検出する(「Found 1 callback: playerCommand」)ため、IIFE の中での暗黙グローバル代入だと検出されず動かない恐れがある。
+  // IIFE の中では同名のローカル変数に代入させ、最後に返して、外側で `tick = r.tick;` のように代入する。
+  const HOOKS = ['tick', 'playerCommand', 'onPlayerJoin', 'onPlayerLeave', 'onPlayerClick', 'onPlayerClickUp', 'onPlayerPressedButton', 'onPlayerSelectInventorySlot'];
+  const allCode = srcs.map(s => s.code).join('\n');
+  for (const h of HOOKS) if (!new RegExp('(^|[^\\w.$])' + h + ' = ').test(allCode)) throw new Error('hook not assigned in src: ' + h);
+  const prodBody = srcs.map(s => (s === jaSrc ? pk.jaCode : s === exSrc ? pk.extraCode : s.code)).join('\n');
+  const prodJoined = `const __H = (()=>{\nlet ${HOOKS.join(', ')};\n${prodBody}\nreturn { ${HOOKS.join(', ')} };\n})();\n`;
+  // 代入は 圧縮せず、1文ずつ別の行に そのまま足す(terser がカンマ式にまとめないように)
+  const hookTail = HOOKS.map(h => `${h} = __H.${h};`).join(EOL);
   // デバッグ版(名前そのまま・空白除去のみ): tools/*.js のテストが内部関数名で参照するために使う
   const dbg = await minify(joined, {
     compress: false, mangle: false,
@@ -61,12 +70,12 @@ function wrapLines(code) {
   // 本番版: 圧縮(compress)+名前短縮(mangle, IIFE内のみ)。フック名などの未宣言グローバルは変わらない
   const res = await minify(prodJoined, {
     ecma: 2020,
-    compress: { passes: 3, toplevel: true, unsafe: false, keep_fargs: true, side_effects: true, ecma: 2020, pure_getters: false },
-    mangle: { toplevel: true },
+    compress: { passes: 3, toplevel: true, top_retain: ['__H'], unsafe: false, keep_fargs: true, side_effects: true, ecma: 2020, pure_getters: false },
+    mangle: { toplevel: true, reserved: ['__H'] },
     format: { comments: false, semicolons: true, ascii_only: false },
   });
   if (res.error) throw res.error;
-  const out = wrapLines(res.code);
+  const out = wrapLines(res.code) + EOL + hookTail + EOL;
   new vm.Script(out, { filename: 'dist_world_code.js' }); // 構文チェック(実行はしない)
   fs.writeFileSync(OUT, out);
   const bytes = Buffer.byteLength(out, 'utf8');
