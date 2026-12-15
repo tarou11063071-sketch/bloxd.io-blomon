@@ -1,12 +1,12 @@
 # CLAUDE.md — Bloxd.io「ブロモン」ワールドコード開発ガイド
 
 Bloxd.io 用ポケモン風バトルゲーム(ブロックモンスター)のワールドコード。
-元は 1 ファイル(`blomon.js`, 約46万文字, 1つのIIFE)。可読な `src/` に分割し、`build.js` で貼り付け用 1 ファイルに戻す構成。
+元は 1 ファイル(`blomon.js`, 約46万文字, 1つのIIFE)。可読な `src/` に分割し、`build.js` で貼り付け用ファイル(index.js + i18n_dict.js の2つ)に戻す構成。
 
 ## 最重要ルール(トークン節約)
-- **`blomon.js` / `dist_world_code.js` を丸ごと読む・出力しない**(46万文字)。どちらも読み取り専用の成果物扱い。
+- **`blomon.js` / `dist_world_code.js` / `dist_i18n_dict.js` を丸ごと読む・出力しない**(46万文字)。どちらも読み取り専用の成果物扱い。
 - 作業対象は `src/*.js` のみ。大きいファイルは `Grep` で場所を探し、`Read` は offset/limit で部分読みする。
-  特に巨大: `16_i18n.js`(翻訳辞書), `07_move_animations.js`, `02_data_moves.js`。
+  特に巨大: `16_1_ja_dict.p2.js`(翻訳辞書), `07_move_animations.js`, `02_data_moves.js`。
 - 変数名は元から短縮(mangle)済み(`F`=技データ, `j`=ブロモン種族, `ne`=持ち物, `X`=トレーナーパーティ, `T`=プレイヤー状態, `p(fn)`=try/catchラッパー, `W(pid)`=プロフィール 等)。意味は Grep で使用箇所を確認する。
 
 ## ワークフロー
@@ -16,12 +16,13 @@ node build.js        # src/*.js -> dist_world_code.js (結合 → terser(compres
                      # 同時に dist_world_code.debug.js(名前そのまま・空白除去のみ。テスト用・git管理外)も出力する
 node tools/verify.js # 元の blomon.js と構文木(AST)が一致するか検証(初期分割時用。機能追加後は差分が出て当然)
 node tools/smoke.js  # モックapiで dist を動かす簡易テスト("no errors" が出ればOK)
-node tools/dist_run_test.js # 本番(圧縮+名前短縮)の dist が実際に動くか(フック定義/join/tick/退出でエラーなし)
+node tools/dist_run_test.js # 本番(圧縮+名前短縮)の dist(index.js + i18n_dict.js)が実際に動くか(フック定義/join/tick/退出でエラーなし)
 node tools/mission_tower_test.js # デイリーミッション・バトルタワー(連勝/コイン/称号/ランキング/退出=敗北/画面メッシュ)
 node tools/mesh_fx_test.js # メッシュ上限400を再現: 6人同時UI・退出時全削除・リトライ・全技演出の実行/寿命("ALL PASSED")
 node tools/draft_test.js # ドラフトバトル(型データ検証・ドラフト進行・4形式の大会・日英UI・メッシュ数・報酬/称号/保存・退出後の全削除)("ALL PASSED")
 ```
-- Bloxd.io には **`dist_world_code.js` の中身をそのまま貼り付ける**。
+- Bloxd.io には **2ファイル** を貼り付ける(1ファイル 512000 文字まで。`build.js` が超過すると失敗する): エディタの `index.js` ← `dist_world_code.js`、新規ファイル **`i18n_dict.js`** ← `dist_i18n_dict.js`(翻訳辞書 `ja` のみ。`index.js` が先頭で `import { ja } from "./i18n_dict.js";` する)。
+- **`src/*.p2.js`(現在 `16_1_ja_dict.p2.js` のみ)は本番では index.js から切り離され別ファイルになる**。リテラルのデータ専用(外の変数・関数を参照しない)にし、先頭に `// @export 名前` を書く。デバッグ版 `dist_world_code.debug.js` は従来どおり元の位置に結合した1ファイル(tools のテスト用)。index.js が上限に近づいたら、データ表をさらに `.p2.js` に切り出す(`export` する名前だけ index.js 側で参照できる)。
 - `build.js` は `src/NN_*.js` を **ファイル名の番号順** に結合し `(()=>{ ... })();` で包み、terser で compress + mangle(IIFE 内の名前のみ)する。**tools/ のテスト(smoke / mesh_fx / mission_tower)は内部関数名で参照するため `dist_world_code.debug.js`(未mangle)を読む**。本番版は `dist_run_test.js` で動作確認する。
 - 結合順 = 元コードの実行順。`const/let` は宣言前に参照できない(TDZ)ので、**ファイルの順序・追加位置に注意**。関数宣言は巻き上げられるが、トップレベルで即時実行される式は順序依存。
 - 新規ファイルを足すときは `NN_name.js` 形式の番号を付ける。`tools/split.js` は初回分割用(再実行すると `src/` が上書きされるので通常は使わない)。
@@ -47,14 +48,15 @@ node tools/draft_test.js # ドラフトバトル(型データ検証・ドラフ�
 | 14_data_trainers | NPC/ランク用パーティデータ `X` |
 | 15_battle_setup_end | バトル準備(Mob召喚)、終了 `Is`、プロフィール `W` |
 | 16_0_i18n_extra | 追加機能の翻訳 `I18N_EXTRA`(日→英)。16_i18n の辞書コンパイル前に `Object.assign(ja, I18N_EXTRA)` で合流 |
-| 16_i18n | 日→英翻訳辞書 `ja`、セーブ処理 `ze`(`api.log "Bromon save error"`) |
+| 16_1_ja_dict.p2 | 日→英翻訳辞書 `ja`(約9万文字。**本番では別ファイル i18n_dict.js**) |
+| 16_i18n | セーブ処理 `ze`(`api.log "Bromon save error"`)、辞書のコンパイル `Go`/`Ga`(`Object.assign(ja, I18N_EXTRA)` で合流) |
 | 17_ui_core | UI基盤(middle text / パネル描画)、ホーム画面、ショップ基盤 |
 | 18_ui_screens | てもち・図鑑・スカウト・ランキング・ショップ等の各画面 |
 | 19_tutorial | チュートリアル(`Di` 定義、`Zo` イベント通知、`Ii` タイルクリック) |
 | 20_home_training | ホーム操作・育成(トレーニング) |
 | 22_features | 追加機能: 実績/称号 `ACH`、マイパーティ3枠(`partySwitch`)、言語選択/称号画面(`langScreen`,`titleScreen`)。フック代入(21)より後だが関数宣言のみなので順序問題なし |
 | 23_missions_tower | デイリーミッション(`MS_DEF`,`msEnsure/msAdd/msClaim`, 画面 `missionScreen`)とバトルタワー(`towerCfg/towerStart/towerBattle/towerForfeit`, 画面 `towerScreen`, ランキングのタワータブ `towerRankTab`)。its モード `mission`/`tower` |
-| 24_0_draft_sets | ドラフトバトルの型データ `DR_SETS`(全38種×6〜8型: `[型名ja, 型名en, とくせい, 努力値, せいかく, "技4つ", 持ち物キー]`)。独自型(ふしのきし全抜き・ゆきふらしふぶき・いたずらごころ妨害・すなおこし砂エース・さいせいりょく耐久 など)入り |
+| 24_0_draft_sets | ドラフトバトルの型データ `DR_SETS`(全38種×6〜8型。ソースは容量節約のため `"型名ja|型名en|AEND+技コード"` の短縮形式で、実行時に `[型名ja, 型名en, とくせい, 努力値, せいかく, "技4つ", 持ち物キー]` へ展開)。独自型(ふしのきし全抜き・ゆきふらしふぶき・いたずらごころ妨害・すなおこし砂エース・さいせいりょく耐久 など)入り |
 | 24_draft_battle | ドラフトバトルのロジック(`DR_FMT` 4形式, 候補プール `drMakePool`(一般→600族→準伝説→禁止伝説), 全巡一斉指名・競合くじ引き `drResolve`, CPU指名 `drCpuPick`, 日程 `drBuildSchedule`, CPU同士の自動シミュ `drSim`/`drProceed`, 順位・報酬 `drFinish`, 対戦開始 `draftStart`, フック `draftBattle`/`draftAfter`/`draftForfeit`/`draftLeave`) |
 | 24_1_draft_ui | ドラフトバトルの画面 `draftScreen`(形式選択/指名/オープン・くじ引き/チーム確認/大会表/結果)とクリック `draftClick`。文言は `drT(e, 日, 英)` で直接日英指定 |
 | 21_world_hooks | Bloxd フック代入(`tick`, `playerCommand`, `onPlayerClick`, `onPlayerClickUp`, `onPlayerPressedButton`, `onPlayerSelectInventorySlot`, `onPlayerJoin`) |
@@ -85,7 +87,7 @@ node tools/draft_test.js # ドラフトバトル(型データ検証・ドラフ�
 - ワールドコードはフック関数のグローバル代入で動く(`tick = e => {...}` 等。IIFE 内でも `var`/宣言なしの代入でグローバル扱い)。フック名は Bloxd 公式のものと完全一致させる。`tick` は毎 tick 呼ばれるので重い処理を避け、周期処理は `oe%100===0` のように間引く。
 - プレイヤーデータは `api.getPlayerDbValue/setPlayerDbValue`(キー例 `bromon_profile`)に JSON として保存する。DB サイズ・書き込み頻度に制限があるため、保存はバトル終了/重要イベント時のみにする。保存失敗は `api.log` に記録される。
 - UI は画面上のテキスト(`queueMiddleText*`)・メッシュエンティティ・ブロックで構成(HTML/DOM は無い)。入力は `onPlayerClick`/`onPlayerPressedButton`/`playerCommand` から受ける。
-- 貼り付け用コードは **1 行が長すぎない** 形式(約400文字ごとに CRLF)。`build.js` が自動で行う。サイズは現状 約47万文字。肥大化させない(特に翻訳辞書・データ表)。
+- 貼り付け用コードは **1 行が長すぎない** 形式(約400文字ごとに CRLF)。`build.js` が自動で行う。サイズは index.js 約45万文字 + i18n_dict.js 約9万文字(各512000以内)。肥大化させない(特に翻訳辞書・データ表)。
 - コード内の文字列は日本語(ひらがな中心)。UI 文言を足す場合は `16_i18n.js` の翻訳辞書 `ja`(日→英)にも追加する。
 
 ## 変更時チェックリスト

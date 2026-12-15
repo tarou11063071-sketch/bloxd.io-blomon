@@ -86,11 +86,11 @@ function drSetInfo(e, m) {
     ja = zs(e) === "ja";
   return {
     set: ja ? s[0] : s[1],
-    ab: _e[s[2]] ? _e[s[2]].name : s[2],
-    item: ne[s[6]] ? ne[s[6]].name : drT(e, "なし", "None"),
+    ab: R(e, _e[s[2]] ? _e[s[2]].name : s[2]),
+    item: ne[s[6]] ? R(e, ne[s[6]].name) : drT(e, "なし", "None"),
     ev: s[3],
-    nat: s[4],
-    moves: s[5].split(" ").map((k) => (F[k] ? F[k].name : k)),
+    nat: R(e, s[4]),
+    moves: s[5].split(" ").map((k) => R(e, F[k] ? F[k].name : k)),
   };
 }
 // 努力値(例 A32S32H2)を「HP 2 / こうげき 32 / すばやさ 32」の形に
