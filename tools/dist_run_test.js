@@ -1,17 +1,6 @@
 // 本番用(圧縮+名前短縮済み)の dist_world_code.js が 実際に動くかの検査。  node tools/dist_run_test.js
 const vm = require('vm'), fs = require('fs'), path = require('path');
 let src = fs.readFileSync(path.join(__dirname, '..', 'dist_world_code.js'), 'utf8');
-// 本番は2ファイル(index.js が i18n_dict.js を import)。vm.Script は import を読めないので、
-// 辞書ファイルを (()=>{...; return 名前})() で評価した値を import の代わりに const で与えて 1つのスクリプトにする
-const imp = /^import\s*\{([^}]*)\}\s*from\s*"[^"]*";?\s*/.exec(src);
-if (imp) {
-  const dict = fs.readFileSync(path.join(__dirname, '..', 'dist_i18n_dict.js'), 'utf8');
-  const m = /export\s*\{([^}]*)\}\s*;?\s*$/.exec(dict);
-  const ex = {}; m[1].split(',').forEach(x => { const [a, b] = x.trim().split(/\s+as\s+/); ex[b || a] = a; });
-  const body = dict.slice(0, m.index) + ';return {' + Object.keys(ex).map(k => k + ':' + ex[k]).join(',') + '};';
-  const names = imp[1].split(',').map(x => { const [a, b] = x.trim().split(/\s+as\s+/); return [a, b || a]; });
-  src = 'const __d=(()=>{' + body + '})();' + names.map(([a, b]) => 'const ' + b + '=__d.' + a + ';').join('') + src.slice(imp[0].length);
-}
 const cut = src.lastIndexOf('})();');
 
 let clock = 1e6, nid = 1000;

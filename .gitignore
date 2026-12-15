@@ -1,2 +1,3 @@
 node_modules/
 dist_world_code.debug.js
+.build_cache/
