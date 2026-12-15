@@ -23,6 +23,8 @@ node tools/draft_test.js # ドラフトバトル(型データ検証・ドラフ�
 ```
 - Bloxd.io には **`dist_world_code.js` の中身をそのまま貼り付ける**(1ファイル)。**ワールドコードは全ファイル合計で 512,000 文字まで**(超えた分は切り捨てられ構文エラーになる)。`build.js` は超過すると失敗する(現在 約48万文字)。エディタで index.js 以外のファイルを足しても合計の上限は同じなので、ファイル分割では解決しない(import も使わない)。
 - **本番ビルドは翻訳辞書を圧縮する**(`tools/packdict.js`): `16_1_ja_dict.js`(辞書 `ja`)と `16_0_i18n_extra.js`(`I18N_EXTRA`)を BPE 圧縮データ + 起動時の展開コードに置き換える(約9万→約3.4万文字)。ソースは今まで通り日本語キー→英語で書けばよく、build が展開結果を元の辞書と完全一致で検証する。デバッグ版 `dist_world_code.debug.js` は圧縮せず元のまま。辞書以外のデータ表が肥大化したら、同じ方式で圧縮できる。
+- **構文は ES2015 互換にする**(Bloxd.io の新エンジンは新しい構文で「Unexpected token」になり、更新が通らず全コマンドが `Command not recognised.` になった実例あり)。`src/` では **`??` `?.` `catch {`(変数なし)`??=` などを使わない**(`catch (_) {` や `=== null || === void 0` で書く)。`build.js` は terser を `ecma: 2017` で出力し、`dist_world_code.js` が acorn の ES2015 で通ることを確認済み。確認: `node -e "require('acorn').parse(require('fs').readFileSync('dist_world_code.js','utf8'),{ecmaVersion:2015})"`
+- **フック代入は本番ビルドで先頭階層に出す**: IIFE は `const __H = (()=>{ ... return {tick, playerCommand, ...}; })();` で、末尾に `tick = __H.tick;` などを1行ずつ出力する(Bloxd.io が先頭階層の代入をコールバックとして検出するため。`build.js` の `HOOKS` に名前を足す)。フックを新しく増やしたら `HOOKS` にも追加すること。
 - `build.js` は `src/NN_*.js` を **ファイル名の番号順** に結合し `(()=>{ ... })();` で包み、terser で compress + mangle(IIFE 内の名前のみ)する。**tools/ のテスト(smoke / mesh_fx / mission_tower)は内部関数名で参照するため `dist_world_code.debug.js`(未mangle)を読む**。本番版は `dist_run_test.js` で動作確認する。
 - 結合順 = 元コードの実行順。`const/let` は宣言前に参照できない(TDZ)ので、**ファイルの順序・追加位置に注意**。関数宣言は巻き上げられるが、トップレベルで即時実行される式は順序依存。
 - 新規ファイルを足すときは `NN_name.js` 形式の番号を付ける。`tools/split.js` は初回分割用(再実行すると `src/` が上書きされるので通常は使わない)。
