@@ -674,6 +674,7 @@ dy" &&
       K >= o.hp &&
         o.ability === "undyingknight" &&
         !o.undyingUsed &&
+        o.hp * 2 >= o.F &&
         ((K = o.hp - 1), (o.undyingUsed = !0), (d = !0)),
       (o.hp -= K),
       (u += K),

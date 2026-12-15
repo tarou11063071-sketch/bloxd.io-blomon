@@ -778,8 +778,8 @@ const ja = {
   "あいての わざや とくせいで のうりょくを さげられない。":
     "Stats can't be lowered by the foe's moves or abilities.",
   ふしのきし: "Undying Knight",
-  "【せんよう】バトル中 1かいだけ、たおれる ダメージを うけても HP1で もちこたえる。":
-    "[Signature] Once per battle, survives a knockout blow with 1 HP.",
+  "【せんよう】HPが はんぶん いじょうの とき、バトル中 1かいだけ たおれる ダメージを うけても HP1で もちこたえる。":
+    "[Signature] While HP is at least half, survives a knockout blow with 1 HP (once per battle).",
   そうしょく: "Sap Sipper",
   "くさわざを うけると、ダメージを うけずに こうげきが あがる。":
     "Absorbs Grass moves without damage and raises Attack.",
