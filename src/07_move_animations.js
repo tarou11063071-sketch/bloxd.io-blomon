@@ -1413,7 +1413,7 @@ function sf(e) {
     p(() => api.setMobSetting(e, "chaseRadius", 0)),
     p(() => api.setMobSetting(e, "territoryRadius", 0)),
     p(() => api.setMobSetting(e, "stoppingRadius", 0)),
-    p(() => api.setMobSetting(e, "attackInterval", 1e9)),
+    p(() => api.setMobSetting(e, "attackInterval", 1e5)),
     p(() => api.setMobSetting(e, "attackImpulse", 0)),
     p(() => api.setMobSetting(e, "secondaryAttackImpulse", 0)),
     p(() => api.setMobSetting(e, "attackEffectName", null)),
