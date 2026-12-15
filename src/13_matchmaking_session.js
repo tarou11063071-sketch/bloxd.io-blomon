@@ -58,8 +58,8 @@ function Io(e, t, n) {
   if (typeof o != "string") return n;
   try {
     const s = JSON.parse(o);
-    return s ?? n;
-  } catch {
+    return s === null || s === void 0 ? n : s;
+  } catch (_) {
     return n;
   }
 }

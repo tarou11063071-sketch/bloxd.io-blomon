@@ -69,8 +69,8 @@ function wrapLines(code) {
   fs.writeFileSync(DEBUG, dbgOut);
   // 本番版: 圧縮(compress)+名前短縮(mangle, IIFE内のみ)。フック名などの未宣言グローバルは変わらない
   const res = await minify(prodJoined, {
-    ecma: 2020,
-    compress: { passes: 3, toplevel: true, top_retain: ['__H'], unsafe: false, keep_fargs: true, side_effects: true, ecma: 2020, pure_getters: false },
+    ecma: 2017,
+    compress: { passes: 3, toplevel: true, top_retain: ['__H'], unsafe: false, keep_fargs: true, side_effects: true, ecma: 2017, pure_getters: false },
     mangle: { toplevel: true, reserved: ['__H'] },
     format: { comments: false, semicolons: true, ascii_only: false },
   });

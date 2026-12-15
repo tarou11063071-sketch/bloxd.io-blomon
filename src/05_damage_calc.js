@@ -163,7 +163,7 @@ function ct(e) {
 function p(e) {
   try {
     return e();
-  } catch {
+  } catch (_) {
     return;
   }
 }
