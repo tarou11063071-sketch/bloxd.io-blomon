@@ -189,6 +189,21 @@ if (bt) {
   const left = [...evoIds].filter((x) => meshes.has(x) || t.fxReg.has(x) || t.mbLive.has(x));
   check(evoIds.size > 0 && left.length === 0, `all ${evoIds.size} decor meshes deleted at battle end (${left.length} left)`);
 }
+// ---- ランクごとの 覚醒の 最低保証(選出された 3体に 入っているか)
+{
+  const need = { wood: ['mpc'], stone: ['mpc'], iron: ['mpc'], gold: ['m'], diamond: ['m', 'pc'], moon: ['m', 'pc'] }, bad = [];
+  for (const lv of Object.keys(need))
+    for (let r = 0; r < 6; r++) {
+      call(t.Er, P, lv); tick(40); const b = t.ie[P];
+      if (!b) { bad.push(lv + ':no battle'); continue; }
+      bt = b; until(() => b.oe === 'preview', 400); b.orders[0] = [0, 1, 2]; call(t.Ds, b);
+      const ks = b.J[1].map((m) => t.evoOf(m)).filter(Boolean).map((v) => v.t), left = ks.slice();
+      for (const k of need[lv]) { const i = left.findIndex((x) => k.includes(x)); i < 0 ? bad.push(lv + ':' + k + ' ' + ks) : left.splice(i, 1); }
+      b.J[1].some((m) => { const v = t.evoOf(m), sg = { p: 1, c: 1 }[v && v.t] && t.F; return v && sg && !m.moves.some((x) => t.F[x.id].ev); }) && bad.push(lv + ':no signature move');
+      call(t.Xr, b, true); tick(20);
+    }
+  check(!bad.length && errs.length === 0, 'CPU awakening by rank: wood-iron 1 / gold mega / diamond-moon mega + core-or-primal, all in the picked 3 ' + bad.slice(0, 4).join(' | '));
+}
 // ---- ムーンコア: げっしょく 2ターン + かいふく → 退出(試合中)でも残らない
 prof.owned.moonguardian = Object.assign(t.os('moonguardian'), { item: 'c_moon' }); prof.items.c_moon = 1;
 prof.party = ['moonguardian', 'goldguardian', 'bear', 'frostgolem', 'irongolem', 'ironguardian'];

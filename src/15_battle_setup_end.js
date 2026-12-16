@@ -401,7 +401,7 @@ function Ds(e) {
     for (let a = 0; a < e.J[o].length && s.length < Ke; a++) s.indexOf(a) < 0 && s.push(a);
   }
   const t = rr(e),
-    n = e.pvp ? null : Ou(e);
+    n = e.pvp ? null : evoPick(e, Ou(e));
   ((e.J[0] = e.orders[0].slice(0, Ke).map((o) => e.J[0][o])),
     (e.J[1] = n || e.orders[1].slice(0, Ke).map((o) => e.J[1][o])));
   for (const o of t) (Da(o), (o.ne = null));

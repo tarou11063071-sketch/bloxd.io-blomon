@@ -88,6 +88,38 @@ function evoGear(team, ch) {
     m.moves[k] = { id: sg, pp: F[sg].pp, maxPp: F[sg].pp };
   }
 }
+// ランク(Ao)ごとの 覚醒の 最低保証: 木・石・鉄 = 覚醒1つ / 金 = メガシンカ / ダイヤ・ムーンストーン = メガシンカ + (コア or ゲンシ)
+// チームに いなければ ルールの はんいで 覚醒できる子と いれかえる。evoMust の子は かならず 選出される(evoPick)
+function evoTeam(team, o, rule) {
+  const req = o.id === "diamond" || o.id === "moon" ? ["m", "pc"] : o.id === "gold" ? ["m"] : ["mpc"],
+    rt = qe[Pr(rule)].rt.filter((w) => o.rt.indexOf(w) >= 0);
+  for (const k of req) {
+    let m = team.find((x) => !x.evoMust && EVO[x.key] && k.indexOf(EVO[x.key].t) >= 0);
+    if (!m) {
+      const ks = Object.keys(EVO).filter(
+          (s) => k.indexOf(EVO[s].t) >= 0 && rt.indexOf(j[s].W) >= 0 && !team.some((x) => x.key === s) && !(j[s].W === bs && team.some((x) => x.sp.W === bs)),
+        ),
+        i = team.map((x, n) => (x.evoMust || EVO[x.key] || x.sp.W === bs ? -1 : n)).filter((n) => n >= 0).pop();
+      if (!ks.length || i === void 0) continue;
+      const s = ks[Math.floor(Math.random() * ks.length)],
+        st = X[s][Math.floor(Math.random() * X[s].length)];
+      m = team[i] = Hu(s, o.ev ? st : [st[0], st[1], st[2], st[3], "", st[5]]);
+    }
+    ((m.evoMust = 1), (m.item = null), evoGear([m], 1));
+  }
+}
+// CPU の選出(3体)に evoMust の子を かならず いれる(うしろから いれかえ。先発は なるべく そのまま)
+function evoPick(e, sel) {
+  if (!sel) return sel;
+  for (const m of e.J[1])
+    if (m.evoMust && sel.indexOf(m) < 0)
+      for (let i = sel.length - 1; i >= 0; i--)
+        if (!sel[i].evoMust) {
+          sel[i] = m;
+          break;
+        }
+  return sel;
+}
 // 場に出たとき(g0 の先頭): ゲンシカイキの自動発動 + 「きょうふのじゅもん」。true なら g0 は ここで おわり
 function evoAuto(e, t) {
   const v = evoOf(t);

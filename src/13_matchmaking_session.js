@@ -448,7 +448,7 @@ function Er(e, t, n) {
   (Et(e, !0), _s(e, !0), Ws(i));
   const c = Za(o, 0),
     f = fc(a.id, c, n);
-  a.ev && tc(f.team, a.ai);
+  (a.ev && tc(f.team, a.ai), evoTeam(f.team, a, n));
   const u = _r(e, null, c, f.team, i);
   ((u.level = a.ai),
     (u.plan = f.plan),
@@ -661,7 +661,7 @@ function bu(e) {
   (delete Se[e], p(() => z(e, "middleTextTop", "")), _s(e, !0), Ws(t));
   const r = Za(n, 0),
     i = fc(s.id, r, gt);
-  tc(i.team, s.ai);
+  (tc(i.team, s.ai), evoTeam(i.team, s, gt));
   const c = _r(e, null, r, i.team, t);
   ((c.level = s.ai === "weak" ? "normal" : s.ai),
     (c.plan = i.plan),
