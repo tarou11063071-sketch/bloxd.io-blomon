@@ -8,10 +8,10 @@ if (!src.includes(pDef)) throw new Error('p() not found');
 src = src.replace(pDef, 'function p(e){try{return e()}catch(_){(globalThis.__perr=globalThis.__perr||[]).push(String(_&&_.stack||_).slice(0,300))}}');
 const cut = src.lastIndexOf('})();');
 src = src.slice(0, cut) +
-  ';globalThis.__t={T,W,ie,Xr,Er,Ds,J0,i0,os,EVO,F,j,ne,_e,Rt,Po,Vs,mr,Cn,evoCan,evoOf,fxReg,mbLive,Q1,y0,Hf,nn,ql,evoMk,evoUpd,evoOff,evoParts,Da,bi,Si,Wh,ht,evoAnim,EVD,Ur,ie,evoLeft,evoGear,evoPrev,v0,ha};' + src.slice(cut);
+  ';globalThis.__t={T,W,ie,Xr,Er,Ds,J0,i0,os,EVO,F,j,ne,_e,Rt,Po,Vs,mr,Cn,evoCan,evoOf,fxReg,mbLive,Q1,y0,Hf,nn,ql,evoMk,evoUpd,evoOff,evoParts,Da,bi,Si,Wh,ht,evoAnim,EVD,Ur,ie,evoLeft,evoGear,evoPrev,v0,ha,evoBase};' + src.slice(cut);
 
 let clock = 1e6, nid = 1000;
-const players = [], meshes = new Map(), drops = new Set(), errs = [], scales = [];
+const players = [], meshes = new Map(), drops = new Set(), errs = [], scales = [], lastScale = {};
 const api = new Proxy({}, { get: (_, k) => {
   if (k === 'now') return () => clock;
   if (k === 'getPlayerIds') return () => players.slice();
@@ -27,7 +27,7 @@ const api = new Proxy({}, { get: (_, k) => {
   if (k === 'deleteMeshEntity') return (id) => meshes.delete(id);
   if (k === 'createItemDrop') return () => { const id = ++nid; drops.add(id); return id; };
   if (k === 'deleteItemDrop') return (id) => drops.delete(id);
-  if (k === 'setLifeformScale') return (id, s) => scales.push(s);
+  if (k === 'setLifeformScale') return (id, s) => (scales.push(s), (lastScale[id] = s));
   if (/^(attempt|create)/.test(k)) return () => ++nid;
   if (k === 'log') return (...a) => { /error/i.test(a.join(' ')) && errs.push('api.log: ' + a.join(' ').slice(0, 300)); };
   if (k === 'getPosition') return () => [0, 0, 0];
@@ -145,7 +145,7 @@ if (bt) {
   check(lead.Ie.spa > lead.Ie.atk && lead.G.join() === 'fire,rock', 'stats/types changed');
   const live = (lead.evoM || []).filter((x) => x != null);
   check(live.length >= 6 && live.every((x) => meshes.has(x)), 'decor meshes created: ' + live.length);
-  check(scales.includes(1.5), 'mob scaled x1.5 (primal)');
+  check(Math.abs(lastScale[lead.Se] - t.evoBase(lead)) < 1e-9 && t.evoBase(lead) > 1.3, 'mob scaled up (primal x1.5 of its normal size)');
   check(!t.evoCan(bt, lead), 'primal has no button');
   // 交代 → 装飾削除・超天候おわり
   call(t.J0, bt, 0, 4); until(() => bt.oe === 'select' && bt.Q[0] !== lead);
@@ -159,6 +159,9 @@ if (bt) {
   call(t.J0, bt, 0, 0); until(() => bt.oe === 'select' || bt.Me);
   check(g.evo && g.ability === 'ironarmor' && g.name === 'コア・アイアンガーディアン', 'core release at turn start: ' + g.name);
   check(!t.evoCan(bt, g), 'only once per battle');
+  // 技を うけても/つかっても 小さく ならない(技の演出の さいごに 標準サイズへ もどす処理が 覚醒の倍率を たもつ)
+  call(t.J0, bt, 0, g.moves.findIndex((x) => t.F[x.id].g !== 'status' && x.pp > 0)); until(() => bt.oe === 'select' || bt.Me);
+  check(Math.abs(lastScale[g.Se] - t.evoBase(g)) < 1e-9 && t.evoBase(g) >= 1.4 * Math.min(1.3, 2.2 / t.j.ironguardian.I) - 1e-9, `awakened mob keeps its size after a turn of attacks (${lastScale[g.Se]})`);
   check((g.evoM || []).filter((x) => x != null).length >= 6, 'core decor (cores + 4 shields) created');
   grab();
   check(errs.length === 0, 'no errors during battle ' + errs.slice(0, 3).join(' || '));

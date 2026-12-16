@@ -96,6 +96,12 @@ function evoParts(m) {
   }
   return P;
 }
+// バトル中の モブの大きさ(もとの種族の高さで そろえた標準サイズ × 覚醒の倍率)。
+// 技の演出(bt)も これに もどす(覚醒で sp.I が大きくなっても 縮まない)
+function evoBase(m) {
+  const s = j[m.key] || m.sp;
+  return Math.min(1.3, 2.2 / Math.max(0.6, s.I)) * (m.evo ? m.evo.sc : 1);
+}
 // パーツの大きさの基準(体の高さと横幅から)
 function evoZ(m) {
   return (m.sp.I + m.sp._) / 3.4;
@@ -106,7 +112,7 @@ function evoOwn(e) {
 // 変身後の見た目: 大きさ + 装飾メッシュ(足りないぶんだけ作る。予算がなければ作らない)。作ったパーツは外から飛んできて装着される
 function evoMk(e, m) {
   if (!m.evo || m.Se === null || m.Se === void 0) return;
-  p(() => api.setLifeformScale(m.Se, m.evo.sc));
+  p(() => api.setLifeformScale(m.Se, evoBase(m)));
   const o = evoOwn(e);
   if (!o) return;
   const P = m.evoP || (m.evoP = evoParts(m)),
@@ -316,7 +322,7 @@ function evoAnim(m) {
           // 体が ぐぐっと 大きくなり(すこし ふくらみすぎてから もどる)、とびあがって ズシンと着地
           if (f >= 26 && f <= 38 && m.Se !== null) {
             const x = (f - 26) / 12 - 1;
-            p(() => api.setLifeformScale(m.Se, 1 + (v.sc - 1) * (1 + 2.7 * x * x * x + 1.7 * x * x)));
+            p(() => api.setLifeformScale(m.Se, (evoBase(m) / v.sc) * (1 + (v.sc - 1) * (1 + 2.7 * x * x * x + 1.7 * x * x))));
           }
           f > 38 && f < 46 && ce(m, [m.M[0], m.M[1] + Math.sin(((f - 38) / 8) * Math.PI) * 0.9, m.M[2]]);
           f === 46 && (Ct(m), me(e, 0.9, 600), A(e, S.V, 1, 0.3), Ot(m.M, C), Ze([m.M[0], m.M[1] + 0.1, m.M[2]], m.sp._ * 1.8, C, 30), b(ft, [W, 0.1, W], [160, 140, 120, 1], [120, 100, 80, 0], 30, 0.45, 0.9, 3, [0, -2, 0], [-1, 0.1, -1], [1, 0.5, 1]));

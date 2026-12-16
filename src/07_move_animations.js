@@ -1755,7 +1755,7 @@ function lt(e, t, n, o) {
 function bt(e, t) {
   e &&
     e.Se !== null &&
-    p(() => api.setLifeformScale(e.Se, Math.min(1.3, 2.2 / Math.max(0.6, e.sp.I)) * t));
+    p(() => api.setLifeformScale(e.Se, evoBase(e) * t));
 }
 function sn(e, t, n, o, s, a) {
   const r = Math.max(1, Math.round(o * (a === void 0 ? 1 : a)));
