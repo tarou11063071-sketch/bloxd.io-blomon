@@ -313,6 +313,13 @@ function evoAnim(m) {
             f === 36 && je(e, null),
             f === 40 && (ya(m), sh.forEach((s) => fxKill(c, s.id)), it.forEach((id) => Pt(e, id)), (it.length = 0)),
             f === 59 && (fxEnd(c), Ct(m)));
+          // 体が ぐぐっと 大きくなり(すこし ふくらみすぎてから もどる)、とびあがって ズシンと着地
+          if (f >= 26 && f <= 38 && m.Se !== null) {
+            const x = (f - 26) / 12 - 1;
+            p(() => api.setLifeformScale(m.Se, 1 + (v.sc - 1) * (1 + 2.7 * x * x * x + 1.7 * x * x)));
+          }
+          f > 38 && f < 46 && ce(m, [m.M[0], m.M[1] + Math.sin(((f - 38) / 8) * Math.PI) * 0.9, m.M[2]]);
+          f === 46 && (Ct(m), me(e, 0.9, 600), A(e, S.V, 1, 0.3), Ot(m.M, C), Ze([m.M[0], m.M[1] + 0.1, m.M[2]], m.sp._ * 1.8, C, 30), b(ft, [W, 0.1, W], [160, 140, 120, 1], [120, 100, 80, 0], 30, 0.45, 0.9, 3, [0, -2, 0], [-1, 0.1, -1], [1, 0.5, 1]));
         }),
     };
   };

@@ -8,7 +8,7 @@ if (!src.includes(pDef)) throw new Error('p() not found');
 src = src.replace(pDef, 'function p(e){try{return e()}catch(_){(globalThis.__perr=globalThis.__perr||[]).push(String(_&&_.stack||_).slice(0,300))}}');
 const cut = src.lastIndexOf('})();');
 src = src.slice(0, cut) +
-  ';globalThis.__t={T,W,ie,Xr,Er,Ds,J0,i0,os,EVO,F,j,ne,_e,Rt,Po,Vs,mr,Cn,evoCan,evoOf,fxReg,mbLive,Q1,y0,Hf,nn,ql,evoMk,evoUpd,evoOff,evoParts,Da,bi,Si,Wh,ht,evoAnim,EVD,Ur,ie};' + src.slice(cut);
+  ';globalThis.__t={T,W,ie,Xr,Er,Ds,J0,i0,os,EVO,F,j,ne,_e,Rt,Po,Vs,mr,Cn,evoCan,evoOf,fxReg,mbLive,Q1,y0,Hf,nn,ql,evoMk,evoUpd,evoOff,evoParts,Da,bi,Si,Wh,ht,evoAnim,EVD,Ur,ie,evoLeft};' + src.slice(cut);
 
 let clock = 1e6, nid = 1000;
 const players = [], meshes = new Map(), drops = new Set(), errs = [], scales = [];
@@ -132,7 +132,7 @@ if (bt) {
   check(lead.Ie.spa > lead.Ie.atk && lead.G.join() === 'fire,rock', 'stats/types changed');
   const live = (lead.evoM || []).filter((x) => x != null);
   check(live.length >= 6 && live.every((x) => meshes.has(x)), 'decor meshes created: ' + live.length);
-  check(scales.includes(1.3), 'mob scaled x1.3');
+  check(scales.includes(1.5), 'mob scaled x1.5 (primal)');
   check(!t.evoCan(bt, lead), 'primal has no button');
   // 交代 → 装飾削除・超天候おわり
   call(t.J0, bt, 0, 4); until(() => bt.oe === 'select' && bt.Q[0] !== lead);
@@ -198,10 +198,10 @@ if (bt) {
     call(t.J0, bt, 0, 4); until(() => bt.oe === 'select' || bt.Me);
     const gg = bt.Q[0], cpu = bt.Q[1];
     cpu.moves = [{ id: 'taunt', pp: 99, maxPp: 99 }];
-    check(!t.evoCan(bt, gg), 'core release already used this battle (moon) -> gold cannot');
-    bt.evoU = {}; // はねかえしの検査のため 使用済みを リセット
+    check(t.evoCan(bt, gg) && bt.evoU['0pc'] === 1, 'primal+core share 2 uses: after moon core, gold can still release');
     call(t.J0, bt, 0, 7); call(t.J0, bt, 0, gg.moves.findIndex((x) => t.F[x.id].g !== 'status'));
     until(() => bt.oe === 'select' || bt.Me);
+    check(bt.evoU['0pc'] === 2 && !t.evoLeft(bt, 0, 'c') && !t.evoLeft(bt, 0, 'p') && t.evoLeft(bt, 0, 'm'), 'after 2 primal/core uses: no more primal/core, mega still available');
     check(gg.key === 'goldguardian' && gg.ability === 'goldcoat' && cpu.Ee > 0 && !(gg.Ee > 0), `gold coat bounces taunt back (cpu taunted ${cpu.Ee}, gold ${gg.Ee || 0})`);
     // CPU も 覚醒アイテムを もっていれば 自動で つかう(メガクマ)
     const cb = t.i0('bear', 1, Object.assign(t.os('bear'), { item: 'm_bear' }));

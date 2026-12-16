@@ -35,12 +35,18 @@ function evoOf(m) {
 // ボタンで 覚醒できるか(コア/メガ。1試合1回)
 function evoCan(e, m) {
   const v = evoOf(m);
-  return !!(v && v.t !== "p" && !m.evo && m.hp > 0 && !(e.evoU && e.evoU[m.q + v.t]));
+  return !!(v && v.t !== "p" && !m.evo && m.hp > 0 && evoLeft(e, m.q, v.t));
+}
+// のこり回数(陣営ごと): メガシンカは 1試合1回、ゲンシカイキと コアかいほうは あわせて 2回
+function evoLeft(e, q, t) {
+  const u = e.evoU || {};
+  return t === "m" ? !u[q + "m"] : (u[q + "pc"] || 0) < 2;
 }
 function evoGo(e, m, ent) {
   const v = evoOf(m);
   if (!v || m.evo) return;
-  (e.evoU || (e.evoU = {}))[m.q + v.t] = 1;
+  const u = e.evoU || (e.evoU = {});
+  v.t === "m" ? (u[m.q + "m"] = 1) : (u[m.q + "pc"] = (u[m.q + "pc"] || 0) + 1);
   M(e, v.t === "p" ? `${H(m)}は ゲンシカイキした！` : v.t === "c" ? `${H(m)}の コアが かいほうされた！` : `${H(m)}は メガシンカした！`);
   const o = m.F,
     s = Object.assign({}, m.sp, { base: v.base, I: m.sp.I * v.sc, _: m.sp._ * v.sc });
@@ -52,7 +58,7 @@ function evoGo(e, m, ent) {
 // 場に出たとき(g0 の先頭): ゲンシカイキの自動発動 + 「きょうふのじゅもん」。true なら g0 は ここで おわり
 function evoAuto(e, t) {
   const v = evoOf(t);
-  if ((v && v.t === "p" && !t.evo && t.hp > 0 && evoGo(e, t, 1), t.ability !== "fearspell")) return !1;
+  if ((v && v.t === "p" && !t.evo && t.hp > 0 && evoLeft(e, t.q, "p") && evoGo(e, t, 1), t.ability !== "fearspell")) return !1;
   const o = e.Q[1 - t.q];
   return (o && o.hp > 0 && (se(e, t, "fearspell"), $e(e, o, { spd: -1 }, !0)), !0);
 }
