@@ -86,6 +86,7 @@ function Wh(e, t) {
     const a = et(e, $);
     for (let r = 0; r < 2; r++)
       a[r] && !a[r].he && s(4 + r, "fa-solid fa-right-left", `${5 + r} ${a[r].name}`);
+    t === "select" && evoCan(e, n) && s(7, "fa-solid fa-gem", `8 ${EVK[evoOf(n).t]}`);
     s(8, "fa-solid fa-flag", "9 こうさん");
   }
   return (
@@ -1030,7 +1031,7 @@ function Vf(e, t, n, o) {
         B(e, "sh" + d, Re - 0.6, x - 0.02, [{ str: `${$o(w)}%`, b: 1, c: v ? so : be }], 0.24),
       ye(e, 4 + d, Pe, Re, x - 0.38, x + 0.38));
   }
-  (U0(e, o), Jf(e, t));
+  (U0(e, o), evoBtn(e, t, n, o), Jf(e, t));
   const y = ve(t, n);
   if (c >= 0 && o !== 4 && o !== 5 && s.moves[c])
     $a(

@@ -39,6 +39,8 @@ function w0(e, t, n) {
 function Po(e, t) {
   const n = he(e),
     o = e.moves[t];
+  // 覚醒の専用技は、その覚醒を していないと だせない
+  if (o && F[o.id].ev && !(e.evo && e.evo.t === F[o.id].ev)) return !0;
   if (!n || !o) return !1;
   if (n === "vest" && F[o.id].g === "status") return !0;
   const s = vr(e);
@@ -50,7 +52,7 @@ function vr(e) {
 }
 function Cn(e, t) {
   const n = (o) => e.G.indexOf(o) >= 0;
-  return t === "brn"
+  return e.ability === "soulward" ? !0 : t === "brn"
     ? n("fire")
     : t === "frz"
       ? n("ice") || e.ability === "magmaarmor"
@@ -196,6 +198,10 @@ function Pf(e, t) {
     M(e, "しかし うまく きまらなかった！");
     return;
   }
+  PfB(e, t, n, o, r);
+}
+// 技の本体(ゴールドコートの はねかえしでも つかう: 使い手と あいてを いれかえて よぶ)
+function PfB(e, t, n, o, r) {
   if (r.Y === "self") {
     if (r.pivot && r.g === "status") {
       if (!Lt(e, n.q).length) {
@@ -432,6 +438,7 @@ dy" &&
     (se(e, o, "ironbody"), M(e, `${H(o)}には こうかが ないようだ...`));
     return;
   }
+  if (evoBlock(e, t, n, o, r)) return;
   if (r.type === "grass" && o.ability === "sapsipper") {
     (se(e, o, "sapsipper"), $e(e, o, { atk: 1 }));
     return;
@@ -660,7 +667,7 @@ dy" &&
     w = !1;
   const x = { se: [] };
   for (let v = 0; v < c && !(o.hp <= 0); v++) {
-    let P = r.alwaysCrit || Math.random() < xf(n, r);
+    let P = o.ability !== "kongou" && (r.alwaysCrit || Math.random() < xf(n, r));
     P && o.ability === "thickhide" && ((P = !1), (y = !0));
     const _ = Vs(n, o, r, P, void 0, v === 0 ? x : null);
     let K = Math.min(_, o.hp);
@@ -704,6 +711,11 @@ dy" &&
       !o.bound &&
       ((o.bound = { turns: 4 + (Math.random() < 0.5 ? 1 : 0), by: n, name: r.name }),
       M(e, `${H(o)}は ${r.name}に とらわれた！`)),
+    u > 0 &&
+      r.E &&
+      n.hp > 0 &&
+      o.ability === "cursebody2" &&
+      (se(e, o, "cursebody2"), $e(e, n, { atk: -1 }, !0)),
     u > 0 &&
       (r.E &&
         n.hp > 0 &&
@@ -800,7 +812,7 @@ dy" &&
     r.j && n.ability !== "sheerforce" && n.hp > 0)
   )
     for (const v of r.j) v.self && Math.random() * 100 < v.N && $e(e, n, v.self);
-  if ((r.zt && n.hp > 0 && $e(e, n, r.zt), o.hp > 0 && r.j && n.ability !== "sheerforce"))
+  if ((r.zt && n.hp > 0 && $e(e, n, r.zt), o.hp > 0 && r.j && n.ability !== "sheerforce" && o.ability !== "koutetsu"))
     for (const v of r.j)
       v.self ||
         Math.random() * 100 >= v.N ||
@@ -913,8 +925,8 @@ function $e(e, t, n, o) {
       continue;
     }
     const a = t.ability === "contrary" ? -n[s] : n[s];
-    if (o && a < 0 && t.ability === "clearbody") {
-      (se(e, t, "clearbody"),
+    if (o && a < 0 && (t.ability === "clearbody" || t.ability === "koutetsu")) {
+      (se(e, t, t.ability),
         M(
           e,
           `${H(t)}の\
@@ -1087,7 +1099,7 @@ function Mr(e) {
 }
 function ot(e, t) {
   if (!t || t.hp > 0 || t.he) return;
-  ((t.he = !0), p(() => missionKo(e, t)), U(e, nf(t), t, t.ne), M(e, `${H(t)}は たおれた！`));
+  ((t.he = !0), p(() => missionKo(e, t)), U(e, nf(t), t, t.ne), M(e, `${H(t)}は たおれた！`), evoWxLeave(e, t));
   const n = e.dbAttacker;
   (t.destinyBond &&
     n &&
@@ -1106,6 +1118,7 @@ function ot(e, t) {
 }
 function Hf(e) {
   const t = e.Q.slice().sort((o, s) => nt(s) - nt(o) || Math.random() - 0.5);
+  evoHf(e);
   e.ce && --e.ce.turns <= 0 && ql(e);
   veilCheck(e);
   const n = nn(e);

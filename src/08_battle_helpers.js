@@ -67,7 +67,7 @@ function ks(e, t, n, o) {
     o && n.hp > 0 && n.ability === "packbond" && (se(e, n, "packbond"), $e(e, n, { atk: 1 })));
 }
 function g0(e, t) {
-  if (t.hp <= 0) return;
+  if (t.hp <= 0 || evoAuto(e, t)) return;
   const n = hr[t.ability];
   if (n) {
     (!e.ce || e.ce.type !== n) && (se(e, t, t.ability), mr(e, n, t));
@@ -112,6 +112,7 @@ function bf(e, t) {
   return t < 0 ? F.struggle : F[e.moves[t].id];
 }
 function Sf(e) {
+  evoTurn(e);
   const t = [];
   for (let o = 0; o < 2; o++) {
     const s = e.choice[o],

@@ -221,6 +221,7 @@ function J0(e, t, n) {
       ju(e);
       return;
     }
+    if (n === 7) return evoTgl(e);
     if (e.oe === "replace") {
       (n === 4 || n === 5) && Ea(e, n - 4);
       return;
@@ -698,7 +699,9 @@ function tc(e) {
       c = r.filter((h) => h.g === "special").length,
       f = r.filter((h) => h.g === "status").length;
     let u = [];
-    (r.some((h) => h.ce === "moon") && u.push("moonstone"),
+    // CPU も ときどき 覚醒アイテムを もつ(対応する種族だけ)
+    (EVO[o.key] && Math.random() < 0.3 && u.push(EVO[o.key].it),
+      r.some((h) => h.ce === "moon") && u.push("moonstone"),
       r.some((h) => h.ce && h.ce !== "moon") && u.push("wxstone"),
       r.some((h) => h.screen === "reflect" || h.screen === "light" || h.screen === "veil") &&
         u.push("clay"),

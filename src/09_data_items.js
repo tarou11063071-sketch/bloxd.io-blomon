@@ -211,11 +211,18 @@ const ne = {
     a: "ターンの おわりに じぶんが やけどに なる。",
   },
 };
+// 覚醒アイテム(オーブ3・コア4・メガストーン12)。g:4 = ショップの「かくせい」タブ。対応する種族に もたせたときだけ はたらく
+EVL.n = Object.keys(ne).length;
+for (const k in EVO) {
+  const v = EVO[k];
+  ne[v.it] = { name: v.iname, icon: v.icon, isz: 0.6, price: v.pr, g: 4, evo: k,
+    a: `${j[k].name}に もたせると ${["ばに でたとき ゲンシカイキする", "バトルちゅう 1かい コアかいほう できる", "バトルちゅう 1かい メガシンカ できる"]["pcm".indexOf(v.t)]}。` };
+}
 for (const e in ne) {
   const t = ne[e];
   t.boostType && (t.a = `${Y[t.boostType].name}タイプの わざの いりょくが 1.2ばい。`);
 }
-const y0 = ["かいふく・まもり", "こうげき", "タイプ", "てんき・その他"];
+const y0 = ["かいふく・まもり", "こうげき", "タイプ", "てんき・その他", "かくせい"];
 function he(e) {
   return e && e.item && ne[e.item] && !e.itemGone ? e.item : null;
 }

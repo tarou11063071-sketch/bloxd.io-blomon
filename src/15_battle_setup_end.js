@@ -117,11 +117,12 @@ gSpeed",
         p(() => api.setMobSetting(a, "attackDamage", 0)),
         ya(t),
         ce(t, o),
+        t.evo && evoMk(e, t),
         !0)
   );
 }
 function Da(e) {
-  if (e.Se === null) return;
+  if ((evoOff(e), e.Se === null)) return;
   const t = e.Se;
   (delete Ue[t], (e.Se = null), p(() => api.despawnMob(t)));
 }
@@ -616,7 +617,9 @@ function _a(e, t, n) {
       return a(`ちょうはつされて ${F[r.id].name}が だせない！`);
     if (Po(o, t))
       return a(
-        he(o) === "vest"
+        F[r.id].ev && !o.evo
+          ? `${F[r.id].name}は ${EVK[F[r.id].ev]}しないと だせない！`
+          : he(o) === "vest"
           ? "てつのむねあてで へんかわざが だせない！"
           : `${Mo(he(o))}で ${F[vr(o)].name}しか だせない！`,
       );
@@ -626,7 +629,7 @@ function _a(e, t, n) {
   }
   (p(() => api.playSound(Ve(e), S.ui, 0.7, 1.4)),
     Fo(e, $),
-    (e.choice[$] = { type: "move", ee: t, pivotTo: n || null }),
+    (e.choice[$] = { type: "move", ee: t, pivotTo: n || null, evo: !!(e.evoReq && e.evoReq[$]) }),
     e.tut && p(() => Zo(e.pid, "acted")),
     e.pivotSel && (e.pivotSel[$] = null),
     Jr(e),

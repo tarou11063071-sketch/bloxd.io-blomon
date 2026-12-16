@@ -2,6 +2,7 @@
 // (Bloxd.io world code: ビルド時に src/*.js を番号順に結合して 1つのIIFEにします)
 
 function Vs(e, t, n, o, s, a) {
+  if (e.ability === "moldbreaker" && t.ability) return evoMB(e, t, n, o, s, a);
   n = on(e, n);
   const r = ms(e);
   if (n.fixedDamage) return He(n.type, t.G) === 0 ? 0 : n.fixedDamage;
@@ -54,6 +55,7 @@ function Vs(e, t, n, o, s, a) {
     fe > 0 && ((i = te(i, 1 + 0.3 * fe)), c(e, "soulresonance"));
   }
   e.ability === "moonguard" && r === "moon" && ((i = te(i, 1.33)), c(e, "moonguard"));
+  i = evoPw(e, t, n, i);
   const f = he(e),
     u = he(t);
   (f && ne[f].boostType === n.type && (i = te(i, 1.2)),
@@ -64,12 +66,13 @@ function Vs(e, t, n, o, s, a) {
     m = n.useFoeAtk ? t : e;
   let y = h ? m.ie.atk : e.ie.spa,
     d = h || n.hitsDef ? t.ie.def : t.ie.spd;
-  (n.fn && (d = 0),
+  ((n.fn || (n.igUp && d > 0)) && (d = 0),
     e.ability === "unaware" && (d = 0),
     t.ability === "unaware" && (y = 0),
     o && (y < 0 && (y = 0), d > 0 && (d = 0)));
   let w = J((h ? m.Ie.atk : e.Ie.spa) * Jt(y));
   n.useDefAtk && (w = J(e.Ie.def * Jt(o && e.ie.def < 0 ? 0 : e.ie.def)));
+  w = evoAtk(e, t, n, w, h, r);
   let x = J(t.Ie[h || n.hitsDef ? "def" : "spd"] * Jt(d));
   t.ability === "wool" && h && (x = te(x, 1.5));
   const C = 50;
@@ -102,6 +105,7 @@ function Vs(e, t, n, o, s, a) {
     let fe = K;
     for (; fe < 1;) ((P = J(P / 2)), (fe *= 2));
   }
+  P = evoFin(e, t, n, P, h, r, K);
   (h && e.status === "brn" && !v && !n.statusDouble && (P = te(P, 0.5)),
     t.ability === "heatproof" && n.type === "fire" && ((P = te(P, 0.5)), c(t, "heatproof")),
     t.ability ===

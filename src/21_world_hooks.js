@@ -118,7 +118,8 @@ const tickMain = (e) => {
       Jl(o));
     for (const a of o.Q)
       a &&
-        (a.Se !== null && a.ne && !a.Sn && oa(a),
+        (a.evoM && oe % 2 === 0 && p(() => evoUpd(o, a)),
+        a.Se !== null && a.ne && !a.Sn && oa(a),
         a.ot !== null &&
           a.ot !== void 0 &&
           (a.hp <= 0 && a.Ye <= 0
@@ -283,6 +284,7 @@ function Li(e, t) {
       return;
     }
     if (e.oe !== "select" || e.choice[$]) return;
+    if (t === 7) return evoTgl(e);
     t >= 0 && t < 4
       ? (t !== e.sels[$] && ((e.sels[$] = t), (e.pe = !0)),
         p(() => api.playSound(n, S.ui, 0.5, 1.9)),

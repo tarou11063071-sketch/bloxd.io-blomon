@@ -1109,14 +1109,14 @@ function Si(e) {
     s = xs(n.P);
   (N(s, "bg", 3.75, 5, 17.6, 10.4, [14, 16, 40], -1),
     Wc.forEach((m, y) => {
-      const d = -4.6 + 2.6 * y + 1.3,
+      const d = -4.6 + 2.2 * y + 1.1,
         w = n.tab === y,
         x = n.hov === 100 + y;
-      (x && !w && N(s, "tg", d, 9.55, 2.6, 0.74, O.glow, 0),
-        w && N(s, "tbo", d, 9.55, 2.6, 0.74, [250, 204, 21], 0),
-        N(s, "tb" + y, d, 9.55, 2.48, 0.62, w ? O.navy2 : x ? O.cardHi : O.card, 1, 100 + y),
-        B(s, "tt" + y, d, 9.53, [{ str: m, b: 1, c: w ? "#facc15" : de }], ae(R(e, m), 0.25, 7.6)),
-        ye(s, 100 + y, d - 1.24, d + 1.24, 9.24, 9.86));
+      (x && !w && N(s, "tg", d, 9.55, 2.2, 0.74, O.glow, 0),
+        w && N(s, "tbo", d, 9.55, 2.2, 0.74, [250, 204, 21], 0),
+        N(s, "tb" + y, d, 9.55, 2.08, 0.62, w ? O.navy2 : x ? O.cardHi : O.card, 1, 100 + y),
+        B(s, "tt" + y, d, 9.53, [{ str: m, b: 1, c: w ? "#facc15" : de }], ae(R(e, m), 0.25, 6.3)),
+        ye(s, 100 + y, d - 1.04, d + 1.04, 9.24, 9.86));
     }),
     B(
       s,
@@ -1788,7 +1788,7 @@ const ol = 50,
   Ci = Object.keys(F),
   Ai = Object.keys(ne),
   Hi = Object.keys(_e),
-  tr = [Pi.length, Ci.length, Ai.length, Hi.length, rt.length].join(".");
+  tr = [Pi.length, EVL.f, EVL.n, EVL.a, rt.length].join(".");
 let Ae = {},
   Ut = 0;
 const qt = {};

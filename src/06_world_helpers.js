@@ -805,12 +805,16 @@ function on(e, t) {
 }
 function mr(e, t, n) {
   if (e.ce && e.ce.type === t) return !1;
+  // 超天候(かざんふんか・ふぶき・げっしょく)は ふつうの てんきでは うわがき できない
+  if (e.ce && Rt[e.ce.type].sup && !Rt[t].sup)
+    return (M(e, `しかし ${Rt[e.ce.type].name}の ちからで てんきは かわらない！`), !1);
   const o = he(n);
   return (
     (e.ce = {
       type: t,
       turns:
-        t === "moon" && o === "moonstone" ? 5 : t !== "moon" && o === "wxstone" ? 8 : Rt[t].turns,
+        t === "moon" && o === "moonstone" ? 5 : t !== "moon" && !Rt[t].sup && o === "wxstone" ? 8 : Rt[t].turns,
+      own: Rt[t].sup ? n : null,
     }),
     (e.pe = !0),
     U(e, Ql(t), n, n ? n.ne : null),
@@ -837,7 +841,7 @@ function gr(e) {
   if (!e.ce) return null;
   const t = Rt[e.ce.type];
   return {
-    str: `${t.name}  のこり${e.ce.turns}ターン${ds(e) ? "（こうかなし）" : ""}
+    str: `${t.name}  ${e.ce.turns > 50 ? "" : `のこり${e.ce.turns}ターン`}${ds(e) ? "（こうかなし）" : ""}
 `,
     style: { color: t.color },
   };
@@ -866,7 +870,7 @@ function ra(e, t) {
   const n = t || "";
   if ((aa[e] || "") === n) return;
   n ? (aa[e] = n) : delete aa[e];
-  const o = t && Wl[t];
+  const o = t && (Wl[t] || (Rt[t] && Wl[Rt[t].v]));
   (p(() => z(e, "skyBox", o && o.sky ? o.sky : "default")),
     p(() => z(e, "skyLightColourOverride", o ? o.light : null)),
     p(() => z(e, "ambientLightColourOverride", o ? o.amb : null)),
@@ -892,11 +896,12 @@ function t0(e) {
 }
 function n0(e, t) {
   ((e.kt = t), t0(e));
-  const n = t === "sun" ? "Golden Decoration" : t === "moon" ? "Moonstone Orb" : null;
+  const v = Rt[t].v || t,
+    n = v === "sun" ? "Golden Decoration" : v === "moon" ? "Moonstone Orb" : null;
   if (n) {
     const o = ta(e, 1) ? [0, 1] : [0];
     for (const s of o) {
-      const a = Qt(e, n, Xi(s), t === "sun" ? 2.6 : 3.2, 9e5);
+      const a = Qt(e, n, Xi(s), v === "sun" ? 2.6 : 3.2, 9e5);
       if (a !== null && (e.mn.push(a), e.wxBodies.push({ id: a, q: s, X: Xi(s) }), o.length > 1))
         for (const r of Qi(e))
           (r === ve(e, 1)) != (s === 1) && p(() => api.setOtherEntitySetting(r, a, "canSee", !1));

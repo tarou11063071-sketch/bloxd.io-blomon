@@ -5,7 +5,7 @@ function zt(e, t) {
   return e + Math.random() * (t - e);
 }
 function Jl(e) {
-  const t = e.kt;
+  const t = (Rt[e.kt] && Rt[e.kt].v) || e.kt;
   if (!t || e.Me) return;
   const n = ds(e),
     o = oe,
@@ -318,7 +318,8 @@ function Jl(e) {
     }
   }
 }
-function Ql(e) {
+function Ql(w) {
+  const e = Rt[w].v || w;
   return (t) => {
     const n = t.b,
       o = Zt(),
@@ -328,7 +329,7 @@ function Ql(e) {
     return {
       ue: e === "moon" ? 54 : 46,
       ve: (a) => {
-        if ((a === 0 && (Xt(n, 400), e !== "moon" && n0(n, e)), e === "sun")) {
+        if ((a === 0 && (Xt(n, 400), e !== "moon" && n0(n, w)), e === "sun")) {
           if (
             (a === 0 && (s(-5), je(n, [255, 250, 225, 0.6])),
             a < 18 && s(-5 + wt(L(a, 0, 17)) * 5),
@@ -505,7 +506,7 @@ function Ql(e) {
           if (
             (a === 0 && A(n, S.up, 0.6, 0.5),
             a < 8 && a % 2 === 0 && je(n, [6, 8, 26, 0.15 + a * 0.09]),
-            a === 8 && (n0(n, "moon"), s(-7), je(n, [6, 8, 26, 0.85])),
+            a === 8 && (n0(n, w), s(-7), je(n, [6, 8, 26, 0.85])),
             a > 8 && a <= 22 && a % 2 === 0 && je(n, [6, 8, 26, 0.85 - L(a, 8, 22) * 0.6]),
             a === 24 && je(n, null),
             a >= 8 && a < 34 && s(-7 + wt(L(a, 8, 33)) * 7),
@@ -1504,7 +1505,7 @@ function i0(e, t, n) {
     At: null,
     Je: !1,
     item: n.item || null,
-    gimmick: null,
+    cf: n,
   };
 }
 function Xn(e) {
@@ -1515,7 +1516,8 @@ function et(e, t) {
 }
 function br(e, t, n) {
   const o = e.Q[t];
-  (o && o !== n && o.ot && (Pt(e, o.ot), (o.ot = null)),
+  (o && o !== n && evoWxLeave(e, o),
+    o && o !== n && o.ot && (Pt(e, o.ot), (o.ot = null)),
     o &&
       o !== n &&
       ((o.nt = null),
