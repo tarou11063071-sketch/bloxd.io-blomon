@@ -49,11 +49,44 @@ function evoGo(e, m, ent) {
   v.t === "m" ? (u[m.q + "m"] = 1) : (u[m.q + "pc"] = (u[m.q + "pc"] || 0) + 1);
   M(e, v.t === "p" ? `${H(m)}は ゲンシカイキした！` : v.t === "c" ? `${H(m)}の コアが かいほうされた！` : `${H(m)}は メガシンカした！`);
   const o = m.F,
-    s = Object.assign({}, m.sp, { base: v.base, I: m.sp.I * v.sc, _: m.sp._ * v.sc });
-  ((m.evo = v), (m.sp = s), (m.name = v.name), (m.G = v.G.slice()), (m.ability = v.ab));
-  for (const a of it) m.Ie[a] = Kn(s, a, m.cf || { nature: m.nature });
+    c = evoPrev(m);
+  ((m.evo = v), (m.sp = c.sp), (m.name = v.name), (m.G = c.G), (m.ability = v.ab), (m.Ie = c.Ie));
   ((m.F = m.Ie.hp), (m.hp = Math.max(1, Math.round((m.hp * m.F) / o))), (m.Ye = m.hp), (e.pe = !0));
   (U(e, evoAnim(m), m, m.ne), M(e, `${v.name}に なった！`), hr[m.ability] || se(e, m, m.ability), ent || g0(e, m));
+}
+// 覚醒したら どうなるか(本体は かえずに 写しを返す。CPU の判断・チーム選びに使う)
+function evoPrev(m) {
+  const v = evoOf(m);
+  if (!v || m.evo) return m;
+  const s = Object.assign({}, m.sp, { base: v.base, I: m.sp.I * v.sc, _: m.sp._ * v.sc }),
+    c = Object.assign({}, m, { evo: v, sp: s, G: v.G.slice(), ability: v.ab, Ie: {} });
+  for (const a of it) c.Ie[a] = Kn(s, a, m.cf || { nature: m.nature });
+  return c;
+}
+// ---- CPU ----
+// CPU の手番の はじめ(Tf): 覚醒できるなら 先に 覚醒して、覚醒後の すがたで 技を えらぶ
+function evoCpu(e) {
+  const m = e.Q[1];
+  !e.pvp && m && evoCan(e, m) && (evoGo(e, m), e.pe = !0);
+}
+// CPU チームに 覚醒アイテムを もたせる(ch = 確率)。ゲンシ・コアは 専用技も おぼえさせる(いちばん よわい わざと いれかえ)
+function evoGear(team, ch) {
+  for (const m of team) {
+    const v = EVO[m.key],
+      sg = EVSIG[m.key];
+    if (!v || m.evo || Math.random() >= ch || team.some((o) => o.item === v.it)) continue;
+    m.item = v.it;
+    if (!sg || m.moves.some((x) => x.id === sg)) continue;
+    let k = m.moves.length < 4 ? m.moves.length : 0,
+      lo = 1e9;
+    m.moves.length >= 4 &&
+      m.moves.forEach((x, i) => {
+        const f = F[x.id],
+          w = f.g === F[sg].g ? f.$ || 0 : f.g === "status" ? 500 : 300;
+        w < lo && ((lo = w), (k = i));
+      });
+    m.moves[k] = { id: sg, pp: F[sg].pp, maxPp: F[sg].pp };
+  }
 }
 // 場に出たとき(g0 の先頭): ゲンシカイキの自動発動 + 「きょうふのじゅもん」。true なら g0 は ここで おわり
 function evoAuto(e, t) {

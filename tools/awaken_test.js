@@ -8,7 +8,7 @@ if (!src.includes(pDef)) throw new Error('p() not found');
 src = src.replace(pDef, 'function p(e){try{return e()}catch(_){(globalThis.__perr=globalThis.__perr||[]).push(String(_&&_.stack||_).slice(0,300))}}');
 const cut = src.lastIndexOf('})();');
 src = src.slice(0, cut) +
-  ';globalThis.__t={T,W,ie,Xr,Er,Ds,J0,i0,os,EVO,F,j,ne,_e,Rt,Po,Vs,mr,Cn,evoCan,evoOf,fxReg,mbLive,Q1,y0,Hf,nn,ql,evoMk,evoUpd,evoOff,evoParts,Da,bi,Si,Wh,ht,evoAnim,EVD,Ur,ie,evoLeft};' + src.slice(cut);
+  ';globalThis.__t={T,W,ie,Xr,Er,Ds,J0,i0,os,EVO,F,j,ne,_e,Rt,Po,Vs,mr,Cn,evoCan,evoOf,fxReg,mbLive,Q1,y0,Hf,nn,ql,evoMk,evoUpd,evoOff,evoParts,Da,bi,Si,Wh,ht,evoAnim,EVD,Ur,ie,evoLeft,evoGear,evoPrev,v0,ha};' + src.slice(cut);
 
 let clock = 1e6, nid = 1000;
 const players = [], meshes = new Map(), drops = new Set(), errs = [], scales = [];
@@ -107,6 +107,19 @@ for (const lang of ['ja', 'en']) {
   if (its) { its.tab = 5; its.sel = 'm_bear'; call(t.Si, P); tick(3); }
   check(its && its.tab === 5 && meshes.size > 10 && errs.length === 0, `shop tab かくせい renders (${lang}) meshes ${meshes.size}`);
   call(t.ht, P, 'home'); tick(3);
+}
+// ---- CPU: 覚醒アイテム+専用技の持たせ方・判断
+{
+  const g = mk('ironguardian', 1), w = mk('wolf', 1), pg = mk('pig', 1), team = [g, w, pg];
+  g.moves = ['tackle', 'swordsdance', 'takedown', 'protect'].map((id) => ({ id, pp: 10, maxPp: 10 }));
+  t.evoGear(team, 1);
+  check(g.item === 'c_iron' && g.moves.some((x) => x.id === 'coreimpact') && g.moves.some((x) => x.id === 'swordsdance') && !g.moves.some((x) => x.id === 'tackle'), 'evoGear: core item + signature move replaces the weakest same-kind attack');
+  check(w.item === 'm_wolf' && !pg.item, 'evoGear: megastone only for its species');
+  const pv = t.evoPrev(g);
+  check(pv !== g && pv.ability === 'ironarmor' && !g.evo && g.ability !== 'ironarmor', 'evoPrev returns an awakened copy without changing the mon');
+  check(t.v0(t.F.taunt, { ability: 'goldcoat' }) && t.v0(t.F.taunt, { ability: 'koutetsu' }), 'AI avoids status moves vs Gold Coat / Steel Might');
+  const a = mk('frostgolem', 0), b2 = mk('pig', 1); fake(a, b2, 'volcano');
+  check(t.ha(a, b2, t.F.blizzard) === 0, 'AI knows ice moves fail in volcanic eruption');
 }
 // ---- 実戦: ゲンシカイキ(自動)→ 交代 → コア解放(ボタン)→ 終了でメッシュ全削除
 const party = ['magmagolem', 'ironguardian', 'bear', 'frostgolem', 'irongolem', 'goldguardian'];
@@ -209,6 +222,14 @@ if (bt) {
     call(t.Da, cpu); bt.J[1][bt.J[1].indexOf(cpu)] = cb; bt.Q[1] = cb; gg.ne = cb;
     call(t.J0, bt, 0, gg.moves.findIndex((x) => t.F[x.id].g !== 'status' && x.pp > 0)); until(() => bt.oe === 'select' || bt.Me);
     check(cb.evo && cb.name === 'メガクマ' && cb.G.join() === 'normal,dark' && cb.ability === 'toughclaws', 'CPU mega evolves automatically: ' + cb.name);
+    // CPU は 覚醒してから 技を えらぶ(覚醒前は つかえない 専用技を そのターンに つかう)
+    if (bt.oe === 'select') {
+      const cg = t.i0('ironguardian', 1, Object.assign(t.os('ironguardian'), { item: 'c_iron' }));
+      Object.assign(cg, { M: cb.M.slice(), X: cb.X.slice(), bt, ne: gg, moves: [{ id: 'coreimpact', pp: 5, maxPp: 5 }, { id: 'tackle', pp: 0, maxPp: 35 }] });
+      call(t.Da, cb); bt.J[1][bt.J[1].indexOf(cb)] = cg; bt.Q[1] = cg; gg.ne = cg;
+      call(t.J0, bt, 0, gg.moves.findIndex((x) => t.F[x.id].g !== 'status' && x.pp > 0)); until(() => bt.oe === 'select' || bt.Me);
+      check(cg.evo && cg.moves[0].pp === 4, 'CPU core-releases first, then uses Core Impact the same turn');
+    }
   }
   players.length = 0; call(ctx.onPlayerLeave, P, false); tick(20);
   check(meshes.size === 0, 'no meshes left after leaving mid-battle: ' + meshes.size);

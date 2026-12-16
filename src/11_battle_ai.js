@@ -39,6 +39,7 @@ ndforce" &&
 }
 function S0(e, t, n) {
   const o = n.ce;
+  if (e.ce && Rt[e.ce.type].sup) return -100; // 超天候は ふつうの てんきで うわがき できない
   if ((e.ce && e.ce.type === o) || ds(e)) return -100;
   let s = 0;
   for (const a of Xn(e.J[t.q])) s += pa(a, o);
@@ -56,7 +57,7 @@ function v0(e, t) {
     !e.ce &&
     !e.protect &&
     t &&
-    t.ability === "ironbody"
+    (t.ability === "ironbody" || t.ability === "koutetsu" || t.ability === "goldcoat")
   );
 }
 function Hn(e) {
@@ -400,6 +401,7 @@ function Of(e) {
   return { type: "move", ee: x0(e, t) };
 }
 function Tf(e) {
+  evoCpu(e);
   if (e.Q[1].Nt) return { type: "recharge" };
   if (e.Q[1].vt) return { type: "move", ee: e.Q[1].gn };
   if (e.Xe && Math.random() < e.Xe) {
@@ -433,7 +435,7 @@ switch",
         to: a,
       };
   }
-  return { type: "move", ee: M0(e, t) };
+  return { type: "move", ee: Math.random() < 0.5 ? x0(e, t) : M0(e, t) };
 }
 function Ar(e) {
   const t = e.Q[0],

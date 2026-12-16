@@ -448,7 +448,7 @@ function Er(e, t, n) {
   (Et(e, !0), _s(e, !0), Ws(i));
   const c = Za(o, 0),
     f = fc(a.id, c, n);
-  a.ev && tc(f.team);
+  a.ev && tc(f.team, a.ai);
   const u = _r(e, null, c, f.team, i);
   ((u.level = a.ai),
     (u.plan = f.plan),
@@ -661,7 +661,7 @@ function bu(e) {
   (delete Se[e], p(() => z(e, "middleTextTop", "")), _s(e, !0), Ws(t));
   const r = Za(n, 0),
     i = fc(s.id, r, gt);
-  tc(i.team);
+  tc(i.team, s.ai);
   const c = _r(e, null, r, i.team, t);
   ((c.level = s.ai === "weak" ? "normal" : s.ai),
     (c.plan = i.plan),
@@ -685,7 +685,7 @@ function bu(e) {
     p(() => announceTitles(c)),
     X0(`${ro.W}：${c.names[0]} vs ${c.names[1]} が はじまった！（かんせんできます）`));
 }
-function tc(e) {
+function tc(e, lv) {
   const t = {},
     n = (o) => {
       for (const s of o) if (ne[s] && !t[s]) return ((t[s] = 1), s);
@@ -699,9 +699,7 @@ function tc(e) {
       c = r.filter((h) => h.g === "special").length,
       f = r.filter((h) => h.g === "status").length;
     let u = [];
-    // CPU も ときどき 覚醒アイテムを もつ(対応する種族だけ)
-    (EVO[o.key] && Math.random() < 0.3 && u.push(EVO[o.key].it),
-      r.some((h) => h.ce === "moon") && u.push("moonstone"),
+    (r.some((h) => h.ce === "moon") && u.push("moonstone"),
       r.some((h) => h.ce && h.ce !== "moon") && u.push("wxstone"),
       r.some((h) => h.screen === "reflect" || h.screen === "light" || h.screen === "veil") &&
         u.push("clay"),
@@ -729,6 +727,8 @@ mango",
       ),
       (o.item = n(u)));
   }
+  // さいごに 覚醒アイテムを もたせる(つよい CPU ほど よく もつ。対応する種族だけ)
+  evoGear(e, lv === "strong" ? 0.7 : lv === "weak" ? 0.15 : 0.4);
 }
 function Su() {
   const e = api.now();

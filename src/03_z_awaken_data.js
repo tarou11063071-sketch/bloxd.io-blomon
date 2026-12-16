@@ -47,9 +47,8 @@ Object.assign(F, {
   coreimpact: { name: "コアインパクト", type: "steel", g: "physical", $: 130, acc: 90, pp: 5, ev: "c", E: !0, anim: "ironhead", j: [{ N: 100, self: { atk: -1, def: -1 } }],
     a: "【コア せんよう】ときはなった コアの ちからで たいあたり。つかうと じぶんの こうげきと ぼうぎょが さがる。" },
 });
-[["magmagolem", "magmastorm"], ["frostgolem", "iteruhado"], ["irongolem", "tettsui"], ["ironguardian", "coreimpact"], ["goldguardian", "coreimpact"], ["diamondguardian", "coreimpact"], ["moonguardian", "coreimpact"]].forEach(
-  (a) => j[a[0]].ae.indexOf(a[1]) < 0 && j[a[0]].ae.push(a[1]),
-);
+const EVSIG = { magmagolem: "magmastorm", frostgolem: "iteruhado", irongolem: "tettsui", ironguardian: "coreimpact", goldguardian: "coreimpact", diamondguardian: "coreimpact", moonguardian: "coreimpact" };
+for (const k in EVSIG) j[k].ae.indexOf(EVSIG[k]) < 0 && j[k].ae.push(EVSIG[k]);
 // 新しい とくせい
 Object.assign(_e, {
   daifunka: { name: "だいふんか", color: "#f97316", a: "【ゲンシ】ばに いる あいだ ちょうてんこう「かざんふんか」に する（ほのお1.5ばい・いわ1.2ばい・こおりわざ むこう）。" },

@@ -216,7 +216,7 @@ function towerStart(e) {
   const c = Za(o, 0),
     cfg = towerCfg(f),
     t = fc(cfg, c, "C");
-  towerGear(t.team, f);
+  (evoGear(t.team, cfg.boss ? 1 : f >= 6 ? 0.6 : f >= 3 ? 0.35 : 0), towerGear(t.team, f));
   const u = _r(e, null, c, t.team, i);
   ((u.level = cfg.ai),
     (u.plan = t.plan),

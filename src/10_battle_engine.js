@@ -1258,7 +1258,8 @@ function ha(e, t, n) {
     (n.sound && t.ability === "soundproof") ||
     (n.type === "grass" && t.ability === "sapsipper") ||
     (n.type === "fire" && t.ability === "flashfire") ||
-    (n.type === "ice" && t.ability === "icebody")
+    (n.type === "ice" && t.ability === "icebody") ||
+    (n.type === "ice" && nn(e.bt) === "volcano")
   )
     return 0;
   const s = !!n.alwaysCrit;

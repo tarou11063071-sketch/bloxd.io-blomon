@@ -70,7 +70,7 @@ function Ou(e) {
   let o;
   if (e.level === "weak") o = t.slice().sort(() => Math.random() - 0.5);
   else if (e.level === "strong") {
-    const s = new Map(t.map((u) => [u, Gr(u, n)])),
+    const s = new Map(t.map((u) => [u, Gr(evoPrev(u), n)])),
       a = t.slice().sort((u, h) => s.get(h) - s.get(u)),
       r = e.plan,
       i = [],
@@ -81,7 +81,7 @@ function Ou(e) {
     return (f > 0 && i.unshift(i.splice(f, 1)[0]), i);
   } else {
     const s = new Map(
-      t.map((a) => [a, n.reduce((r, i) => r + Eo(a, i, !0), 0) + Math.random() * 4]),
+      t.map((a) => [a, n.reduce((r, i) => r + Eo(evoPrev(a), i, !0), 0) + Math.random() * 4]),
     );
     o = t.slice().sort((a, r) => s.get(r) - s.get(a));
   }
