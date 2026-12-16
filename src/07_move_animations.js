@@ -7,6 +7,7 @@ function zt(e, t) {
 function Jl(e) {
   const t = (Rt[e.kt] && Rt[e.kt].v) || e.kt;
   if (!t || e.Me) return;
+  Rt[e.kt].sup && evoSky(e);
   const n = ds(e),
     o = oe,
     s = Zt(),

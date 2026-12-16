@@ -2,9 +2,13 @@
 // データ(19フォーム/19アイテム/専用技/特性)・ダメージ計算・超天候・変身(自動/ボタン)・装飾メッシュの生成と削除
 const vm = require('vm'), fs = require('fs'), path = require('path');
 let src = fs.readFileSync(path.join(__dirname, '..', 'dist_world_code.debug.js'), 'utf8');
+// テストでは p() の中の例外も記録する(演出の中のエラーを見のがさない)
+const pDef = 'function p(e){try{return e()}catch(_){return}}';
+if (!src.includes(pDef)) throw new Error('p() not found');
+src = src.replace(pDef, 'function p(e){try{return e()}catch(_){(globalThis.__perr=globalThis.__perr||[]).push(String(_&&_.stack||_).slice(0,300))}}');
 const cut = src.lastIndexOf('})();');
 src = src.slice(0, cut) +
-  ';globalThis.__t={T,W,ie,Xr,Er,Ds,J0,i0,os,EVO,F,j,ne,_e,Rt,Po,Vs,mr,Cn,evoCan,evoOf,fxReg,mbLive,Q1,y0,Hf,nn,ql,evoMk,evoUpd,evoOff,evoParts,Da,bi,Si,Wh,ht};' + src.slice(cut);
+  ';globalThis.__t={T,W,ie,Xr,Er,Ds,J0,i0,os,EVO,F,j,ne,_e,Rt,Po,Vs,mr,Cn,evoCan,evoOf,fxReg,mbLive,Q1,y0,Hf,nn,ql,evoMk,evoUpd,evoOff,evoParts,Da,bi,Si,Wh,ht,evoAnim,EVD,Ur,ie};' + src.slice(cut);
 
 let clock = 1e6, nid = 1000;
 const players = [], meshes = new Map(), drops = new Set(), errs = [], scales = [];
@@ -93,22 +97,6 @@ const evoSet = (m) => { const v = t.EVO[m.key]; m.evo = v; m.ability = v.ab; m.G
   check(t.mr(B, 'sun', p) === false && B.ce.type === 'volcano', 'normal weather cannot overwrite super weather');
 }
 
-// ---- 全19フォームの装飾: 生成 → 追従(エラーなし)→ 全削除
-{
-  let ok = true, minN = 99;
-  for (const k of keys) {
-    const m = mk(k, 0, t.EVO[k].it), p = mk('pig', 1), B = fake(m, p, null); B.pid = 'zz';
-    m.Se = 77; m.X = [0, 0, 0]; m.M = [0, 0, 0]; const v = t.EVO[k];
-    m.evo = v; m.sp = Object.assign({}, m.sp, { I: m.sp.I * v.sc, _: m.sp._ * v.sc });
-    call(t.evoMk, B, m); for (let i = 0; i < 12; i++) call(t.evoUpd, B, m);
-    const ids = (m.evoM || []).filter((x) => x != null);
-    minN = Math.min(minN, ids.length);
-    if (ids.length !== t.evoParts(v).length || !ids.every((x) => meshes.has(x))) ok = false;
-    call(t.evoOff, m);
-    if (ids.some((x) => meshes.has(x) || t.fxReg.has(x))) ok = false;
-  }
-  check(ok && errs.length === 0, `all 19 forms: decor built (min ${minN} parts), follows, fully deleted ` + errs.slice(0, 2).join(' | '));
-}
 const P = 'p1'; players.push(P); call(ctx.onPlayerJoin, P);
 const prof = t.W(P); prof.tut = 1; prof.lc = 1; tick(300);
 if (t.ie[P]) call(t.Xr, t.ie[P], true); tick(60);
@@ -161,6 +149,29 @@ if (bt) {
   check((g.evoM || []).filter((x) => x != null).length >= 6, 'core decor (cores + 4 shields) created');
   grab();
   check(errs.length === 0, 'no errors during battle ' + errs.slice(0, 3).join(' || '));
+  // ---- 全19フォーム: 変身演出(60フレーム)を じっさいに 再生 → 装飾の装着・追従・オーラ → 全削除
+  {
+    const perr0 = (ctx.__perr || []).length, okBlocks = /^(Red|Black|Orange|Light Blue|White|Light Gray|Gray|Green|Purple|Lime|Brown) Concrete$|^Block of (Iron|Gold|Diamond|Moonstone)$|^(Andesite|Stone)$/;
+    let bad = [], minN = 99, maxN = 0;
+    for (const k of keys) {
+      const v = t.EVO[k], m = mk(k, 0, v.it);
+      Object.assign(m, { M: bt.Q[0].M.slice(), X: bt.Q[0].M.slice(), ne: bt.Q[1], bt, Se: null });
+      call(t.Ur, bt, m, m.M);
+      m.evo = v; m.sp = Object.assign({}, m.sp, { I: m.sp.I * v.sc, _: m.sp._ * v.sc });
+      const c = { b: bt }, A = t.evoAnim(m)(c), d0 = drops.size;
+      for (let f = 0; f < A.ue; f++) { clock += 50; A.ve(f); f % 2 || call(t.evoUpd, bt, m); }
+      for (let f = 0; f < 40; f++) { clock += 50; call(ctx.tick); f % 2 || call(t.evoUpd, bt, m); }
+      const ids = (m.evoM || []).filter((x) => x != null), parts = m.evoP || [];
+      minN = Math.min(minN, ids.length); maxN = Math.max(maxN, ids.length);
+      parts.some((q) => typeof q[0] == 'string' && !okBlocks.test(q[0])) && bad.push(k + ':block');
+      (ids.length !== parts.length || !ids.every((x) => meshes.has(x))) && bad.push(k + ':decor ' + ids.length + '/' + parts.length);
+      (c.fxm || []).length && bad.push(k + ':fx meshes left');
+      call(t.Da, m);
+      ids.some((x) => meshes.has(x) || t.fxReg.has(x)) && bad.push(k + ':not deleted');
+    }
+    const pe = (ctx.__perr || []).slice(perr0);
+    check(!bad.length && !pe.length, `all 19 forms: transform anim + decor (${minN}-${maxN} parts) + delete ` + bad.join(' ') + pe.slice(0, 2).join(' | '));
+  }
   call(t.Xr, bt, true); tick(20);
   const left = [...evoIds].filter((x) => meshes.has(x) || t.fxReg.has(x) || t.mbLive.has(x));
   check(evoIds.size > 0 && left.length === 0, `all ${evoIds.size} decor meshes deleted at battle end (${left.length} left)`);
@@ -203,4 +214,5 @@ if (bt) {
   check(meshes.size === 0, 'no meshes left after leaving mid-battle: ' + meshes.size);
 }
 check(errs.length === 0, 'no runtime errors: ' + errs.slice(0, 3).join(' || '));
+check(!(ctx.__perr || []).length, 'no exceptions inside p(): ' + (ctx.__perr || []).slice(0, 2).join(' | '));
 console.log(fails ? 'FAILED ' + fails : 'ALL PASSED'); process.exit(fails ? 1 : 0);

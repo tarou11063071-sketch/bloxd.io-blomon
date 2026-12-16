@@ -20,6 +20,7 @@ node tools/dist_run_test.js # 本番(圧縮+名前短縮)の distが実際に動
 node tools/mission_tower_test.js # デイリーミッション・バトルタワー(連勝/コイン/称号/ランキング/退出=敗北/画面メッシュ)
 node tools/mesh_fx_test.js # メッシュ上限400を再現: 6人同時UI・退出時全削除・リトライ・全技演出の実行/寿命("ALL PASSED")
 node tools/awaken_test.js # 3大覚醒(19フォーム・専用技/特性の計算・超天候・自動/ボタン変身・はねかえし・CPU自動・装飾メッシュの生成/削除・ショップタブ)("ALL PASSED")
+node tools/pack_equiv_test.js # 本番版(文字列圧縮後)とデバッグ版を同じ乱数で動かし api 呼び出しが完全一致するか("ALL PASSED")
 node tools/draft_test.js # ドラフトバトル(型データ検証・ドラフト進行・4形式の大会・日英UI・メッシュ数・報酬/称号/保存・退出後の全削除)("ALL PASSED")
 ```
 - Bloxd.io には **`dist_world_code.js` の中身をそのまま貼り付ける**(1ファイル)。**ワールドコードは全ファイル合計で 512,000 文字まで**(超えた分は切り捨てられ構文エラーになる)。`build.js` は超過すると失敗する(現在 約50.4万文字。残り約8千文字)。エディタで index.js 以外のファイルを足しても合計の上限は同じなので、ファイル分割では解決しない(import も使わない)。
@@ -46,6 +47,7 @@ node tools/draft_test.js # ドラフトバトル(型データ検証・ドラフ�
 | 08_battle_helpers | バトル補助(ステータス、素早さ `nt` など) |
 | 09_data_items | 持ち物データ `ne` |
 | 10_1_awaken | 覚醒ロジック: 超天候 `Rt.volcano/fubuki/eclipse`、変身 `evoGo`(ゲンシ=`evoAuto`、コア/メガ=`evoTurn`)、ボタン `evoTgl`/`evoBtn`、ダメージ補正 `evoPw/evoAtk/evoFin/evoMB`、`evoBlock`、演出 `evoAnim`、装飾 `evoParts/evoMk/evoUpd/evoOff` |
+| 10_2_awaken_fx | 覚醒フォームの見た目: デザイン表 `EVD`(パーツ文字列の書式は先頭コメント)、`evoParts/evoMk/evoUpd/evoAura/evoOff`、変身演出 `evoAnim`(種類別)、超天候の空 `evoSky` |
 | 10_battle_engine | バトル本体: 技実行 `Pf`、ターン終了処理 `Hf` |
 | 11_battle_ai | CPU AI(`M0`,`x0`)、選択肢/ログ生成 |
 | 12_battle_flow | バトル進行・入力受付・コマンド処理(`Cs`,`Yf`,`Vf`) |
@@ -122,4 +124,6 @@ node tools/draft_test.js # ドラフトバトル(型データ検証・ドラフ�
 - 変身はバトル用ブロモンの `G/Ie/F/ability/name/sp(I,_ を拡大)` を書き換え `m.evo` を立てる(交代しても維持)。`i0` が構築設定を `m.cf` に保持(能力値の再計算用)。専用技は もとの種族の `ae` に追加済みで、覚醒前は `Po` で使用不可。
 - 超天候: `Rt` の `sup:1`(`v`=見た目に使う元の天候、`b2`=1.2倍タイプ)。`mr` が `e.ce.own` に持ち主を記録し、ふつうの天候での上書きを拒否。持ち主が交代/ひんしで終了(`br`/`ot` → `evoWxLeave`)。げっしょくは2ターン、`Hf` 冒頭の `evoHf` でムーンコアが 1/8 回復。こうてつのちからは `pr`(天候無効)入り。
 - 見た目: 変身演出 `evoAnim`(光の柱 fxMesh・集まる粒子・衝撃波リング・フラッシュ・大きな文字)。装飾メッシュは `evoParts`(装飾コード→パーツ)を `evoMk` が `mbMesh`(飾り扱い。予算 `mbCap()-4` まで)で作り `m.evoM` に保持、tick が毎2tickで `evoUpd`(追従・公転・オーラ粒子、60tickごとに予算超過なら間引き/空きがあれば補充)。**モブを消す `Da` が必ず `evoOff`**(交代・ひんし・バトル終了)。fxReg にも登録しているので退出時(`fxPurgePlayer`/`mbPurge`)も残らない。
+- デザインの調整は `EVD` の文字列を編集する。向きの規則: ピッチ正=上端が前へ、ロール正(右側パーツ)=上端が内側へ(外に開くなら負)。大きさの基準は `evoZ`=(高さ+横幅)/3.4。
+- **本番ビルドは文字列も圧縮する**(`tools/packstr.js`): terser 後の日本語文字列リテラル(5文字以上)と ASCII の長い文字列(8文字以上)を BPE 圧縮表 `__S` への参照に置き換える(約1.7万文字の節約)。展開結果は build 時に検証し、`pack_equiv_test.js` で動作の同一性を確認する。
 

@@ -9,6 +9,7 @@ const vm = require('vm');
 const acorn = require('acorn');
 const { minify } = require('terser');
 const { packDict } = require('./tools/packdict');
+const { packStrings } = require('./tools/packstr');
 
 const SRC_DIR = path.join(__dirname, 'src');
 const OUT = path.join(__dirname, 'dist_world_code.js');
@@ -75,7 +76,10 @@ function wrapLines(code) {
     format: { comments: false, semicolons: true, ascii_only: false },
   });
   if (res.error) throw res.error;
-  const out = wrapLines(res.code) + EOL + hookTail + EOL;
+  // 日本語の文字列リテラルを BPE 圧縮した表 __S に置き換える(展開後は同一。build 時に検証)
+  const ps = packStrings(res.code);
+  console.log(`  文字列圧縮: ${ps.stats.strings} 個(${ps.stats.uniq} 種類) ${ps.stats.raw} 文字 -> 表 ${ps.stats.packed} 文字 (トークン ${ps.stats.tokens})`);
+  const out = wrapLines(ps.code) + EOL + hookTail + EOL;
   new vm.Script(out, { filename: 'dist_world_code.js' }); // 構文チェック(実行はしない)
   fs.writeFileSync(OUT, out);
   const bytes = Buffer.byteLength(out, 'utf8');
