@@ -11,7 +11,7 @@ src = src.slice(0, cut) +
   ';globalThis.__t={T,W,ie,Xr,Er,Ds,J0,i0,os,EVO,F,j,ne,_e,Rt,Po,Vs,mr,Cn,evoCan,evoOf,fxReg,mbLive,Q1,y0,Hf,nn,ql,evoMk,evoUpd,evoOff,evoParts,Da,bi,Si,Wh,ht,evoAnim,EVD,Ur,ie,evoLeft,evoGear,evoPrev,v0,ha,evoBase};' + src.slice(cut);
 
 let clock = 1e6, nid = 1000;
-const players = [], meshes = new Map(), drops = new Set(), errs = [], scales = [], lastScale = {};
+const players = [], meshes = new Map(), drops = new Set(), errs = [], scales = [], lastScale = {}, lastPos = {}, mobHead = {};
 const api = new Proxy({}, { get: (_, k) => {
   if (k === 'now') return () => clock;
   if (k === 'getPlayerIds') return () => players.slice();
@@ -27,6 +27,8 @@ const api = new Proxy({}, { get: (_, k) => {
   if (k === 'deleteMeshEntity') return (id) => meshes.delete(id);
   if (k === 'createItemDrop') return () => { const id = ++nid; drops.add(id); return id; };
   if (k === 'deleteItemDrop') return (id) => drops.delete(id);
+  if (k === 'setPosition') return (id, x, y, z) => { lastPos[id] = [x, y, z]; };
+  if (k === 'getEntityHeading') return (id) => (mobHead[id] === undefined ? null : mobHead[id]);
   if (k === 'setLifeformScale') return (id, s) => (scales.push(s), (lastScale[id] = s));
   if (/^(attempt|create)/.test(k)) return () => ++nid;
   if (k === 'log') return (...a) => { /error/i.test(a.join(' ')) && errs.push('api.log: ' + a.join(' ').slice(0, 300)); };
@@ -147,6 +149,13 @@ if (bt) {
   check(live.length >= 6 && live.every((x) => meshes.has(x)), 'decor meshes created: ' + live.length);
   check(Math.abs(lastScale[lead.Se] - t.evoBase(lead)) < 1e-9 && t.evoBase(lead) > 1.3, 'mob scaled up (primal x1.5 of its normal size)');
   check(!t.evoCan(bt, lead), 'primal has no button');
+  // モブが じぶんで 向きを かえても、胸の装飾(前がわ)は モブの 前に ついていく
+  {
+    const id0 = lead.evoM[0], dz = (h) => { mobHead[lead.Se] = h; t.evoUpd(bt, lead, 1); return lastPos[id0][2] - lead.X[2]; };
+    const f0 = dz(0), f1 = dz(Math.PI);
+    check(f0 > 0.3 && f1 < -0.3, `decor follows the mob's real heading (front z ${f0.toFixed(2)} -> ${f1.toFixed(2)} after turning around)`);
+    delete mobHead[lead.Se];
+  }
   // 交代 → 装飾削除・超天候おわり
   call(t.J0, bt, 0, 4); until(() => bt.oe === 'select' && bt.Q[0] !== lead);
   check(!lead.evoM && live.every((x) => !meshes.has(x)), 'decor removed on switch-out');

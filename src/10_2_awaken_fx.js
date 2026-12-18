@@ -138,7 +138,7 @@ function evoPQ(m, q, t, i) {
   const X = m.X,
     H = m.sp.I,
     W = m.sp._,
-    h = m.heading || 0,
+    h = evoHd(m),
     sn = Math.sin(h),
     cs = Math.cos(h),
     md = q[8],
@@ -161,14 +161,20 @@ function evoPQ(m, q, t, i) {
   ];
 }
 // 毎2tick: 装飾を体に追従させる(装着アニメ・公転・羽ばたき・脈動)+ オーラの粒子
+// モブの いまの向き(モブが じぶんで 向きを かえても 装飾が ついていくよう、じっさいの向きを よむ)
+function evoHd(m) {
+  return m.evoH === void 0 ? m.heading || 0 : m.evoH;
+}
 function evoUpd(e, m, all) {
   const L = m.evoM;
   if (!L || m.Se === null) return;
+  const hd = p(() => api.getEntityHeading(m.Se));
+  m.evoH = typeof hd == "number" && isFinite(hd) ? hd - bn : m.heading || 0;
   const t = oe,
     X = m.X,
     g = Math.min(1, (t - (m.evoIn || 0)) / 16),
     ez = 1 - Math.pow(1 - g, 3),
-    key = X.join() + (m.heading || 0),
+    key = X.join() + evoHd(m),
     still = !all && g >= 1 && key === m.evoK,
     z = evoZ(m);
   m.evoK = key;
@@ -201,7 +207,7 @@ function evoAura(m, t) {
     X = m.X,
     H = m.sp.I,
     W = m.sp._,
-    h = m.heading || 0,
+    h = evoHd(m),
     at = (r, u, f) => [X[0] + Math.cos(h) * r * W + Math.sin(h) * f * W, X[1] + u * H, X[2] - Math.sin(h) * r * W + Math.cos(h) * f * W],
     ft = [X[0], X[1] + 0.12, X[2]],
     R = Math.random;
@@ -247,85 +253,136 @@ function evoSky(e) {
     if (oe % 8 === 0) for (const r of vo(e)) Ze(r, 3.3, [170, 90, 255, 1], 18);
   }
 }
-// 変身演出(60フレーム)。ゲンシ=元素の繭が収束→爆発 / コア=変形の駆動音+コアの充填 / メガ=二重らせん+光の殻が砕ける
-// どれも 26フレーム目に変身(大きさ・装飾が 外から飛んできて装着)+ 衝撃波リング・フラッシュ・光の柱
+// 変身演出(86フレーム ≒ 4.3秒)。5段構成:
+//  ①共鳴(0〜): 頭上に オーブ/メガストーン/コアが あらわれ、心臓の鼓動のような ゆれと 光の線が あつまる
+//  ②ため(〜36): ゲンシ=地割れ・元素の間欠泉・元素の雨・落雷・元素ブロックの繭 / コア=変形の駆動音・リング・コア充填
+//              メガ=虹色の光の板が まわりを 回転・三重らせん・光の殻
+//  ③爆発(36): 変身(装飾が外から飛んできて装着)・白フラッシュ・光の柱・衝撃波・殻が砕け散る・大きな文字
+//  ④巨大化(36〜56): 体が ふくらみ(すこし行きすぎて もどる)、とびあがって ズシンと着地(土煙・大ゆれ)
+//  ⑤余韻(〜85): 火の粉が 立ちのぼり、色の残光が ひいていく
 function evoAnim(m) {
   return (c) => {
     const e = c.b,
+      c2 = { b: e },
       v = m.evo,
       k = v.t,
+      B = 36,
       C = v.col.concat(1),
       C0 = v.col.concat(0),
+      W0 = [255, 255, 255],
       hex = "#" + v.col.map((x) => ("0" + x.toString(16)).slice(-2)).join(""),
+      RB = [[255, 70, 70], [255, 170, 40], [255, 240, 60], [70, 255, 110], [70, 170, 255], [190, 90, 255]],
       it = [],
-      sh = [];
-    let cm = null;
+      rain = [],
+      sh = [],
+      rb = [];
+    let st = null,
+      cm = null;
     return {
-      ue: 60,
+      ue: 86,
       ve: (f) =>
         p(() => {
           const X = m.X,
             H = m.sp.I,
             W = m.sp._,
             o = I(m),
-            ft = [X[0], X[1] + 0.1, X[2]];
-          f === 0 && (Me(e, m, 300), je(e, [v.col[0] * 0.4, v.col[1] * 0.4, v.col[2] * 0.4, 0.45]), A(e, S.V, 0.8, 0.35), me(e, 0.25, 300));
-          if (k === "p") {
-            if (f === 0)
-              for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.2; ur(ft, [X[0] + Math.cos(a) * 4.5, X[1] + 0.1, X[2] + Math.sin(a) * 4.5], 1, C, C, 0.3); }
-            if (f === 2) for (let i = 0; i < 8; i++) it.push(Qt(e, i % 2 ? v.icon : EVD[m.key][1].split("|")[0], o, 0.75, 3400));
-            if (f > 2 && f < 26)
+            ft = [X[0], X[1] + 0.1, X[2]],
+            top = [X[0], X[1] + H + 1.5 + Math.sin(f * 0.3) * 0.15, X[2]],
+            R = Math.random;
+          // ① 共鳴
+          if (f === 0)
+            (Me(e, m, 300), je(e, [v.col[0] * 0.3, v.col[1] * 0.3, v.col[2] * 0.3, 0.55]), (st = Qt(e, v.icon, top, 1.1, 3400)), A(e, S.V, 0.6, 0.3));
+          if (f < B) {
+            (st !== null && De(st, top), f % 2 === 0 && Mn(top, C, 2, 3), f % 4 === 1 && ur(top, o, 1, C, [255, 255, 255, 1], 0.22));
+            for (let s = 0; s < (k === "m" ? 3 : 2); s++) {
+              const a = f * 0.45 + (s * 6.283) / (k === "m" ? 3 : 2),
+                r = W * (1.7 - f * 0.025);
+              q([X[0] + Math.cos(a) * r, X[1] + ((f % 18) / 18) * H * 1.3, X[2] + Math.sin(a) * r], k === "m" ? RB[(s * 2 + (f >> 2)) % 6].concat(1) : s ? l.O : C, 0.38, 0.6);
+            }
+            if (f % 6 === 0) (A(e, S.V, 0.45 + f * 0.01, 0.3 + f * 0.012), me(e, 0.08 + f * 0.007, 160), je(e, f % 12 ? [v.col[0], v.col[1], v.col[2], 0.3] : [v.col[0] * 0.3, v.col[1] * 0.3, v.col[2] * 0.3, 0.55]));
+          }
+          // ② ため(種類ごと)
+          if (k === "p" && f < B) {
+            if (f % 6 === 0)
+              for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.2, r = 1.5 + f * 0.1; ur(ft, [X[0] + Math.cos(a) * r, X[1] + 0.1, X[2] + Math.sin(a) * r], 1, C, C, 0.3); }
+            if (f === 4) for (let i = 0; i < 8; i++) it.push(Qt(e, i % 2 ? v.icon : EVD[m.key][1].split("|")[0], o, 0.75, 3400));
+            f > 4 &&
               it.forEach((id, i) => {
                 const a = f * 0.35 + i * 0.785,
-                  r = Math.max(0.55, 3.2 - f * 0.11) * W;
-                De(id, [X[0] + Math.cos(a) * r, X[1] + 0.3 + (i % 3) * H * 0.35 + f * 0.02, X[2] + Math.sin(a) * r]);
+                  r = Math.max(0.55, 3.4 - f * 0.09) * W;
+                De(id, [X[0] + Math.cos(a) * r, X[1] + 0.3 + (i % 3) * H * 0.35 + f * 0.015, X[2] + Math.sin(a) * r]);
               });
-            (f % 3 === 0 && f < 24 && b(ft, [2, 0.1, 2], C, C0, 12, 0.3, 0.6, 1.5, [0, 4, 0]), f % 6 === 0 && f < 24 && A(e, S.V, 0.5, 0.3 + f * 0.01));
-          } else if (k === "c") {
-            if (f === 0) cm = fxMesh(c, g(X, [0, H * 0.62, 0]), [0.2, 0.2, 0.2], v.col, 1600);
-            (f < 24 && cm !== null && (fxSize(cm, [0.2 + f * 0.03, 0.2 + f * 0.03, 0.2 + f * 0.03], v.col), fxMove(cm, g(X, [0, H * 0.62, 0]), [f * 0.3, f * 0.4, 0.785])),
-              f % 4 === 2 && f < 24 && (A(e, S.click, 1, 0.5 + f * 0.04), me(e, 0.15, 120), Ze([X[0], X[1] + (H * f) / 24, X[2]], W * 1.3, C, 18)),
-              f % 3 === 0 && f < 24 && Mn(o, C, 2.6, 4));
-          } else {
-            f === 0 && (it.push(Qt(e, v.icon, [X[0], X[1] + H + 1.4, X[2]], 0.9, 3400)), A(e, S.up, 0.8, 1.6));
-            f < 24 && it[0] != null && (De(it[0], [X[0], X[1] + H + 1.4 - f * 0.03, X[2]]), f % 2 === 0 && b([X[0], X[1] + H + 1.4 - f * 0.03, X[2]], 0.15, [255, 255, 255, 1], C0, 6, 0.25, 0.4, 1.2));
-            if (f < 26)
-              for (const s of [0, 1]) {
-                const a = f * 0.5 + s * Math.PI;
-                q([X[0] + Math.cos(a) * W * 1.2, X[1] + ((f % 13) / 13) * H * 1.3, X[2] + Math.sin(a) * W * 1.2], s ? l.O : C, 0.35, 0.6);
-              }
-            if (f === 8)
+            if (f % 4 === 2) {
+              const a = f * 0.6, gp = [X[0] + Math.cos(a) * W * 2.6, X[1] + 0.1, X[2] + Math.sin(a) * W * 2.6];
+              (b(gp, [0.2, 0.1, 0.2], C, C0, 18, 0.35, 0.9, 7, [0, -10, 0], [-0.2, 1, -0.2], [0.2, 1, 0.2]), Ze(gp, 0.6, C, 8));
+            }
+            if (f >= 8 && f % 3 === 0 && rain.length < 8) {
+              const rp = [X[0] + (R() - 0.5) * 7, X[1] + 9, X[2] + (R() - 0.5) * 7], id = Qt(e, v.icon, rp, 0.7, 2600);
+              id !== null && rain.push({ id, p: rp });
+            }
+            if (f === 14 || f === 22 || f === 30) {
+              const lp = [X[0] + (R() - 0.5) * 5, X[1] + 6, X[2] + (R() - 0.5) * 5];
+              (fxMesh(c2, lp, [0.14, 12, 0.14], W0, 300), fxMesh(c2, lp, [0.4, 12, 0.4], v.col, 300), je(e, [255, 255, 255, 0.5]), A(e, S.V, 1, 0.25), me(e, 0.5, 250), b([lp[0], X[1] + 0.2, lp[2]], 0.3, C, C0, 24, 0.35, 0.7, 4));
+            }
+            f % 6 === 3 && b(ft, [2, 0.1, 2], C, C0, 14, 0.3, 0.6, 1.5, [0, 4, 0]);
+          } else if (k === "c" && f < B) {
+            if (f === 2) cm = fxMesh(c, g(X, [0, H * 0.62, 0]), [0.2, 0.2, 0.2], v.col, 2600);
+            const z = 0.2 + f * 0.022;
+            (cm !== null && (fxSize(cm, [z, z, z], f % 4 < 2 ? v.col : W0), fxMove(cm, g(X, [0, H * 0.62, 0]), [f * 0.3, f * 0.4, 0.785])),
+              f % 4 === 2 && (A(e, S.click, 1, 0.5 + f * 0.03), me(e, 0.15, 120), Ze([X[0], X[1] + (H * f) / B, X[2]], W * 1.3, C, 20), Ze([X[0], X[1] + H * (1 - f / B), X[2]], W * 1.1, l.O, 14)),
+              f % 3 === 0 && Mn(o, C, 2.8, 5),
+              f % 8 === 4 && pt([X[0] + W * 1.4, X[1] + H * 0.5, X[2]], H * 1.4, C, 0.25, 0.4),
+              f % 8 === 0 && pt([X[0] - W * 1.4, X[1] + H * 0.5, X[2]], H * 1.4, C, 0.25, 0.4));
+          } else if (k === "m" && f < B) {
+            if (f === 6)
+              RB.forEach((col, i) => { const id = fxMesh(c2, o, [0.06, H * 0.9, 0.5], col, 2200); id !== null && rb.push({ id, i }); });
+            rb.forEach((r) => {
+              const a = f * 0.32 + r.i * 1.047, rr = W * Math.max(1, 1.9 - (f - 6) * 0.03);
+              fxMove(r.id, [X[0] + Math.cos(a) * rr, X[1] + H * 0.55 + Math.sin(f * 0.2 + r.i) * 0.3, X[2] + Math.sin(a) * rr], [0, -a, 0]);
+            });
+            if (f === 24)
               for (const d of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0]]) {
                 const w = W * 0.95,
                   pz = [X[0] + d[0] * w, X[1] + H * 0.5 + d[1] * H * 0.6, X[2] + d[2] * w],
-                  id = fxMesh(c, pz, d[1] ? [w * 2, 0.06, w * 2] : d[0] ? [0.06, H * 1.15, w * 2] : [w * 2, H * 1.15, 0.06], [255, 255, 255], 2400);
+                  id = fxMesh(c, pz, d[1] ? [w * 2, 0.06, w * 2] : d[0] ? [0.06, H * 1.15, w * 2] : [w * 2, H * 1.15, 0.06], W0, 2400);
                 id !== null && sh.push({ id, p: pz, d });
               }
+            f > 24 && f % 2 === 0 && sh.forEach((s) => fxSize(s.id, s.d[1] ? [W * 1.9, 0.06, W * 1.9] : s.d[0] ? [0.06, H * 1.15, W * 1.9] : [W * 1.9, H * 1.15, 0.06], f % 4 ? W0 : v.col));
           }
-          f === 18 && (fxMesh(c, [X[0], X[1] + 4, X[2]], [0.9, 8, 0.9], v.col, 1600), fxMesh(c, [X[0], X[1] + 4, X[2]], [0.35, 8.2, 0.35], [255, 255, 255], 1600));
-          if (f === 26) {
-            (evoMk(e, m), cr(o, C, C0, 80), b(o, 0.3, [255, 255, 255, 1], C0, 30, 0.4, 0.6, 4), A(e, S.V, 1, 0.4), A(e, k === "m" ? S.up : S.ok, 1, k === "p" ? 0.6 : 1.1));
-            (me(e, 0.7, 600), je(e, [255, 255, 255, 0.6]), Sr(e, EVK[k] + "！", hex, 40));
-            for (const s of sh) s.v = [s.d[0] * 0.35 + (Math.random() - 0.5) * 0.1, 0.25 + s.d[1] * 0.2, s.d[2] * 0.35 + (Math.random() - 0.5) * 0.1];
-            k === "p" && b(o, [W * 0.5, 0.3, W * 0.5], C, C0, 40, 0.4, 1.2, 9, [0, -12, 0], [-0.4, 1, -0.4], [0.4, 1, 0.4]);
-            k === "m" && [[255, 80, 80], [255, 200, 60], [80, 255, 120], [80, 160, 255], [200, 100, 255]].forEach((r) => b(o, 0.4, r.concat(1), r.concat(0), 14, 0.3, 0.8, 5));
+          // ③ 爆発・変身
+          if (f === B - 6) (fxMesh(c, [X[0], X[1] + 4, X[2]], [1, 8, 1], v.col, 1800), fxMesh(c, [X[0], X[1] + 4, X[2]], [0.4, 8.2, 0.4], W0, 1800), A(e, S.up, 1, 0.5));
+          if (f === B) {
+            (evoMk(e, m), cr(o, C, C0, 90), b(o, 0.3, [255, 255, 255, 1], C0, 40, 0.45, 0.6, 5), A(e, S.V, 1, 0.35), A(e, k === "m" ? S.up : S.ok, 1, k === "p" ? 0.6 : 1.1));
+            (me(e, 0.85, 700), je(e, [255, 255, 255, 0.75]), Sr(e, EVK[k] + "！", hex, 46));
+            st !== null && (Pt(e, st), (st = null));
+            rb.forEach((r) => fxKill(c2, r.id));
+            for (const s of sh) s.v = [s.d[0] * 0.38 + (R() - 0.5) * 0.12, 0.28 + s.d[1] * 0.2, s.d[2] * 0.38 + (R() - 0.5) * 0.12];
+            k === "p" && b(o, [W * 0.5, 0.3, W * 0.5], C, C0, 50, 0.45, 1.3, 10, [0, -12, 0], [-0.4, 1, -0.4], [0.4, 1, 0.4]);
+            k === "m" && RB.forEach((r) => b(o, 0.4, r.concat(1), r.concat(0), 16, 0.32, 0.9, 6));
+            k === "m" && fxMesh(c2, [X[0], X[1] + H * 1.6, X[2]], [1.3, 1.3, 0.05], v.col, 700);
           }
-          if (f > 26 && f < 40) {
-            for (const s of sh) ((s.v[1] -= 0.05), (s.p = g(s.p, s.v)), fxMove(s.id, s.p, [f * 0.2 * s.d[2], 0, f * 0.2 * s.d[0]]));
-            k === "p" && it.forEach((id, i) => { const a = i * 0.785; De(id, [X[0] + Math.cos(a) * (f - 26) * 0.4, X[1] + 0.5 + (f - 26) * 0.15 - (f - 26) * (f - 26) * 0.012, X[2] + Math.sin(a) * (f - 26) * 0.4]); });
+          // 元素の雨(ゲンシ)
+          rain.forEach((r) => { r.p = [r.p[0], r.p[1] - 0.45, r.p[2]]; r.p[1] <= X[1] + 0.2 ? r.id !== null && (Pt(e, r.id), b([r.p[0], X[1] + 0.2, r.p[2]], 0.2, C, C0, 10, 0.25, 0.5, 2.5), (r.id = null)) : De(r.id, r.p); });
+          if (f > B && f < B + 14) {
+            for (const s of sh) ((s.v[1] -= 0.05), (s.p = g(s.p, s.v)), fxMove(s.id, s.p, [f * 0.25 * s.d[2], 0, f * 0.25 * s.d[0]]));
+            k === "p" && it.forEach((id, i) => { const a = i * 0.785, u = f - B; De(id, [X[0] + Math.cos(a) * u * 0.45, X[1] + 0.5 + u * 0.18 - u * u * 0.013, X[2] + Math.sin(a) * u * 0.45]); });
           }
-          (f >= 26 && f <= 38 && f % 2 === 0 && Ze([X[0], X[1] + 0.15, X[2]], 1 + (f - 26) * 0.55, f % 4 ? l.O : C, 26),
-            f === 30 && je(e, [v.col[0], v.col[1], v.col[2], 0.25]),
-            f === 36 && je(e, null),
-            f === 40 && (ya(m), sh.forEach((s) => fxKill(c, s.id)), it.forEach((id) => Pt(e, id)), (it.length = 0)),
-            f === 59 && (fxEnd(c), Ct(m)));
-          // 体が ぐぐっと 大きくなり(すこし ふくらみすぎてから もどる)、とびあがって ズシンと着地
-          if (f >= 26 && f <= 38 && m.Se !== null) {
-            const x = (f - 26) / 12 - 1;
+          f >= B && f <= B + 14 && f % 2 === 0 && Ze([X[0], X[1] + 0.15, X[2]], 1 + (f - B) * 0.5, f % 4 ? l.O : C, 28);
+          // ④ 巨大化 → とびあがって 着地
+          if (f >= B && f <= B + 12 && m.Se !== null) {
+            const x = (f - B) / 12 - 1;
             p(() => api.setLifeformScale(m.Se, (evoBase(m) / v.sc) * (1 + (v.sc - 1) * (1 + 2.7 * x * x * x + 1.7 * x * x))));
           }
-          f > 38 && f < 46 && ce(m, [m.M[0], m.M[1] + Math.sin(((f - 38) / 8) * Math.PI) * 0.9, m.M[2]]);
-          f === 46 && (Ct(m), me(e, 0.9, 600), A(e, S.V, 1, 0.3), Ot(m.M, C), Ze([m.M[0], m.M[1] + 0.1, m.M[2]], m.sp._ * 1.8, C, 30), b(ft, [W, 0.1, W], [160, 140, 120, 1], [120, 100, 80, 0], 30, 0.45, 0.9, 3, [0, -2, 0], [-1, 0.1, -1], [1, 0.5, 1]));
+          f > B + 12 && f < B + 20 && ce(m, [m.M[0], m.M[1] + Math.sin(((f - B - 12) / 8) * Math.PI) * 1.1, m.M[2]]);
+          if (f === B + 20)
+            (Ct(m), me(e, 1, 700), A(e, S.V, 1, 0.25), Ot(m.M, C), Ze([m.M[0], m.M[1] + 0.1, m.M[2]], m.sp._ * 2, C, 34), Ze([m.M[0], m.M[1] + 0.1, m.M[2]], m.sp._ * 3, l.O, 34), b(ft, [W, 0.1, W], [160, 140, 120, 1], [120, 100, 80, 0], 36, 0.5, 1, 3.5, [0, -2, 0], [-1, 0.1, -1], [1, 0.5, 1]));
+          // ⑤ 余韻
+          f > B + 20 && f < 84 && f % 3 === 0 && b([X[0], X[1] + H * 0.4, X[2]], [W * 1.2, H * 0.4, W * 1.2], C, C0, 8, 0.25, 1.2, 0.6, [0, 2.2, 0]);
+          (f === B + 4 && je(e, [v.col[0], v.col[1], v.col[2], 0.35]),
+            f === B + 14 && je(e, [v.col[0], v.col[1], v.col[2], 0.18]),
+            f === B + 24 && je(e, null),
+            f === B + 16 && (ya(m), sh.forEach((s) => fxKill(c, s.id)), it.forEach((id) => Pt(e, id)), (it.length = 0)),
+            f === 85 && (rain.forEach((r) => r.id !== null && Pt(e, r.id)), st !== null && Pt(e, st), fxEnd(c), fxEnd(c2), Ct(m)));
         }),
     };
   };
