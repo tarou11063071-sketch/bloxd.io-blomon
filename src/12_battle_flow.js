@@ -27,6 +27,8 @@ function vs(e, t) {
     ]);
     return;
   }
+  if (!n.moves[e.sels[$]]) e.sels[$] = 0; // 技が 4つ ない子で 選択位置が はみ出しても こわれない
+  if (!n.moves[e.sels[$]]) return;
   const o = F[n.moves[e.sels[$]].id],
     s = o.g === "physical" ? "ぶつり" : o.g === "special" ? "とくしゅ" : "へんか";
   ft(e, [

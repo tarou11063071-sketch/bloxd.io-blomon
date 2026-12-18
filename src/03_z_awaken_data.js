@@ -9,13 +9,13 @@ const EVO = {};
 // [種族, 種類, アイテムキー, アイテム名, アイコン, 価格, フォーム名, タイプ, 種族値HABCDS, 特性, 拡大率, 色]
 // (見た目のデザインは 10_1_awaken.js の EVD)
 [
-  ["magmagolem", "p", "o_red", "紅蓮のオーブ", "Fireball", 1500, "ゲンシ・マグマゴーレム", "fire rock", "105 125 140 170 110 40", "daifunka", 1.5, "255 110 20"],
-  ["frostgolem", "p", "o_ice", "氷結のオーブ", "Iceball", 1500, "ゲンシ・フロストゴーレム", "ice rock", "75 80 95 185 105 150", "gokkan", 1.5, "150 230 255"],
-  ["irongolem", "p", "o_steel", "鋼鉄のオーブ", "Iron Bar", 1500, "ゲンシ・アイアンゴーレム", "steel", "110 165 185 60 105 25", "koutetsu", 1.5, "225 230 245"],
-  ["ironguardian", "c", "c_iron", "アイアンコア", "Block of Iron", 1000, "コア・アイアンガーディアン", "steel normal", "80 150 145 75 110 80", "ironarmor", 1.4, "220 225 255"],
-  ["goldguardian", "c", "c_gold", "ゴールドコア", "Block of Gold", 1000, "コア・ゴールドガーディアン", "steel normal", "100 155 140 105 125 45", "goldcoat", 1.4, "255 205 40"],
-  ["diamondguardian", "c", "c_dia", "ダイヤコア", "Block of Diamond", 1200, "コア・ダイヤモンドガーディアン", "steel normal", "115 165 170 90 145 15", "kongou", 1.4, "90 240 255"],
-  ["moonguardian", "c", "c_moon", "ムーンストーンコア", "Block of Moonstone", 1500, "コア・ムーンストーンガーディアン", "steel normal", "130 180 150 120 135 55", "mooncore", 1.4, "170 90 255"],
+  ["magmagolem", "p", "o_red", "紅蓮のオーブ", "Fireball", 800, "ゲンシ・マグマゴーレム", "fire rock", "105 125 140 170 110 40", "daifunka", 1.5, "255 110 20"],
+  ["frostgolem", "p", "o_ice", "氷結のオーブ", "Iceball", 800, "ゲンシ・フロストゴーレム", "ice rock", "75 80 95 185 105 150", "gokkan", 1.5, "150 230 255"],
+  ["irongolem", "p", "o_steel", "鋼鉄のオーブ", "Iron Bar", 800, "ゲンシ・アイアンゴーレム", "steel", "110 165 185 60 105 25", "koutetsu", 1.5, "225 230 245"],
+  ["ironguardian", "c", "c_iron", "アイアンコア", "Block of Iron", 600, "コア・アイアンガーディアン", "steel normal", "80 150 145 75 110 80", "ironarmor", 1.4, "220 225 255"],
+  ["goldguardian", "c", "c_gold", "ゴールドコア", "Block of Gold", 600, "コア・ゴールドガーディアン", "steel normal", "100 155 140 105 125 45", "goldcoat", 1.4, "255 205 40"],
+  ["diamondguardian", "c", "c_dia", "ダイヤコア", "Block of Diamond", 700, "コア・ダイヤモンドガーディアン", "steel normal", "115 165 170 90 145 15", "kongou", 1.4, "90 240 255"],
+  ["moonguardian", "c", "c_moon", "ムーンストーンコア", "Block of Moonstone", 800, "コア・ムーンストーンガーディアン", "steel normal", "130 180 150 120 135 55", "mooncore", 1.4, "170 90 255"],
   ["cavegolem", "m", "m_cave", "ケイブゴーレムナイト", "Cave Golem Spawn Orb", 300, "メガケイブゴーレム", "rock steel", "110 140 200 40 90 25", "golemkiller", 1.4, "210 170 110"],
   ["knight", "m", "m_knight", "ドラウグルナイトナイト", "Draugr Knight Spawn Orb", 400, "メガドラウグルナイト", "steel ghost", "100 175 105 110 95 115", "moldbreaker", 1.4, "150 80 255"],
   ["frostwraith", "m", "m_wraith", "フロストレイスナイト", "Frost Wraith Spawn Orb", 400, "メガフロストレイス", "ice ghost", "94 70 105 175 115 141", "icemagic", 1.4, "140 220 255"],

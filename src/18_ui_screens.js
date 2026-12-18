@@ -1045,7 +1045,8 @@ function Za(e, t) {
   const n = {};
   return jt(e).map((o) => {
     const s = i0(o, t, e.owned[o]);
-    return (s.item && (!ne[s.item] || n[s.item]) && (s.item = null), s.item && (n[s.item] = 1), s);
+    // おなじ 持ち物は もっている かずまで 何体にでも もたせられる(まえは 2体目から だまって はずれていた)
+    return (s.item && (!ne[s.item] || (n[s.item] || 0) >= fo(e, s.item)) && (s.item = null), s.item && (n[s.item] = (n[s.item] || 0) + 1), s);
   });
 }
 function bi(e, t, n) {
@@ -1445,7 +1446,7 @@ function Vc(e, t) {
       ),
       delete o.item));
 }
-const uo = 150,
+const uo = 50,
   Xa = { 一般: 85, "600族": 12, 準伝説: 2.5, 禁止伝説: 0.5 },
   er = { 一般: "#e5e7eb", "600族": "#c084fc", 準伝説: "#60a5fa", 禁止伝説: "#facc15" },
   Jc = {

@@ -792,6 +792,8 @@ function Sc(e) {
           f === n ? (s[f].win = (s[f].win || 0) + 1) : (s[f].lose = (s[f].lose || 0) + 1));
     }
   }
+  // もらえるコインは 3ばい(バトルの しゅるいに かかわらず)
+  t.coins = t.coins.map((c) => c * 3);
   (p(() => achBattle(e)), p(() => vh(e)), p(() => towerBattle(e)), p(() => draftBattle(e)), p(() => missionBattle(e)));
   for (const o of Ye(e)) {
     const s = ve(e, o),

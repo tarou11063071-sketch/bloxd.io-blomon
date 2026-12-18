@@ -53,8 +53,8 @@ check(t.msClaimable(P), 'claimable after completing');
 const c0 = prof.coins; t.msClaim(P, 0); t.msClaim(P, 0);
 check(prof.coins === c0 + t.MS_DEF[m.m[0]].r, 'claim gives reward exactly once');
 t.msClaim(P, 1); t.msClaim(P, 2); t.msClaim(P, 3); t.msClaim(P, 3);
-const total = m.m.reduce((a, id) => a + t.MS_DEF[id].r, 0) + 150;
-check(prof.coins === c0 + total, 'bonus (150) claimed once: coins ' + prof.coins);
+const total = m.m.reduce((a, id) => a + t.MS_DEF[id].r, 0) + 450;
+check(prof.coins === c0 + total, 'bonus (150x3) claimed once: coins ' + prof.coins);
 check(!t.msClaimable(P), 'nothing left to claim');
 const ser = t.msSer(m), back = t.msParse(ser);
 check(JSON.stringify(back) === JSON.stringify(m), 'mission save/load roundtrip ' + ser);
@@ -92,7 +92,7 @@ check(!!bt && bt.tower && bt.tower.floor === 1, 'tower battle started (floor 1)'
 if (bt) {
   bt.Fe = 0; bt.Me = true; call(t.Sc, bt); call(t.Xr, bt, true); tick(30);
   check(tw.run === 1 && tw.best === 1, 'win -> streak 1 / best 1');
-  check(prof.coins === t.towerCoins(1, false), 'coins awarded: ' + prof.coins);
+  check(prof.coins === t.towerCoins(1, false) * 3, 'coins awarded: ' + prof.coins);
   check(t.T[P].towerOpen !== undefined || t.T[P].homeScreen === 'tower', 'tower screen reopen scheduled');
 }
 tick(80);

@@ -786,7 +786,7 @@ lass",
       "Diamond Sword",
       "Moonstone Dagger",
     ][t],
-    a: `${e.a}（かち +${e.Mt}コイン）`,
+    a: `${e.a}（かち +${e.Mt * 3}コイン）`,
   })),
 };
 function _n(e) {

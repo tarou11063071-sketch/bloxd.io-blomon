@@ -12,6 +12,7 @@ const DR_FMT = [
   { id: "l6", type: "lg2", teams: 6, sizes: [4, 6], ja: "6チーム リーグ ＆ 決勝", en: "6-Team League & Final", a: "3チーム×2ブロックで そうあたり → 1いどうしで 決勝", ae: "Two round-robin blocks of 3 → block winners meet in the Final", rw: { W: 2600, R: 1300, L2: 500, L3: 250 } },
   { id: "l3", type: "lg1", teams: 3, sizes: [4, 6], ja: "3チーム リーグせん", en: "3-Team League", a: "そうあたりで しょうりすう 1いが ゆうしょう", ae: "Round-robin: most wins is the champion", rw: { W: 1500, R: 700, L3: 300 } },
 ];
+for (const f of DR_FMT) for (const k in f.rw) f.rw[k] *= 3; // 大会の 順位ほうしゅうも 3ばい
 const DR_WIN_COIN = 80, // 1しょうごと(バトル終了時に Sc が加算)。大会の順位ほうしゅうは drFinish で別に もらえる
   DR_LOSE_COIN = 20;
 const DR_RAR = { 一般: 0, "600族": 1, 準伝説: 2, 禁止伝説: 3 },

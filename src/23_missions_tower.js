@@ -13,7 +13,8 @@ const MS_DEF = {
   scout: { ja: "スカウトを 1かい ひく", g: 1, r: 50 },
 };
 const MS_IDS = Object.keys(MS_DEF),
-  MS_BONUS = 150;
+  MS_BONUS = 450;
+for (const k in MS_DEF) MS_DEF[k].r *= 3; // ほうしゅうは 3ばい
 // 日本時間(UTC+9)の 0時で日付が変わる
 function msDay() {
   return Math.floor(((p(() => api.now()) || 0) + 324e5) / 864e5);
@@ -296,7 +297,7 @@ function towerScreen(e, t, n) {
     "つぎの たたかい：",
     cfg.boss ? [{ str: `${f}せんめ`, c: "#f87171" }, { str: " " }, { str: "★タワーボス★", c: "#f87171" }] : [{ str: `${f}せんめ` }],
   );
-  row(4, 5.2, "かったら もらえる コイン：", [{ str: `${towerCoins(f, cfg.boss)}`, c: "#fc1" }]);
+  row(4, 5.2, "かったら もらえる コイン：", [{ str: `${towerCoins(f, cfg.boss) * 3}`, c: "#fc1" }]);
   B(
     s,
     "nt",

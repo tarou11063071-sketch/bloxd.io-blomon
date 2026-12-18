@@ -220,6 +220,7 @@ for (const k in EVO) {
 }
 for (const e in ne) {
   const t = ne[e];
+  t.price = Math.max(20, Math.round(t.price / 20) * 10); // かいやすく: ねだんは はんぶん
   t.boostType && (t.a = `${Y[t.boostType].name}タイプの わざの いりょくが 1.2ばい。`);
 }
 const y0 = ["かいふく・まもり", "こうげき", "タイプ", "てんき・その他", "かくせい"];
