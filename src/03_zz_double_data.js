@@ -93,7 +93,7 @@ Object.assign(_e, {
   hospitality: { name: "おもてなし", color: "#fde68a", a: "ばに でたとき みかたの HPを 1/4 かいふくする。" },
   healer: { name: "いやしのこころ", color: "#86efac", a: "ターンの おわりに 50%で みかたの じょうたいいじょうを なおす。" },
 });
-for (const s of "pig:friendguard sheep:hospitality sheep:telepathy ironguardian:friendguard goldguardian:hospitality goldguardian:healer diamondguardian:powerspot irongolem:telepathy goldstag:healer".split(" ")) {
+for (const s of "pig:friendguard sheep:hospitality sheep:telepathy ironguardian:friendguard goldguardian:hospitality goldguardian:healer diamondguardian:powerspot irongolem:telepathy goldstag:healer huntress:flashfire zombie:angerpoint irongolem:ironbarbs ironguardian:soundproof".split(" ")) {
   const a = s.split(":");
   j[a[0]].se.push(a[1]);
 }
@@ -135,6 +135,7 @@ for (const s of [
   "cottonspore:sheep deer",
   "icywind:frostskeleton frostwraith warper",
   "swordsdance:gorilla",
+  "frostbreath:frostgolem frostskeleton warper",
   "round:sheep pig crone slime goldguardian tikiterror",
   "firepledge:magmagolem huntress",
   "grasspledge:deer tikiterror goldstag",

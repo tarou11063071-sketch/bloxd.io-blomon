@@ -14,6 +14,7 @@ const DB_LV = [
 ];
 // チームが コンボなしに なる かくりつ / コンボを つかうとき「あまり つよくない コンボ」に なる かくりつ(木→ムーンオーブ)
 const DB_PLAIN = [0.75, 0.6, 0.45, 0.3, 0.18, 0.08],
+  DB_ABIL = 0.8, // コンボを つかうとき「とくせいを いかす コンボ」から えらぶ わりあい(のこりは わざどうしの コンボ)
   DB_WEAK = [0.7, 0.5, 0.3, 0.15, 0.07, 0.02];
 function dLvI(e) {
   if (e.dlv !== void 0) return e.dlv;
@@ -221,6 +222,9 @@ function dActs(e, m, lv) {
       g2 = r.g !== "status";
     (r.al ||
       (r.pollen && y.hp < y.F * 0.7) ||
+      (g2 && t === "fire" && y.ability === "flashfire" && !y.flashFire) ||
+      (r.alwaysCrit && y.ability === "angerpoint" && y.ie.atk < 4) ||
+      (r.beat && y.ability === "rattled" && y.ie.spe < 3) ||
       (r.De === "brn" && y.ability === "guts" && !y.status) ||
       (g2 && ((he(y) === "policy" && He(t, y.G) > 1) || (y.ability === "weakarmor" && r.g === "physical" && r.$ <= 40) || (y.ability === "sapsipper" && t === "grass") || (y.ability === "icebody" && t === "ice" && y.hp < y.F * 0.7)))) &&
       add(ee, y);
@@ -260,7 +264,10 @@ function dSim(e, as, D, q) {
       if (y) {
         const ty = r.type;
         ((m.ability === "sapsipper" && ty === "grass" && m.ie.atk < 4) || (m.ability === "icebody" && ty === "ice" && t.hp < m.F * 0.8)) && (v += sg(s) * 0.22);
-        d < t.hp && ((he(m) === "policy" && He(ty, m.G) > 1 && (v += sg(s) * 0.75)), m.ability === "weakarmor" && r.g === "physical" && (v += sg(s) * 0.12));
+        ty === "fire" && m.ability === "flashfire" && !m.flashFire && (v += sg(s) * 0.4);
+        d < t.hp && r.alwaysCrit && m.ability === "angerpoint" && m.ie.atk < 4 && (v += sg(s) * 1.6);
+        d < t.hp && ty === "dark" && m.ability === "rattled" && m.ie.spe < 3 && (v += sg(s) * 0.2);
+        d < t.hp && ((he(m) === "policy" && He(ty, m.G) > 1 && (v += sg(s) * 0.75)), m.ability === "weakarmor" && r.g === "physical" && m.ie.spe < 4 && (v += sg(s) * 0.25));
       }
       d >= t.hp && t.hp >= m.F && (m.ability === "sturdy" || he(m) === "sash" || (m.ability === "undyingknight" && !m.undyingUsed)) && !r.ze && (d = t.hp - 1);
       t.hp -= d;
@@ -438,7 +445,9 @@ function dScr(m, a) {
     k = ks.indexOf(m.moves[a.ee].id);
   if (k < 0) return 0;
   if (al !== !!(a.x && a.x.q === m.q)) return a.k === "one" && !a.r.al ? 0 : al ? 0 : 0.5;
-  return ks[0] === "*" ? 0.15 : k > 0 && ks[0] !== "*" ? 0.4 : 0.55;
+  // みかたの とくせいを はつどうさせる うごきは、すぐには とくに ならないので おおきめに おす(みかたが よわっている ときは しない)
+  if (al && !/^(healpulse|pollenpuff|floralhealing)$/.test(ks[k])) return a.x.hp > a.x.F * 0.6 ? 1.3 : 0;
+  return ks[0] === "*" ? 0.15 : k > 0 ? 0.5 : 0.65;
 }
 // q・i は テスト用(ふつうは CPU = 陣営1・そのバトルの つよさ)
 function dCpu(e, q, i) {
@@ -639,7 +648,7 @@ function dbTeam(a, foe, reg) {
       const l2 = DB_GRP.at.split(" ").filter(ok);
       ((A2 = pick(l2)), (B2 = pick(l2)), (c = { n: "", en: "", bk: "", s: [[], []], plain: 1 }));
       if (dBS(A2) === dBS(B2) || (bn2(A2) && bn2(B2))) continue;
-    } else if (Math.random() < [0, 0.05, 0.1, 0.2, 0.2, 0.2][i]) {
+    } else if (Math.random() < [0, 0.05, 0.08, 0.1, 0.1, 0.1][i]) {
       // じどうで くみあわせを さがす(表に ない コンボ)
       let b2 = null;
       for (let z = 0; z < 25; z++) {
@@ -652,8 +661,9 @@ function dbTeam(a, foe, reg) {
       if (!b2 || b2.r.v < 0.5) continue;
       ((A2 = b2.r.a.setId), (B2 = b2.r.b.setId), (c = { n: F[b2.r.n[0]].name + "・" + F[b2.r.n[1]].name, en: null, bk: "", s: b2.r.s, m: b2.r.n }));
     } else {
-      const wk = Math.random() < DB_WEAK[i] ? 1 : 0;
-      c = pick(DB_COMBO.filter((x) => x.w === wk && x.lv <= i + (i > 2 ? 9 : 0)));
+      const wk = Math.random() < DB_WEAK[i] ? 1 : 0,
+        sa = !wk && Math.random() < DB_ABIL;
+      c = pick(DB_COMBO.filter((x) => x.w === wk && (wk || !!x.ab === sa) && x.lv <= i + (i > 2 ? 9 : 0)));
       const la = c.A.filter(ok),
         lb = c.B.filter(ok);
       if (!la.length || !lb.length) continue;

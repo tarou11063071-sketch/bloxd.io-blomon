@@ -86,6 +86,9 @@ if (on('data')) {
       if (!DB_SETS[id]) return b2.push(c.n + ' ? ' + id);
       const mv = DB_SETS[id][5].split(' ');
       (c.s[i] || []).forEach((k) => k.replace(/>a$/, '').split('+').some((z) => z === '*' || mv.indexOf(z) >= 0) || b2.push(`${c.n}: ${id} ${k}`));
+      // いかす とくせいは、どちらかの がわの 型が ぜんぶ もっている(・で まとめた しゅごしゃ などは どれか)
+      i || !c.ab || c.ab.some((x) => [c.A, c.B].some((l2) => l2.every((d) => c.ab.length > 1 ? c.ab.indexOf(DB_SETS[d][1]) >= 0 : DB_SETS[d][1] === x))) || b2.push(c.n + ' ability ' + c.ab);
+      i || !c.ab || c.ab.forEach((x) => c.A.concat(c.B).some((d) => DB_SETS[d][1] === x) || b2.push(c.n + ' nobody has ' + x));
       (c.s[i] || []).forEach((k) => k.replace(/>a$/, '').split('+').forEach((z) => z === '*' || F[z] || b2.push(`${c.n}: unknown move ${z}`)));
     }));
   }
@@ -218,6 +221,15 @@ if (on('rule')) {
     until(() => b.oe === 'replace' || b.oe === 'select'); check(b.oe === 'replace', 'both sides choose two replacements');
     call(t.dFuR, b); until(() => b.oe === 'select'); check(t.act(b).length === 4 && t.act(b).every((q) => q.hp > 0 && !q.perish), 'four new Bromon are in');
     quit(b);
+  }
+  {
+    // みかたの 特性を いかす: もらいび・いかりのつぼ・ぼうおん・てつのトゲ
+    const A = [mk('sheep', 'lavaplume frostbreath perishsong boomburst'), mk('sheep', 'tackle rest', { ability: 'flashfire' }), FILL(), FILL()], b = start(A, [mk('sheep', 'tackle rest'), FILL(), FILL(), FILL()], true), [a, s] = b.A[0], [x] = b.A[1], N0 = { type: 'none' };
+    turn(b, [ac(a, 'lavaplume'), N0], [N0, N0]); check(s.hp === s.F && s.flashFire && x.hp < x.F, 'flash fire: the ally absorbs lava plume and powers up');
+    s.ability = 'angerpoint'; turn(b, [ac(a, 'frostbreath', s), N0], [N0, N0]); check(s.ie.atk === 6 && s.hp > 0, 'anger point: a sure crit from the ally maxes Attack');
+    s.ability = 'soundproof'; s.hp = s.F; turn(b, [ac(a, 'boomburst'), N0], [N0, N0]); check(s.hp === s.F, 'soundproof ignores the ally boomburst'); for (const m of t.act(b)) m.hp = m.F;
+    turn(b, [ac(a, 'perishsong'), N0], [N0, N0]); check(!s.perish && a.perish === 3 && x.perish === 3, 'soundproof ignores perish song');
+    s.ability = 'ironbarbs'; const h = x.hp; turn(b, [N0, N0], [ac(x, 'tackle', s), N0]); check(x.hp < h, 'iron barbs hurts the attacker'); quit(b);
   }
   {
     // ついかの わざ

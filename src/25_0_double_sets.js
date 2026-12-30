@@ -322,6 +322,22 @@ sli4=slime|regenerator|rotten|なまいき|H32D32B2|holdhands charm tackle acids
 cam1=camel|sandstream|sash|ようき|A32S32H2|headlongrush rockslide tailwind protect
 cam2=camel|technician|muscle|ようき|A32S32H2|bulldoze quickattack helpinghand protect
 cam3=camel|sandrush|apple|ようき|H32S32A2|sandattack sandtomb tailwind rockslide
+hunF=huntress|flashfire|sash|おくびょう|C32S32H2|heatwave nightshriek darkpulse protect
+hunG=huntress|flashfire|t_fire|おくびょう|C32S32H2|nastyplot heatwave armorcannon protect
+zomA=zombie|angerpoint|apple|ゆうかん|H32A32D2|crunch suckerpunch brutalswing protect
+zomG=zombie|angerpoint|sash|いじっぱり|H32A32D2|crunch slackoff suckerpunch protect
+irgB=irongolem|ironbarbs|helmet|わんぱく|H32B32D2|followme bodypress heavyslam kingsshield
+irgS=irongolem|ironbarbs|apple|わんぱく|H32B32A2|irondefense bodypress rockslide protect
+igdN=ironguardian|soundproof|sash|ようき|A32S32H2|followme helpinghand guardianbash protect
+igdM=ironguardian|soundproof|muscle|ようき|A32S32H2|meteormash rockslide swordsdance protect
+derF=deer|sapsipper|coin|ようき|H32S32A2|flowertrick helpinghand tailwind leafblade
+frgF=frostgolem|snowwarning|mango|おくびょう|C32S32H2|frostbreath blizzard powergem protect
+fskF=frostskeleton|sniper|lifeorb|おくびょう|C32S32H2|frostbreath darkpulse blizzard protect
+shpE=sheep|telepathy|sash|なまいき|H32C32D2|entrainment boomburst helpinghand protect
+pigE=pig|friendguard|goldbar|ようき|H32S32B2|entrainment followme fakeout protect
+horD=horse|rattled|muscle|いじっぱり|A32S32H2|doubleedge leafblade petalblizzard protect
+magF=magmagolem|flamebody|mango|ひかえめ|C32H32S2|flamethrower lavaplume powergem protect
+sliE=slime|regenerator|mango|なまいき|H32D32B2|entrainment helpinghand followme hypervoice
 `
   .trim()
   .split("\n")
@@ -330,8 +346,9 @@ cam3=camel|sandrush|apple|ようき|H32S32A2|sandattack sandtomb tailwind rocksl
     DB_SETS[a[0]] = a[1].split("|");
   });
 
-// DB_COMBO: 1行 = "なまえ|English|むずかしさ0-5|せんぱつA|せんぱつB|ひかえの このみ|A の うごき/B の うごき|w"
+// DB_COMBO: 1行 = "なまえ|English|むずかしさ0-5|せんぱつA|せんぱつB|ひかえの このみ|A の うごき/B の うごき|w|とくせい"
 //   ・さいごの w = あまり つよくない コンボ(よわい CPU ほど よく つかう)
+//   ・とくせい = この コンボで いかす とくせい(「,」くぎり)。CPU は これが ある コンボを ゆうせんして えらぶ(25_double_ai の DB_ABIL)
 //   ・せんぱつ は 番号の リスト(この中から ランクと ルールで つかえる 子を えらぶ)。「*」= しゅるいの 中から なんでも(タグ)
 //   ・#tag は 型の グループ(下の DB_GRP)
 //   ・うごき = 場に でてからの ターンごとの わざ。「*」じゆう。「a+b」どれか。「>a」みかたへ。
@@ -365,7 +382,7 @@ const DB_COMBO = `
 このゆびとまれ・ギアチェンジ|Follow Me + Shift Gear|2|#fm|knG reaG||followme followme/shiftgear *
 このゆびとまれ・とぐろ|Follow Me + Coil|2|#fm|fzoC zomC||followme followme/coil+curse coil+curse *
 このゆびとまれ・ぜんたいこうげき|Follow Me + Spread|0|#fm|#sp||followme followme/* *
-このゆびとまれ・こんじょう|Follow Me + Guts|1|#fm|berF berG sbeF||followme followme/protect facade
+このゆびとまれ・こんじょう|Follow Me + Guts|1|#fm|berF berG sbeF||followme followme/protect facade||guts
 このゆびとまれ・トリックルーム|Follow Me + Trick Room|2|pigF irgF irgT ggdF ggdH igdF sliF shpT|#tr|tr|followme */trickroom *
 このゆびとまれ・メガシンカ|Follow Me + Mega|2|#fm|#mg||followme followme/* *
 このゆびとまれ・コアかいほう|Follow Me + Core|3|#fm|#co||followme followme/* *
@@ -388,7 +405,7 @@ const DB_COMBO = `
 ねこだまし・ぜんたいこうげき|Fake Out + Spread|0|#fo|#sp||fakeout */* *
 ねこだまし・メガシンカ|Fake Out + Mega|1|#fo|#mg||fakeout */* *
 ねこだまし・コアかいほう|Fake Out + Core|2|#fo|#co||fakeout */* *
-いたずらごころ・トリックルーム|Prankster Trick Room|2|crnT crnI|#tb|tr|trickroom */protect+* *
+いたずらごころ・トリックルーム|Prankster Trick Room|2|crnT crnI|#tb|tr|trickroom */protect+* *||prankster
 トリックルーム・ふんか|Trick Room + Eruption|2|#tr|magQ|tr|trickroom */protect eruption
 トリックルーム・だいばくはつ|Trick Room + Explosion|2|cavT sgoX|#tb|tr|trickroom explosion/* protect+*
 トリックルーム・ゲンシカイキ|Trick Room + Primal|3|#tr|irgO|tr|trickroom */protect *
@@ -404,30 +421,30 @@ const DB_COMBO = `
 おいかぜ・ゲンシカイキ|Tailwind + Primal|2|#tw|magO frgO irgO|fast|tailwind */* *
 おいかぜ・つるぎのまい|Tailwind + Swords Dance|1|#tw|#sd|fast|tailwind */swordsdance *
 おいかぜ・ふくろだたき|Tailwind + Beat Up|1|#tw|catB wolB|fast|tailwind */beatup beatup
-はれ・ようりょくそ|Sun + Chlorophyll|0|magE magC magO|derC tikS derB|sun|* */* *
-はれ・ねむりごな|Sun + Sleep Powder|1|magE magC|tikS|sun|heatwave+protect */sleeppowder *
-ひでり・サンパワー|Drought + Solar Power|1|tikD tikM|magQ magP|sun|heatwave+ragepowder */eruption+heatwave *
-ひでり・ふんか|Drought + Eruption|1|tikD tikI tikM|magC magE magQ|sun|ragepowder+heatwave */eruption eruption
-はれ・ソーラービーム|Sun + Solar Beam|1|magE magC|tikD tikM tikS|sun|heatwave+eruption */solarbeam *
+はれ・ようりょくそ|Sun + Chlorophyll|0|magE magC magO|derC tikS derB|sun|* */* *||drought,chlorophyll
+はれ・ねむりごな|Sun + Sleep Powder|1|magE magC|tikS|sun|heatwave+protect */sleeppowder *||drought,chlorophyll
+ひでり・サンパワー|Drought + Solar Power|1|tikD tikM|magQ magP|sun|heatwave+ragepowder */eruption+heatwave *||drought,solarpower
+ひでり・ふんか|Drought + Eruption|1|tikD tikI tikM|magC magE magQ|sun|ragepowder+heatwave */eruption eruption||drought
+はれ・ソーラービーム|Sun + Solar Beam|1|magE magC|tikD tikM tikS|sun|heatwave+eruption */solarbeam *||drought
 にほんばれ・おいかぜ|Sunny Day + Tailwind|2|derW|magQ hunH hunN|sun|sunnyday tailwind/* *
-ゆき・ふぶき・ゆきかき|Snow + Slush Rush Blizzard|0|warB wraT frgB|frgR fskB fskW|snow|blizzard */blizzard blizzard
-ゆき・ウェザーボール|Snow + Weather Ball|0|warB wraT|fskW frgR|snow|* */weatherball+blizzard *
+ゆき・ふぶき・ゆきかき|Snow + Slush Rush Blizzard|0|warB wraT frgB|frgR fskB fskW|snow|blizzard */blizzard blizzard||snowwarning,slushrush
+ゆき・ウェザーボール|Snow + Weather Ball|0|warB wraT|fskW frgR|snow|* */weatherball+blizzard *||snowwarning,slushrush
 ゲンシふぶき・ふぶき|Primal Snow + Blizzard|3|frgO|fskB fskW warB wraT|snow|iteruhado+blizzard */blizzard blizzard
 オーロラベール・つるぎのまい|Aurora Veil + Swords Dance|2|wraV|#sd|snow|auroraveil */swordsdance *
 オーロラベール・わるだくみ|Aurora Veil + Nasty Plot|2|wraV|hunN swoS crnS||auroraveil */nastyplot *
-ゆきふらし・オーロラベール|Snow Warning + Aurora Veil|2|warB frgB wraT frgO|fskV fzoV|snow|blizzard+protect */auroraveil *
-すなあらし・すなかき|Sand + Sand Rush|0|gorS gorM gorI|camR camD|sand|fakeout+rockslide */rockslide *
-すなおこし・すなのちから|Sand Stream + Sand Force|0|camS camF|gorF|sand|rockslide+followme */rockslide *
-すなかき・はらだいこ|Sand Rush + Belly Drum|2|gorS gorI gorW|camD|sand|fakeout */bellydrum *
-まんげつ・あくのちから|Full Moon Dark Rush|4|mgdS mgdB mgdC|crnS wolH wolM stkS hunS zomS reaL|moon|* */* *
-げっしょく・コアかいほう|Eclipse Core|4|catF pigF igdF camF|mgdC|moon|fakeout+followme+helpinghand */* *
-テレパシー・じしん|Telepathy + Earthquake|1|irgT shpT shpA|gorF irgE cavM sgoD berG berQ camR||helpinghand+followme helpinghand/earthquake earthquake
-テレパシー・はなふぶき|Telepathy + Petal Blizzard|1|irgT shpT shpA|horP horM||helpinghand+followme helpinghand/petalblizzard petalblizzard
-テレパシー・ぶんまわす|Telepathy + Brutal Swing|2|irgT shpT shpA|reaB zomS mgdB||helpinghand helpinghand/brutalswing brutalswing
-テレパシー・ふんえん|Telepathy + Lava Plume|2|irgT|magL||helpinghand+followme helpinghand/lavaplume lavaplume
-テレパシー・だいばくはつ|Telepathy + Explosion|1|magX frgX sgoX zomX fzoX|irgE irgT shpT|soul|explosion+selfdestruct/* *
-そうしょく・はなふぶき|Sap Sipper + Petal Blizzard|1|derS|horP horM||* */petalblizzard petalblizzard
-そうしょく・タネマシンガン|Sap Sipper + Bullet Seed|2|camT|derS||bulletseed>a */protect+leafblade *
+ゆきふらし・オーロラベール|Snow Warning + Aurora Veil|2|warB frgB wraT frgO|fskV fzoV|snow|blizzard+protect */auroraveil *||snowwarning
+すなあらし・すなかき|Sand + Sand Rush|0|gorS gorM gorI|camR camD|sand|fakeout+rockslide */rockslide *||sandstream,sandrush
+すなおこし・すなのちから|Sand Stream + Sand Force|0|camS camF|gorF|sand|rockslide+followme */rockslide *||sandstream,sandforce
+すなかき・はらだいこ|Sand Rush + Belly Drum|2|gorS gorI gorW|camD|sand|fakeout */bellydrum *||sandstream,sandrush
+まんげつ・あくのちから|Full Moon Dark Rush|4|mgdS mgdB mgdC|crnS wolH wolM stkS hunS zomS reaL|moon|* */* *||moonguard
+げっしょく・コアかいほう|Eclipse Core|4|catF pigF igdF camF|mgdC|moon|fakeout+followme+helpinghand */* *||moonguard
+テレパシー・じしん|Telepathy + Earthquake|1|irgT shpT shpA|gorF irgE cavM sgoD berG berQ camR||helpinghand+followme helpinghand/earthquake earthquake||telepathy
+テレパシー・はなふぶき|Telepathy + Petal Blizzard|1|irgT shpT shpA|horP horM||helpinghand+followme helpinghand/petalblizzard petalblizzard||telepathy
+テレパシー・ぶんまわす|Telepathy + Brutal Swing|2|irgT shpT shpA|reaB zomS mgdB||helpinghand helpinghand/brutalswing brutalswing||telepathy
+テレパシー・ふんえん|Telepathy + Lava Plume|2|irgT|magL||helpinghand+followme helpinghand/lavaplume lavaplume||telepathy
+テレパシー・だいばくはつ|Telepathy + Explosion|1|magX frgX sgoX zomX fzoX|irgE irgT shpT|soul|explosion+selfdestruct/* *||telepathy
+そうしょく・はなふぶき|Sap Sipper + Petal Blizzard|1|derS|horP horM||* */petalblizzard petalblizzard||sapsipper
+そうしょく・タネマシンガン|Sap Sipper + Bullet Seed|2|camT|derS||bulletseed>a */protect+leafblade *||sapsipper
 ゴースト・だいばくはつ|Ghost + Explosion|0|magX frgX irgX zomX fzoX|#gs|soul|explosion+selfdestruct/* *
 まもる・だいばくはつ|Protect + Explosion|0|magX frgX irgX zomX fzoX sgoX|#pr|soul|explosion+selfdestruct/protect *
 てだすけ・だいばくはつ|Helping Hand + Explosion|3|catF crnD igdF pigF|magX frgX irgX|soul|helpinghand/explosion
@@ -438,9 +455,9 @@ const DB_COMBO = `
 ファストガード・つるぎのまい|Quick Guard + Swords Dance|2|wolQ stgW igdW|#sd||quickguard */swordsdance *
 じゃくてんはつどう・アクセルロック|Weakness Policy + Accelerock|2|gorB sgrT|magP frgP hunP||accelrock>a */* *
 じゃくてんはつどう・バレットパンチ|Weakness Policy + Bullet Punch|2|gorB|sgoP||bulletpunch>a */* *
-じゃくてんはつどう・かげうち|Weakness Policy + Shadow Sneak|3|sgrT|knP||shadowsneak>a */* *
-おにび・こんじょう|Will-O-Wisp + Guts|2|crnW swoW|berQ berM||willowisp>a */protect+facade *
-かえんだま・からげんき|Flame Orb + Facade|1|catF pigF igdF gorB wolC|berF berG sbeF||fakeout+followme+helpinghand */protect facade
+じゃくてんはつどう・かげうち|Weakness Policy + Shadow Sneak|3|sgrT|knP||shadowsneak>a */* *||weakarmor
+おにび・こんじょう|Will-O-Wisp + Guts|2|crnW swoW|berQ berM||willowisp>a */protect+facade *||guts
+かえんだま・からげんき|Flame Orb + Facade|1|catF pigF igdF gorB wolC|berF berG sbeF||fakeout+followme+helpinghand */protect facade||guts
 さいはい・ふんか|Instruct + Eruption|3|tikI|magC magE magQ|sun|ragepowder instruct/eruption eruption
 さいはい・いわなだれ|Instruct + Rock Slide|2|gorI sgrI crnI|gorF camR stgT igdA ggdB sgrR||fakeout+rockslide+healpulse instruct/rockslide rockslide
 さいはい・ハイパーボイス|Instruct + Hyper Voice|3|crnI sgrI|sliM ggdM crnM shpA||healpulse+rockslide instruct/hypervoice hypervoice
@@ -453,24 +470,24 @@ const DB_COMBO = `
 てだすけ・ねっぷう|Helping Hand + Heat Wave|0|#hh|hunH hunN hunP magE tikH||helpinghand helpinghand/heatwave heatwave
 てだすけ・ゴールドラッシュ|Helping Hand + Make It Rain|2|#hh|ggdM gstS gstH||helpinghand helpinghand/makeitrain makeitrain
 てだすけ・ダイヤストーム|Helping Hand + Diamond Storm|2|#hh|sgoD sgoM dgdS dgdC||helpinghand helpinghand/diamondstorm diamondstorm
-てだすけ・ボーンアロー|Helping Hand + Bone Arrow|1|#hh|skeB skeT||helpinghand helpinghand/bonearrow bonearrow
+てだすけ・ボーンアロー|Helping Hand + Bone Arrow|1|#hh|skeB skeT||helpinghand helpinghand/bonearrow bonearrow||skilllink
 てだすけ・しにがみのかま|Helping Hand + Reaper|2|#hh|reaL reaG||helpinghand helpinghand/soulharvest+doubleironbash *
 てだすけ・はなふぶき|Helping Hand + Petal Blizzard|1|catF swoW crnD skeH igdF|horP horM||helpinghand helpinghand/petalblizzard petalblizzard
 てだすけ・れいこんのうた|Helping Hand + Requiem|1|#hh|sstP sstM swoS wraN wraM||helpinghand helpinghand/requiem requiem
-てだすけ・もろはのずつき|Helping Hand + Head Smash|1|#hh|sgrR cavG||helpinghand helpinghand/headsmash headsmash
-パワースポット・ダイヤストーム|Power Spot + Diamond Storm|3|dgdP dgdG|sgoD sgoS sgoM||helpinghand helpinghand/diamondstorm *
-パワースポット・ふんか|Power Spot + Eruption|3|dgdP dgdS|magE magC magQ|sun|helpinghand+diamondstorm */eruption eruption
-パワースポット・よるのさけび|Power Spot + Night Shriek|3|dgdP dgdS|hunH swoS crnS crnM||helpinghand+diamondstorm */* *
+てだすけ・もろはのずつき|Helping Hand + Head Smash|1|#hh|sgrR cavG||helpinghand helpinghand/headsmash headsmash||rockhead
+パワースポット・ダイヤストーム|Power Spot + Diamond Storm|3|dgdP dgdG|sgoD sgoS sgoM||helpinghand helpinghand/diamondstorm *||powerspot
+パワースポット・ふんか|Power Spot + Eruption|3|dgdP dgdS|magE magC magQ|sun|helpinghand+diamondstorm */eruption eruption||powerspot
+パワースポット・よるのさけび|Power Spot + Night Shriek|3|dgdP dgdS|hunH swoS crnS crnM||helpinghand+diamondstorm */* *||powerspot
 デコレーション・ぜんたいこうげき|Decorate + Spread|2|crnD shpD tikP tikE|#sp||decorate */protect+* *
 デコレーション・せんせいわざ|Decorate + Priority|2|crnD shpD|reaL horM stkF wolH gorF||decorate */protect+* *
-デコレーション・ボーンアロー|Decorate + Bone Arrow|2|crnD shpD tikP|skeB||decorate */protect+bonearrow bonearrow
+デコレーション・ボーンアロー|Decorate + Bone Arrow|2|crnD shpD tikP|skeB||decorate */protect+bonearrow bonearrow||skilllink
 コーチング・ぶつりエース|Coaching + Physical Ace|0|wolC igdF igdS gorW gorB sgrC sbeC berC|#ph||coaching coaching/* *
 コーチング・いわなだれ|Coaching + Rock Slide|0|wolC igdF gorW sbeC berC|#rs||coaching */rockslide rockslide
 とおぼえ・ぶつりエース|Howl + Physical Ace|0|wolH|knG reaL reaS berM horM stgS igdA camR gorF pigR||howl howl/* *
 ふくろだたき・ねこだまし|Beat Up + Fake Out|0|wolB|catB catH stkF gorS pigR||beatup beatup/fakeout *
-いかく・バークアウト|Intimidate + Snarl|0|wolI wolC wolQ|mgdK fskV fskH swoW||snarl */snarl *
-いかく・すてゼリフ|Intimidate + Parting Shot|1|wolI wolQ|catQ mgdK zomM||snarl partingshot/partingshot *
-いかく・スキルスワップ|Intimidate + Skill Swap|3|warS sstS crnE sliS|wolI wolM wolB wolC||skillswap>a */* *
+いかく・バークアウト|Intimidate + Snarl|0|wolI wolC wolQ|mgdK fskV fskH swoW||snarl */snarl *||intimidate
+いかく・すてゼリフ|Intimidate + Parting Shot|1|wolI wolQ|catQ mgdK zomM||snarl partingshot/partingshot *||intimidate
+いかく・スキルスワップ|Intimidate + Skill Swap|3|warS sstS crnE sliS|wolI wolM wolB wolC||skillswap>a */* *||intimidate
 うそなき・ねっぷう|Fake Tears + Heat Wave|1|catS zomM|hunH magE magC hunN tikH||faketears faketears/heatwave heatwave
 うそなき・れいこんのうた|Fake Tears + Requiem|1|catS zomM|sstP swoS wraN gstS||faketears faketears/* *
 いやなおと・ぶつりエース|Screech + Physical Ace|1|catS|#ph||screech screech/* *
@@ -495,12 +512,12 @@ const DB_COMBO = `
 しんぴのまもり・ちょうのまい|Safeguard + Quiver Dance|2|shpS igdS sstS|derB gstQ sstM||safeguard */quiverdance *
 しんぴのまもり・つるぎのまい|Safeguard + Swords Dance|2|shpS igdS sstS|#sd||safeguard */swordsdance *
 ちょうはつ・おいかぜ|Taunt + Tailwind|1|catF catA stkP wolI crnH wraD|#tw|fast|taunt+fakeout */tailwind *
-ほろびのうた・ストーカー|Perish Song + Stalker|3|wraP swoP crnP shpP skeP|stkP stkF||perishsong protect protect/protect+fakeout * protect
+ほろびのうた・ストーカー|Perish Song + Stalker|3|wraP swoP crnP shpP skeP|stkP stkF||perishsong protect protect/protect+fakeout * protect||stalker
 ほろびのうた・くろいまなざし|Perish Song + Mean Look|3|skeP swoP|wraP crnP warP shpP||meanlook protect protect/perishsong protect *
 ほろびのうた・ワーププル|Perish Song + Warp Pull|3|warP|wraP crnP swoP skeP||warppull protect protect/perishsong protect *
 ほろびのうた・このゆびとまれ|Perish Song + Follow Me|3|pigF irgF ggdH igdF|wraP crnP swoP warP||followme followme/perishsong protect protect
-なかまづくり・いたずらごころ|Entrainment + Prankster|3|crnE|sstH gstH cowR horT derW wraT stgT||entrainment>a */protect+* *
-なかまづくり・ようりょくそ|Entrainment + Chlorophyll|3|tikE|magC magE magO|sun|entrainment>a */protect+eruption eruption
+なかまづくり・いたずらごころ|Entrainment + Prankster|3|crnE|sstH gstH cowR horT derW wraT stgT||entrainment>a */protect+* *||prankster
+なかまづくり・ようりょくそ|Entrainment + Chlorophyll|3|tikE|magC magE magO|sun|entrainment>a */protect+eruption eruption||chlorophyll
 サイドチェンジ・かくらん|Ally Switch Trick|3|wraP warA catW|#pr||allyswitch * allyswitch/* *
 サイドチェンジ・つるぎのまい|Ally Switch + Swords Dance|3|warA catW wraP|#sd||allyswitch */swordsdance *
 いのちのしずく・ねばり|Life Dew Stall|1|shpF cowH sliF derR|knK zomC fzoC gstQ mgdS||followme+ragepowder lifedew/bulkup+curse+coil+quiverdance+swordsdance *
@@ -516,36 +533,36 @@ const DB_COMBO = `
 トゲトゲ まもり|Contact Punisher|1|magW zomB|knK cowR ggdH irgT||burningbulwark+banefulbunker */* *
 おもてなし・はらだいこ|Hospitality + Belly Drum|3|pigF catF gorW|#bd|host|fakeout+followme+wideguard */bellydrum *
 ゲンシマグマ・ねっぷう|Primal Fire + Heat Wave|3|magO|hunH hunN tikH||magmastorm+eruption */heatwave heatwave
-ノーてんき・こうげき|Weather Lock|1|stgN cowH sliS|#ph||helpinghand+tailwind */* *
+ノーてんき・こうげき|Weather Lock|1|stgN cowH sliS|#ph||helpinghand+tailwind */* *||cloudnine
 りんしょう・りんしょう|Round + Round|1|shp2 crn2 pig3|sli2 ggd2 tik5||round round/round round
-りんしょう・おもてなし|Round + Hospitality|2|crn2 tik5|shp2|host|round round/round round
+りんしょう・おもてなし|Round + Hospitality|2|crn2 tik5|shp2|host|round round/round round||hospitality
 ほのお・くさの ちかい|Fire + Grass Pledge|2|mag2 hun2|der3 tik1 tik2 gst3|sun|firepledge firepledge/grasspledge grasspledge
 ほのお・こおりの ちかい|Fire + Ice Pledge|2|mag2 hun2|frg3 fsk3||firepledge firepledge/icepledge icepledge
 くさ・こおりの ちかい|Grass + Ice Pledge|2|der3 tik1 gst3|frg3 fsk3||grasspledge grasspledge/icepledge icepledge
-ばくおんぱ・テレパシー|Boomburst + Telepathy|2|irgT irgE irgX|crn4 sli1 ggd2||helpinghand+heavyslam+rockslide */boomburst boomburst
+ばくおんぱ・テレパシー|Boomburst + Telepathy|2|irgT irgE irgX|crn4 sli1 ggd2||helpinghand+heavyslam+rockslide */boomburst boomburst||telepathy
 ばくおんぱ・ゴースト|Boomburst + Ghost|2|crn4 sli1 ggd2 shp5|#gs||boomburst boomburst/* *
 ばくおんぱ・トリックルーム|Boomburst + Trick Room|2|sgoT skeT|sli1 crn4 ggd2|tr|trickroom */protect boomburst
 ばくおんぱ・てだすけ|Boomburst + Helping Hand|2|knW skeH sstH|crn4 sli1 ggd2||helpinghand helpinghand/boomburst boomburst
 ばくおんぱ・ワイドガード|Boomburst + Wide Guard|3|ggdF igdW stgW|crn4 sli1 shp5||wideguard wideguard/boomburst boomburst
 ダブル ばくおんぱ|Double Boomburst|2|shp5|crn4 sli1 ggd2||boomburst */protect boomburst
-ヘドロウェーブ・テレパシー|Sludge Wave + Telepathy|2|irgT shpT|ske1 fsk2||helpinghand+followme */sludgewave sludgewave
+ヘドロウェーブ・テレパシー|Sludge Wave + Telepathy|2|irgT shpT|ske1 fsk2||helpinghand+followme */sludgewave sludgewave||telepathy
 ヘドロウェーブ・あく|Sludge Wave + Dark|1|ske1|rea1 stk1 wol2 zomB||sludgewave sludgewave/* *
 ダメおし・ねこだまし|Assurance + Fake Out|1|#fo|wol2 rea1 stk1||fakeout */assurance *
 ダメおし・いわなだれ|Assurance + Rock Slide|1|#rs|wol2 cat1 rea1||rockslide rockslide/assurance assurance
 ダメおし・スピードスター|Assurance + Swift|0|pig3 cat2|wol2 rea1 stk1||swift+fakeout swift/assurance assurance
 ダメおし・ふくろだたき|Assurance + Beat Up|2|catB|wol2 rea1||beatup beatup/assurance assurance
-じならし・テレパシー|Bulldoze + Telepathy|0|irgT shpT irgE|cow3 kn3 hor2 gor2 sgo1||followme+helpinghand+rockslide */bulldoze bulldoze
+じならし・テレパシー|Bulldoze + Telepathy|0|irgT shpT irgE|cow3 kn3 hor2 gor2 sgo1||followme+helpinghand+rockslide */bulldoze bulldoze||telepathy
 じならし・ぜんたいこうげき|Bulldoze + Spread|0|hor2 cam2 kn3|magE ggdM gstS tikH||bulldoze */* *
 じならし・じゃくてんはつどう|Bulldoze + Weakness Policy|3|cam2 kn3 hor2 cow3|magP frgP||bulldoze */* *
 じならし・ワイドガード|Bulldoze + Wide Guard|1|stgW gorW knW|cow3 hor2 cam2 cav1||wideguard wideguard/bulldoze bulldoze
 ミストバースト・ノーマル|Misty Explosion + Normal|1|wra2 war3 sst4|horP pigR hor2 shpF sliF||mistyexplosion/* *
 ミストバースト・まもる|Misty Explosion + Protect|1|wra2 war3 sst4|#pr|soul|mistyexplosion/protect *
-ミストバースト・たましいのきょうめい|Misty Explosion + Soul Resonance|2|wra2 war3|sstP swoS sgoS sbeR|soul|mistyexplosion/protect *
+ミストバースト・たましいのきょうめい|Misty Explosion + Soul Resonance|2|wra2 war3|sstP swoS sgoS sbeR|soul|mistyexplosion/protect *||soulresonance
 ミストバースト・トリックルーム|Misty Explosion + Trick Room|3|war3|#tb|tr|trickroom mistyexplosion/* protect+*
 スピードスター・ひかりのたば|Swift Barrage|0|pig3 sst4|hunH ggdM tikH||swift swift/* *
 やきつくす・はれ|Incinerate + Sun|0|tik4|mag1|sun|incinerate+acidspray incinerate/burningjealousy+incinerate *
-しっとのほのお・はれ|Burning Jealousy + Sun|1|tikD tik4 tikI|mag1 hun2|sun|* */burningjealousy *
-しっとのほのお・こんじょう|Burning Jealousy + Facade|1|mag1 hun2|berG sbeF berF||burningjealousy */protect facade
+しっとのほのお・はれ|Burning Jealousy + Sun|1|tikD tik4 tikI|mag1 hun2|sun|* */burningjealousy *||drought
+しっとのほのお・こんじょう|Burning Jealousy + Facade|1|mag1 hun2|berG sbeF berF||burningjealousy */protect facade||guts
 こごえるせかい・ぜんたいこうげき|Glaciate + Spread|0|frg1 fsk1 wra2|magE ggdM gstS hunP tikH||glaciate */* *
 こごえるせかい・こわいかお|Glaciate Slow Lock|0|frg3 fsk1|hor1 stg1 cat2||glaciate glaciate/scaryface *
 こごえるせかい・はらだいこ|Glaciate + Belly Drum|2|frg4 fsk1 wra2|#bd||glaciate glaciate/bellydrum *
@@ -556,12 +573,12 @@ const DB_COMBO = `
 はる・ねっさの あらし|Springtide + Sandsear|1|der1 sst1 tik5|mag5 frg2||springtidestorm */sandsearstorm *
 ねっさのあらし・じゅうりょく|Sandsear + Gravity|2|warG crnG|mag5 frg2||gravity */sandsearstorm sandsearstorm
 ねっさのあらし・おいかぜ|Sandsear + Tailwind|1|#tw|mag5 frg2|fast|tailwind */sandsearstorm *
-はるのあらし・はれ|Springtide + Sun|1|magE magC mag4|der1|sun|* */springtidestorm *
+はるのあらし・はれ|Springtide + Sun|1|magE magC mag4|der1|sun|* */springtidestorm *||drought
 はるのあらし・てだすけ|Springtide + Helping Hand|1|#hh|der1 sst1 tik5||helpinghand helpinghand/springtidestorm springtidestorm
 シャカシャカほう・このゆびとまれ|Matcha Gotcha + Follow Me|1|#fm|gst1 sst3 tik2||followme followme/matchagotcha matchagotcha
 シャカシャカほう・てだすけ|Matcha Gotcha + Helping Hand|1|#hh|gst1 tik2||helpinghand helpinghand/matchagotcha matchagotcha
 シャカシャカほう・ねばり|Matcha Gotcha Drain|1|cow2 der4 sst2|gst1 tik2||healpulse+pollenpuff+luminacrash */matchagotcha matchagotcha
-ワイドブレイカー・いかく|Breaking Swipe + Intimidate|1|wolI wolC wolM|ber3 mgd1 sbe2||snarl+crunch */breakingswipe *
+ワイドブレイカー・いかく|Breaking Swipe + Intimidate|1|wolI wolC wolM|ber3 mgd1 sbe2||snarl+crunch */breakingswipe *||intimidate
 ワイドブレイカー・つるぎのまい|Breaking Swipe + Swords Dance|1|ber3 sbe2 cat1|#sd||breakingswipe breakingswipe/swordsdance *
 ワイドブレイカー・とおぼえ|Breaking Swipe + Howl|0|wol1|wol3 cat1 ber3 sbe2 mgd1||howl howl/breakingswipe *
 アシッドボム・ねっぷう|Acid Spray + Heat Wave|1|tik3 sli2|hunH hunN tikH magE||acidspray acidspray/heatwave heatwave
@@ -576,14 +593,14 @@ const DB_COMBO = `
 ぶちかまし・トリックルーム|Headlong Rush + Trick Room|2|warT dgdT sgoT crnT|cav2 sgr1|tr|trickroom */protect headlongrush
 ぶちかまし・おいかぜ|Headlong Rush + Tailwind|1|#tw|gor1 cav2 ber2|fast|tailwind */headlongrush *
 ぶちかまし・いやし|Headlong Rush + Heal|1|cow2 shp3 sstH|gor1 cav2 ber2||* healpulse+pollenpuff>a/headlongrush *
-アーマーキャノン・はれ|Armor Cannon + Sun|1|tikD tikM tik4|mag2 hun1 mag4|sun|* */armorcannon armorcannon
+アーマーキャノン・はれ|Armor Cannon + Sun|1|tikD tikM tik4|mag2 hun1 mag4|sun|* */armorcannon armorcannon||drought
 アーマーキャノン・てだすけ|Armor Cannon + Helping Hand|1|#hh|mag2 hun1 mag4||helpinghand helpinghand/armorcannon armorcannon
 アーマーキャノン・ねこだまし|Armor Cannon + Fake Out|1|#fo|mag2 hun1 mag4||fakeout */armorcannon *
 かふんだんご・はらだいこ|Pollen Puff + Belly Drum|2|cow2 shp3 der4|#bd||* pollenpuff>a/bellydrum *
 かふんだんご・とつげき|Pollen Puff + Reckless|1|cow2 shp3 der4|pigR sgrR horP ber2||* pollenpuff>a/* *
 フラワーヒール・はらだいこ|Floral Healing + Belly Drum|2|sst2 der4|#bd||* floralhealing>a/bellydrum *
 フラワーヒール・ねばり|Floral Healing Stall|1|sst2 der4|knK zomC fzoC sbeC berC||* floralhealing>a/* *
-ジャングルヒール・からげんき|Jungle Healing + Facade|1|cow1 sst2 gst2|sbeF berF berG||junglehealing */protect facade
+ジャングルヒール・からげんき|Jungle Healing + Facade|1|cow1 sst2 gst2|sbeF berF berG||junglehealing */protect facade||guts
 ジャングルヒール・つるぎのまい|Jungle Healing + Swords Dance|1|cow1 sst2 gst2|#sd||* junglehealing/swordsdance *
 じばそうさ・ボディプレス|Magnetic Flux + Body Press|2|cav1 stg3 gst2|irg1 irgF||magneticflux magneticflux/bodypress bodypress
 じばそうさ・はらだいこ|Magnetic Flux + Belly Drum|2|cav1 stg3 irg1|#bd||magneticflux */bellydrum *
@@ -593,7 +610,7 @@ const DB_COMBO = `
 アシストギア・ダブルエース|Gear Up Double Ace|2|dgd1|reaL sgoD knM berM||gearup diamondstorm/* *
 アロマミスト・ちょうのまい|Aromatic Mist + Quiver Dance|1|cow2 shp3 ggd1|derB gstQ sstM||aromaticmist */quiverdance *
 アロマミスト・わるだくみ|Aromatic Mist + Nasty Plot|1|cow2 shp3 ggd1|#np||aromaticmist */nastyplot *
-エールのうた・ボーンアロー|Cheer Song + Bone Arrow|1|pig2 crn5|skeB skeT||dragoncheer helpinghand/bonearrow bonearrow
+エールのうた・ボーンアロー|Cheer Song + Bone Arrow|1|pig2 crn5|skeB skeT||dragoncheer helpinghand/bonearrow bonearrow||skilllink
 エールのうた・きゅうしょ|Cheer Song + Crits|1|pig2 crn5|knG wol2 ske3 horP reaL||dragoncheer helpinghand/* *
 きあいだめ・ねらいうち|Focus Energy + Snipe|1|#fo|ske3||fakeout */focusenergy snipe
 きあいだめ・このゆびとまれ|Focus Energy + Follow Me|1|#fm|ske3||followme */focusenergy snipe
@@ -630,6 +647,141 @@ const DB_COMBO = `
 ゴーストの れんけい|Ghost Alliance|1|sstP wraN|swoS skeB stk2|soul|* */* *
 はがねの れんけい|Steel Alliance|1|irgE irg1|igdA ggdB reaL||* */* *
 もりの れんけい|Grass Alliance|1|der1 cow3|tik5 sst1 horP||* */* *
+もらいび・ふんえん|Flash Fire + Lava Plume|2|magL magF|hunF hunG|sun|lavaplume lavaplume/*||flashfire
+もらいび・かえんほうしゃ|Flash Fire + Flamethrower|2|magF magC|hunF|sun|flamethrower>a */* heatwave||flashfire
+もらいび・わるだくみ|Flash Fire + Nasty Plot|3|magF magL|hunG|sun|lavaplume */nastyplot heatwave||flashfire
+もらいび・ひでり|Flash Fire + Drought|2|tikD tikM|hunF hunG|sun|ragepowder+heatwave */heatwave heatwave||flashfire,drought
+いかりのつぼ・こおりのいぶき|Anger Point + Frost Breath|3|frgF fskF|zomA zomG||frostbreath>a */protect+* *||angerpoint
+いかりのつぼ・トリックフラワー|Anger Point + Flower Trick|3|derF|zomA zomG||flowertrick>a tailwind/* *||angerpoint
+てつのトゲ・いかりのまえば|Iron Barbs + Super Fang|1|catQ|irgB||superfang */followme *||ironbarbs
+てつのトゲ・こうげき|Iron Barbs + Attack|0|irgB|#at||followme followme/* *||ironbarbs
+てつのトゲ・てっぺき|Iron Barbs + Iron Defense|1|cow2 cowR sstH|irgS||healpulse */irondefense bodypress||ironbarbs
+てつのトゲ・スポットライト|Iron Barbs + Spotlight|2|shp4 igd2|irgS irgB||spotlight>a */* *||ironbarbs
+ぼうおん・ばくおんぱ|Soundproof + Boomburst|1|igdN igdM|crn4 sli1 shp5||helpinghand+rockslide */boomburst boomburst||soundproof
+ぼうおん・ほろびのうた|Soundproof + Perish Song|3|igdN|crnP swoP wraP shpP||followme followme protect/perishsong protect protect||soundproof
+ぼうおん・ばくおんぱ・つるぎのまい|Soundproof + Swords Dance|2|crn4 sli1|igdM||boomburst boomburst/swordsdance *||soundproof
+なかまづくり・テレパシー・ばくおんぱ|Entrainment Telepathy Boomburst|3|shpE|#at||entrainment>a boomburst boomburst/* *||telepathy
+なかまづくり・ダブルフレンドガード|Double Friend Guard|3|pigE|cowR shpF ggdF cavW knK||entrainment>a */* *||friendguard
+なかまづくり・さいせいりょく|Entrainment + Regenerator|2|sliE|wolI catQ mgdK||entrainment>a */snarl+fakeout partingshot||regenerator
+びびり・ぶんまわす|Rattled + Brutal Swing|2|reaB zomS|horR horD||brutalswing */protect+* *||rattled
+びびり・ふくろだたき|Rattled + Beat Up|2|wolB catB|horD horR||beatup>a */* *||rattled
+じきゅうりょく・ふくろだたき|Stamina + Beat Up|3|catB wolB|sgoP||beatup>a */* *||stamina
+じきゅうりょく・じならし|Stamina + Bulldoze|1|cam2 kn3 hor2|sgoT sgo1||bulldoze bulldoze/trickroom+spiritbreak *||stamina
+じきゅうりょく・スポットライト|Stamina + Spotlight|1|shp4 igd2 ggd1|sgoT sgo1 sgoM||spotlight>a spotlight>a/* *||stamina
+くだけるよろい・バレットパンチ|Weak Armor + Bullet Punch|2|gorB gorF|knP||bulletpunch>a */* *||weakarmor
+くだけるよろい・アクセルロック|Weak Armor + Accelerock|2|gorB sgrT|knP||accelrock>a */* *||weakarmor
+こおりのからだ・フリーズドライ|Ice Body Heal|1|fskB warB fsk3|fzoC||* freezedry>a/coil *||icebody
+こおりのからだ・このゆびとまれ|Ice Body + Follow Me|1|#fm|fzoC||followme followme/coil *||icebody
+ひでり・ようりょくそ・ちょうのまい|Drought + Chlorophyll Dance|1|magE magC tikI|derB|sun|* */quiverdance *||drought,chlorophyll
+ひでり・ようりょくそ・ほうし|Drought + Chlorophyll Spore|2|magE magC mag4|tikP|sun|* */spore *||drought,chlorophyll
+ひでり・ようりょくそ・リーフストーム|Drought + Chlorophyll Leaf Storm|0|magE magC mag4|derT derC der3|sun|heatwave */leafstorm *||drought,chlorophyll
+ひでり・サンパワー・アーマーキャノン|Drought + Solar Power Cannon|2|tikD tikM tik4|mag2|sun|heatwave */armorcannon armorcannon||drought,solarpower
+ひでり・ちからづく・ねっぷう|Drought + Sheer Force|1|magE magC mag4|tikH|sun|heatwave+eruption */heatwave heatwave||drought,sheerforce
+ひでり・ひなたぼっこ|Drought + Sunbathe|0|magE magC|derW|sun|* */tailwind helpinghand||drought,sunbathe
+ひでり・つけねらう|Drought + Relentless|1|tikD tikI tik4|hunH hunN hun1|sun|heatwave+ragepowder */heatwave+armorcannon *||drought,tsukenerau
+ひでり・ほのおのからだ|Drought + Flame Body|0|tikD tik4|mag1 magL|sun|heatwave */* *||drought,flamebody
+ゆきふらし・ゆきかき・ウェザーボール|Snow Warning Weather Ball|1|frgB wraT|fskW|snow|* */weatherball blizzard||snowwarning,slushrush
+ゆきふらし・ゆきかき・こがらし|Snow Warning Bleakwind|1|warB wraV frg1 wra1|fsk1|snow|blizzard+auroraveil+glaciate */bleakwindstorm *||snowwarning,slushrush
+ゆきふらし・ゆきかき・こおりのちかい|Snow Warning Ice Pledge|0|warB wra1|frg3|snow|blizzard */glaciate *||snowwarning,slushrush
+ゆきふらし・アイスボディ|Snow Warning + Ice Healing|0|frgB warB wraT|fzoI fzoV|snow|blizzard */glacialrush *||snowwarning,snowbody
+ゆきふらし・アイスボディ・ベール|Snow Healing Veil|2|frg1 warB|fzoV|snow|blizzard+glaciate */auroraveil glacialrush||snowwarning,snowbody
+ゆきふらし・れいきのころも|Snow Warning + Spectral Frost|1|frgB warB frg1|wraN wraM|snow|blizzard+glaciate */nastyplot netherblizzard||snowwarning,spectralfrost
+すなおこし・すなのちから・ぶちかまし|Sand Force Headlong Rush|1|camS cam1 camF|gor1|sand|tailwind+rockslide */headlongrush *||sandstream,sandforce
+すなおこし・すなのちから・バレットパンチ|Sand Force Bullet Punch|0|camS camF|gorF|sand|tailwind rockslide/bulletpunch rockslide||sandstream,sandforce
+すなおこし・すなかき・おうえん|Sand Rush + Coaching|1|gorW|camR camD|sand|coaching */rockslide *||sandstream,sandrush
+すなおこし・すなかき・さいはい|Sand Rush + Instruct|2|gorI|camR|sand|fakeout instruct/rockslide rockslide||sandstream,sandrush
+まんげつ・つきのかご|Moon Guard + Moon Cradle|4|mgdS mgdB mgd1 mgdH|crnS|moon|* */nastyplot nightshriek||moonguard,mooncradle
+まんげつ・つきのかご・ばくおんぱ|Moon Cradle Boomburst|4|mgdK mgdB|crn4|moon|snarl+brutalswing protect+kingsshield/darkpulse boomburst||moonguard,mooncradle
+まんげつ・よるのかり|Moon Guard + Night Hunter|4|mgdS mgdB|wol2 swo2|moon|* */* *||moonguard,nighthunter
+いたずらごころ・おいかぜ|Prankster Tailwind|0|swoT swoQ swo3|#sp|fast|tailwind */* *||prankster
+いたずらごころ・おいかぜ・ふんか|Prankster Tailwind Eruption|1|swoT swoQ swo3|magC magE|sun|tailwind */eruption eruption||prankster,drought
+いたずらごころ・ちょうはつ|Prankster Taunt|0|catF crnD crnT swoW swoT|#sd||taunt */swordsdance *||prankster
+いたずらごころ・さいみんじゅつ|Prankster Hypnosis|1|crnH crnG|#np||hypnosis hypnosis/nastyplot *||prankster
+いたずらごころ・さきおくり|Prankster Quash|1|catQ swoQ|sgoD dgdS cowT ggdB magQ||quash quash/* *||prankster
+いたずらごころ・いやなおと|Prankster Screech|1|catS|reaL reaS horM gorF||screech screech/* *||prankster
+いたずらごころ・うそなき|Prankster Fake Tears|1|catS|hunH gstS sstP magE||faketears faketears/* *||prankster
+いたずらごころ・かべ|Prankster Screen|1|crnW|knSD berD sgoS pigW||lightscreen encore/swordsdance+bellydrum+shellsmash *||prankster
+いたずらごころ・アシストギア|Prankster Gear Up|1|crn5|horP hunH reaL skeB||gearup gearup/* *||prankster
+いたずらごころ・トリックガード|Prankster Crafty Shield|2|swo3|knSD berD derB||craftyshield tailwind/swordsdance+bellydrum+quiverdance *||prankster
+いたずらごころ・ダークホール|Prankster Dark Void|3|swo1 crn3|knSD hunN derB reaS||darkvoid darkvoid/swordsdance+nastyplot+quiverdance *||prankster
+いたずらごころ・どくどくコンボ|Prankster Poison Lock|2|crn3|ske2 zom1||poisongas venomdrench/hex+crunch *||prankster
+いたずらごころ・ほろびのうた・ストーカー|Prankster Perish Trap|3|swoP crnP|stkP stkF||perishsong protect protect/protect+fakeout * protect||prankster,stalker
+ストーカー・さきおくり|Shadow Tag Lock|2|stkF stkS stk1|crnH swoW catF||* */taunt+willowisp encore+willowisp+helpinghand||stalker,prankster
+ストーカー・アンコール|Shadow Tag + Encore|2|catF crnW|stkS stkF||encore encore/swordsdance+fakeout *||stalker,prankster
+スキルリンク・デコレーション|Skill Link + Decorate|1|crnD shpD tikP|skeT skeH||decorate */bonearrow bonearrow||skilllink
+スキルリンク・さいはい|Skill Link + Instruct|2|crnI sgrI gorI|skeB skeT||healpulse+rockslide+fakeout instruct/bonearrow bonearrow||skilllink
+スキルリンク・パワースポット|Skill Link + Power Spot|3|dgdP dgdG|skeB skeT||helpinghand helpinghand/bonearrow bonearrow||skilllink,powerspot
+スキルリンク・このゆびとまれ|Skill Link + Follow Me|0|#fm|skeB ske1||followme followme/bonearrow bonearrow||skilllink
+テクニシャン・デコレーション|Technician + Decorate|1|crnD shpD|catH camT cat1||decorate */fakeout+rockblast *||technician
+テクニシャン・コーチング|Technician + Coaching|0|wolC igdF gorW berC|catH camT cat1||coaching coaching/* *||technician
+テクニシャン・じゃくてんはつどう|Technician Policy Trigger|3|cam2|magP frgP||bulldoze */* *||technician
+テクニシャン・じならし|Technician Bulldoze|1|irgT shpT|cam2||followme helpinghand/bulldoze bulldoze||technician,telepathy
+てきおうりょく・てだすけ|Adaptability + Helping Hand|0|#hh|horP horM||helpinghand helpinghand/* *||adaptability
+てきおうりょく・デコレーション|Adaptability + Decorate|1|crnD shpD|horP horM||decorate */extremespeed extremespeed||adaptability
+てきおうりょく・パワースポット|Adaptability + Power Spot|3|dgdP dgdS|horP horM||helpinghand+diamondstorm */* *||adaptability,powerspot
+てきおうりょく・フレンドガード|Adaptability + Friend Guard|0|igdF pigF|horP horM||followme helpinghand/* *||adaptability,friendguard
+かたいツメ・コーチング|Tough Claws + Coaching|1|wolC igdF gorW|reaS reaB rea2||coaching */doubleironbash *||toughclaws
+かたいツメ・いかく|Tough Claws + Intimidate|1|wolI wolC wolQ|reaS reaB||snarl */swordsdance+* *||toughclaws,intimidate
+かたいツメ・パワースポット|Tough Claws + Power Spot|3|dgdP|reaS rea2||helpinghand helpinghand/doubleironbash *||toughclaws,powerspot
+いしあたま・てだすけ|Rock Head + Helping Hand|0|#hh|sgrR cav2||helpinghand helpinghand/headsmash headsmash||rockhead
+いしあたま・パワースポット|Rock Head + Power Spot|3|dgdP dgdG|sgrR cav2 sgr2||helpinghand helpinghand/headsmash headsmash||rockhead,powerspot
+いしあたま・じゅうりょく|Rock Head + Gravity|2|crnG warG|sgrR cav2 sgr2||gravity helpinghand+*/headsmash headsmash||rockhead
+いしあたま・コーチング|Rock Head + Coaching|0|wolC igdF berC|sgrR cavG cav2||coaching coaching/headsmash headsmash||rockhead
+すてみ・おいかぜ|Reckless + Tailwind|0|#tw|pigR|fast|tailwind */doubleedge doubleedge||reckless
+すてみ・かいふく|Reckless + Heal Pulse|1|sstH cow2 gstH|pigR pigW||* healpulse>a/doubleedge doubleedge||reckless
+てつのこぶし・コーチング|Iron Fist + Coaching|0|wolC igdF berC|gorB sgrI||coaching coaching/bulletpunch+shadowpunch *||ironfist
+おおツノ・てだすけ|Antler + Helping Hand|0|#hh|stgS stgT||helpinghand helpinghand/smartstrike smartstrike||antler
+おおツノ・コーチング|Antler + Coaching|0|wolC igdF gorW|stgS stgT||coaching */* smartstrike||antler
+かたいひづめ・おうえん|Hard Hoof + Support|0|#hh|horT hor2||helpinghand helpinghand/stampede+gallop *||hardhoof
+ふくがん・ふぶき・おいかぜ|Compound Eyes Tailwind|0|#tw|frgC|fast|tailwind */blizzard blizzard||compoundeyes
+ふくがん・あらし|Compound Eyes Storm|1|#hh|frg2||helpinghand helpinghand/bleakwindstorm+sandsearstorm *||compoundeyes
+ちからづく・うそなき|Sheer Force + Fake Tears|1|catS zomM|tikH tik5 crn2||faketears faketears/* *||sheerforce
+ちからづく・はらだいこ|Sheer Force Belly Drum|1|#fo|pigB||fakeout */bellydrum bodyslam||sheerforce
+きょううん・エール|Super Luck + Cheer|1|pig2 crn5|knG||dragoncheer helpinghand/* *||superluck
+スナイパー・エール|Sniper + Cheer|1|pig2 crn5|ske3 fskF||dragoncheer helpinghand/snipe+frostbreath *||sniper
+スナイパー・こおりのいぶき|Sniper Frost Breath|0|#hh|fskF||helpinghand helpinghand/frostbreath frostbreath||sniper
+よるのかり・エール|Night Hunter + Cheer|1|pig2 crn5|wol2 swo2||dragoncheer helpinghand/* *||nighthunter
+つけねらう・このゆびとまれ|Relentless + Follow Me|0|#fm|hunH hunP hun1||followme followme/* *||tsukenerau
+つけねらう・パワースポット|Relentless + Power Spot|3|dgdP dgdS|hunH hun1||helpinghand+diamondstorm */* *||tsukenerau,powerspot
+つけねらう・ねこだまし|Relentless + Fake Out|0|#fo|hunH hun1 hun2||fakeout */* *||tsukenerau
+しにがみのかま・いかりのまえば|Reaper + Super Fang|1|catQ|reaL rea1||superfang superfang/soulharvest+assurance *||reaper
+しにがみのかま・いわなだれ|Reaper + Rock Slide|1|#rs|reaL rea1||rockslide rockslide/bulletpunch+* *||reaper
+しにがみのかま・まんげつ|Reaper + Full Moon|4|mgdB mgd1|reaL|moon|* */* *||reaper,moonguard
+いかく・フレンドガード|Intimidate + Friend Guard|0|wolI wolC wolQ|igdF igdW igdH||snarl */* *||intimidate,friendguard
+いかく・せいれいのけがわ|Intimidate + Spirit Fur|1|wolI wolC|sbeB||snarl coaching+taunt/bellydrum *||intimidate,spiritfur
+いかく・ようもう|Intimidate + Wool|0|wolM wolC|shpF shp4||* */healpulse+cottonspore *||intimidate,wool
+いかく・さいせいりょく|Intimidate + Regenerator|1|wolI wolQ|sstT sliA sst1||snarl partingshot/* *||intimidate,regenerator
+いかく・はらぺこ|Intimidate + Hungry|1|wolI wolC wolQ|berD||snarl */bellydrum suckerpunch||intimidate,hungry
+フレンドガード・はらぺこ|Friend Guard + Hungry|1|pigF igdF igdS|berD||followme followme/bellydrum suckerpunch||friendguard,hungry
+フレンドガード・しゅごしゃ|Friend Guard + Gold Guard|1|igdF pigF igdW|ggdM ggdB ggd2||followme */* *||friendguard,goldguard
+フレンドガード・ようもう|Friend Guard + Wool|0|igdH pigN|shpF shp4||reflect+followme */* *||friendguard,wool
+フレンドガード・ふしのきし|Friend Guard + Undying Knight|1|pigF igdF|knSD knM||followme followme/swordsdance *||friendguard,undyingknight
+フレンドガード・がんじょう|Friend Guard + Sturdy|0|pigF igdF|cavT cavM||followme+fakeout */* *||friendguard,sturdy
+しゅごしゃ・まんたん キープ|Guardian Full-HP Loop|2|sstH cowR gstH shpS|igdA ggdB dgdT ggdM||* healpulse>a/* *||ironguard,goldguard,diamondguard
+おもてなし・しゅごしゃ|Hospitality + Guardian|1|shpD ggdF|igdA dgdT|host|followme */* *||hospitality,ironguard,diamondguard
+おもてなし・すてみ|Hospitality + Reckless|1|shp2 ggdF shpD|pigR|host|helpinghand+followme+decorate */doubleedge doubleedge||hospitality,reckless
+いやしのこころ・ねむる|Healer + Rest|1|gstH ggdH gst2|irg3||healpulse+followme+junglehealing */harden rest||healer
+いやしのこころ・ふゆごもり|Healer + Hibernate|0|ggdH|berC ber3||followme */yawn *||healer,hibernate
+たましいのきょうめい・おきみやげ|Soul Resonance + Memento|1|zomM zomX|swoS sstP sgoD|soul|memento/* *||soulresonance
+たましいのきょうめい・みちづれ|Soul Resonance + Destiny Bond|2|wraD|swoS sstP sgoS|soul|destinybond destinybond/* *||soulresonance
+たましいのきょうめい・じばく|Soul Resonance + Self-Destruct|1|zomX fzoX|swoS sstP sgoS sbeR|soul|selfdestruct/protect *||soulresonance
+むれのきずな・とおぼえ|Pack Bond + Howl|0|wolH wol3|wolM wol2 berM horM catH||howl howl/* *||packbond
+こんじょう・コーチング|Guts + Coaching|1|wolC igdF gorW|berF berG sbeF||coaching coaching/protect facade||guts
+こんじょう・しんそく おにび|Guts + Prankster Burn|2|crnW swoW|berQ ber2 sbe1||willowisp>a */* *||guts,prankster
+こんじょう・ふんえん|Guts + Lava Plume|2|magL magF|berQ berM ber2||lavaplume lavaplume/* *||guts
+てんねん・つぼみ くずし|Unaware Wall|1|sliF sli2 stgW|knSD derB reaS||followme+wideguard followme+*/swordsdance+quiverdance *||unaware
+ノーてんき・しぜんとのちょうわ|Cloud Nine + Harmony|4|gstS gst1|stgN cowH stg3||* */* *||harmony,cloudnine
+しぜんとのちょうわ・てだすけ|Harmony + Helping Hand|4|#hh|gstS gst1||helpinghand helpinghand/leafstorm+matchagotcha *||harmony
+てつのからだ・このゆびとまれ|Iron Body Follow Me|0|irgF|#sd||followme followme/swordsdance *||ironbody
+ぶあついかわ・いかりのこな|Thick Hide Rage Powder|0|cowR|#at||ragepowder ragepowder/* *||thickhide
+どんかん・トリックルーム|Oblivious Trick Room|1|#fo|fzoT|tr|fakeout */trickroom *||oblivious
+するどいめ・ベール|Keen Eye Veil|1|frgB warB wraT|fskV|snow|blizzard */auroraveil snarl||keeneye,snowwarning
+ほのおのからだ・スポットライト|Flame Body + Spotlight|1|shp4 igd2 ggd1|magW||spotlight>a spotlight>a/burningbulwark+* *||flamebody
+くさったからだ・スポットライト|Rotten Body + Spotlight|1|shp4 igd2 ggd1|zomB zom2||spotlight>a spotlight>a/banefulbunker+* *||rottenbody
+ひやりはだ・ほろびのうた|Chill Skin Perish|3|stkP stk1|wraP||protect * protect/perishsong protect protect||chillskin,stalker
+うらみのからだ・だいばくはつ|Grudge Explosion|2|sgoX|sstP swoS knSD|soul|explosion/* *||grudgebody
+そうしょく・いかりのこな|Sap Sipper Rage Powder|1|derR|horP horM derB||ragepowder */petalblizzard+quiverdance *||sapsipper
+ふじみ・のろい|Undead Curse|1|cowR shpF sstH|zomC||* healpulse>a/curse curse||undead
 なきごえ・しっぽをふる|Growl + Tail Whip|0|pig1 wol1 cow1 fzo1|hor1 stg1||growl */tailwhip *|w
 てをつなぐ・なかよし|Hold Hands Friends|0|pig1 ber1|irg3 sli4||holdhands */holdhands *|w
 てをつなぐ・たいあたり|Hold Hands + Tackle|0|pig1 ber1 irg3|sli3 sli4||holdhands holdhands/tackle *|w
@@ -686,5 +838,5 @@ const DB_COMBO = `
   .map((r) => {
     const a = r.split("|"),
       x = (s) => [].concat(...s.split(" ").map((k) => (k[0] === "#" ? DB_GRP[k.slice(1)].split(" ") : [k])));
-    return { n: a[0], en: a[1], lv: +a[2], A: x(a[3]), B: x(a[4]), bk: a[5], w: a[7] ? 1 : 0, s: a[6].split("/").map((y) => y.split(" ")) };
+    return { n: a[0], en: a[1], lv: +a[2], A: x(a[3]), B: x(a[4]), bk: a[5], w: a[7] ? 1 : 0, ab: a[8] ? a[8].split(",") : null, s: a[6].split("/").map((y) => y.split(" ")) };
   });
