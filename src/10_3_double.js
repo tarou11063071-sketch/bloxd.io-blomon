@@ -8,7 +8,7 @@
 
 // ダブルバトルに する(_r の あと すぐ よぶ)
 function dInit(e) {
-  ((e.A = [[null, null], [null, null]]), (e.fs = [0, 0]), (e.cs = [0, 0]), (e.dc = [[null, null], [null, null]]), (e.tsel = [null, null]), (e.wg = [0, 0]), (e.qg = [0, 0]), (e.grav = 0));
+  ((e.A = [[null, null], [null, null]]), (e.fs = [0, 0]), (e.cs = [0, 0]), (e.dc = [[null, null], [null, null]]), (e.tsel = [null, null]), (e.wg = [0, 0]), (e.qg = [0, 0]), (e.cg = [0, 0]), (e.mb = [0, 0]), (e.duo = null), (e.grav = 0));
   return e;
 }
 // せんしゅつの かず(シングル3・ダブル4)
@@ -120,7 +120,7 @@ function dSf(e) {
       he(m) === "quick" && Math.random() < 0.2 && ((r.quick = 1), M(e, `${H(m)}は せんせいのつるぎで すばやく うごいた！`));
     }
   }
-  (e.turn++, Jn(e, 300), (e.wg = [0, 0]), (e.qg = [0, 0]), (e.acts = as));
+  (e.turn++, Jn(e, 300), (e.wg = [0, 0]), (e.qg = [0, 0]), (e.cg = [0, 0]), (e.mb = [0, 0]), (e.duo = null), (e.acts = as));
   while (as.length && !e.Me) {
     const tr = e.trickRoom > 0;
     // すばやさは まいかい はかりなおす(おいかぜなどが その ターンから きく)
@@ -144,7 +144,7 @@ function dSf(e) {
   for (const o of act(e)) o.dome.length && Je(e, () => El(e, o));
   e.Me || Hf(e);
   for (const o of act(e)) ((o.St = !1), (o.enduring = !1), (o.flinched = !1), o.jt++, (o.At = null), (o.hh = 0), (o.cen = 0));
-  ((e.acts = null), (e.wg = [0, 0]), (e.qg = [0, 0]));
+  ((e.acts = null), (e.wg = [0, 0]), (e.qg = [0, 0]), (e.cg = [0, 0]), (e.mb = [0, 0]), (e.duo = null));
 }
 // のこりの こうどうで、これから うごく もの
 function dWait(e, m) {
@@ -186,6 +186,13 @@ function dHit(e, t, n, o, r) {
     ts = k === "foes" ? foesOf(e, n) : k === "all" ? foesOf(e, n).concat(y || []) : [dAim(e, n, r, t.tg)].filter((x) => x);
   if (!ts.length) return M(e, t.tg && t.tg[0] === n.q ? "しかし うまく きまらなかった！" : "しかし あいてが いない！");
   const sp = k !== "one";
+  // りんしょう・ちかい: みかたが つづけて うごき、あとから つかった ほうが 2ばい
+  if (r.duo) {
+    const w = y && dWait(e, y)[0];
+    if (e.duo && e.duo.k === r.duo && e.duo.m === y) ((r = Object.assign({}, r, { $: r.$ * 2 })), M(e, "ふたりの わざが かさなって いりょくが あがった！"));
+    else w && w.move && w.move.duo === r.duo && (w.ord = 2);
+    e.duo = { k: r.duo, m: n };
+  }
   n._spm = sp && ts.length > 1;
   e.spl = ts.length > 1 ? { an: Q[r.anim], n: 0, sf: 0 } : null;
   for (const x of ts) {
@@ -204,8 +211,19 @@ function dHit(e, t, n, o, r) {
       (se(e, x, "telepathy"), M(e, `${H(x)}は みかたの こうげきを よけた！`));
       continue;
     }
+    // たたみがえし(こうげきわざ)・トリックガード(へんかわざ)
+    if (x.q !== n.q && !r.breakProtect && (r.g === "status" ? e.cg[x.q] && !skipGuard(r) : e.mb[x.q])) {
+      (U(e, Q.blocked, n, x), M(e, `${r.g === "status" ? "トリックガード" : "たたみがえし"}が ${H(x)}を まもった！`));
+      continue;
+    }
+    if (r.pollen && x === y) {
+      if (x.hp >= x.F) M(e, `${H(x)}の HPは まんたんだ！`);
+      else (U(e, Q.healpulse, n, x), dHeal(e, x, 1 / 2), M(e, `${H(x)}の たいりょくが かいふくした！`));
+      continue;
+    }
     const h = x.hp;
-    PfB(e, t, n, x, r);
+    PfB(e, t, n, x, r.dbHit && x.dmT === e.turn ? Object.assign({}, r, { $: r.$ * 2 }) : r);
+    x.hp < h && (x.dmT = e.turn);
     t.hit = [x, h]; // とんぼがえり・ともえなげの はんてい用(ねらった あいてと あたる前の HP)
   }
   ((e.spl = null), (n._spm = !1));
@@ -242,12 +260,38 @@ function dbSelf(e, t, n, o, r) {
       ((e[r.db === "wide" ? "wg" : "qg"][n.q] = 1), (n.Ve = (n._pv || 0) + 1), an(), M(e, Dt(n.q, `みかたの まわりを ${r.name}が まもっている！`, `あいての まわりを ${r.name}が まもっている！`)));
       return;
     case "dew": {
-      const s = [n, y].filter((x) => x && x.hp < x.F);
+      const s = [n, y].filter((x) => x && (x.hp < x.F || (r.cure && x.status)));
       if (!s.length) return no();
       an();
-      for (const x of s) (dHeal(e, x, 1 / 4), M(e, `${H(x)}の たいりょくが かいふくした！`));
+      for (const x of s) {
+        x.hp < x.F && (dHeal(e, x, 1 / 4), M(e, `${H(x)}の たいりょくが かいふくした！`));
+        r.cure && x.status && ((x.status = null), (x.It = 0), (e.pe = !0), M(e, `${H(x)}の じょうたいいじょうが なおった！`));
+      }
       return;
     }
+    case "aroma":
+      if (!y) return no();
+      (an(y), $e(e, y, { spd: 1 }));
+      return;
+    case "cheer":
+      if (!y || y.focus) return no();
+      ((y.focus = !0), an(y), M(e, `${H(y)}は はりきっている！`));
+      return;
+    case "mat":
+    case "craft":
+      if (!e.A || t.isLast) return no();
+      ((e[r.db === "mat" ? "mb" : "cg"][n.q] = 1), an(), M(e, Dt(n.q, `みかたの まわりを ${r.name}が まもっている！`, `あいての まわりを ${r.name}が まもっている！`)));
+      return;
+    case "acu": {
+      const s = Object.keys(n.ie).filter((k) => n.ie[k] < 6);
+      if (!s.length) return no();
+      (an(n), $e(e, n, { [s[Math.floor(Math.random() * s.length)]]: 2 }));
+      return;
+    }
+    case "hands":
+      if (!y) return no();
+      (an(y), M(e, `${H(n)}は ${H(y)}と なかよく てを つないだ！`));
+      return;
     case "coach":
       if (!y) return no();
       (an(y), $e(e, y, { atk: 1, def: 1 }));
@@ -309,6 +353,19 @@ function dbOne(e, t, n, o, r) {
     ((n.ab0 = n.ab0 || a), (o.ab0 = o.ab0 || b2), (n.ability = b2), (o.ability = a));
     (an(), M(e, `${H(n)}と ${H(o)}の とくせいが いれかわった！`), M(e, `${H(n)}は「${_e[b2].name}」 ${H(o)}は「${_e[a].name}」に なった！`));
     for (const x of [n, o]) e.Me || g0(e, x);
+  } else if (r.db === "spot") {
+    if (!e.A) return no();
+    ((o.cen = 1), an(), M(e, `${H(o)}は ちゅうもくの まとに なった！`));
+  } else if (r.db === "psych" || r.db === "heart") {
+    // のうりょくの へんかを コピー・いれかえ
+    for (const k in n.ie) {
+      const a = n.ie[k];
+      ((n.ie[k] = o.ie[k]), r.db === "heart" && (o.ie[k] = a));
+    }
+    ((e.pe = !0), an(), M(e, r.db === "heart" ? `${H(n)}は ${H(o)}と のうりょくの へんかを いれかえた！` : `${H(n)}は ${H(o)}の のうりょくの へんかを コピーした！`));
+  } else if (r.db === "venom") {
+    if (o.status !== "psn") return M(e, `${H(o)}には こうかが ないようだ...`);
+    (an(), $e(e, o, { atk: -1, spa: -1, spe: -1 }, !0));
   } else if (r.db === "entr") {
     if (fix(n) || fix(o) || n.ability === o.ability) return no();
     ((o.ab0 = o.ab0 || o.ability), (o.ability = n.ability));
@@ -514,6 +571,48 @@ for (const [k, c] of [
   ["brutalswing", { go: "zig", h: "slam", c: l.dark, c2: l.le }],
   ["earthquake", { k: "boom", c: l.Oe, c2: l.Ke }],
   ["makeitrain", { s: "rain", it: "Gold Coin", n: 9, big: 1, c: l.we, c2: l.de }],
+  ["round", { s: "wave", n: 4, wide: 1, c: l.$e, c2: l.O }],
+  ["firepledge", { s: "storm", K: [255, 110, 30, 0.28] }],
+  ["grasspledge", { s: "storm", K: [70, 200, 70, 0.28] }],
+  ["icepledge", { s: "storm", K: [140, 220, 255, 0.28] }],
+  ["assurance", { go: "dash", h: "slam", c: l.dark, c2: l.le }],
+  ["bulldoze", { k: "boom", c: l.Oe, c2: l.Ke }],
+  ["boomburst", { s: "wave", n: 7, wide: 1, big: 1, c: l.O, c2: l.te }],
+  ["sludgewave", { s: "storm", K: [130, 60, 170, 0.3] }],
+  ["mistyexplosion", { k: "boom", c: l.le, c2: l.$e }],
+  ["swift", { s: "wave", n: 5, c: l.we, c2: l.O }],
+  ["incinerate", { s: "storm", K: [255, 140, 40, 0.25] }],
+  ["burningjealousy", { s: "storm", K: [255, 80, 120, 0.28] }],
+  ["glaciate", { s: "storm", it: "Snowball" }],
+  ["bleakwindstorm", { s: "storm", K: [150, 210, 255, 0.3] }],
+  ["sandsearstorm", { s: "storm", K: [220, 170, 80, 0.3] }],
+  ["springtidestorm", { s: "storm", K: [255, 160, 200, 0.3] }],
+  ["matchagotcha", { s: "drain", c: l.be, c2: l.Qe }],
+  ["breakingswipe", { go: "zig", h: "slam", c: l.O, c2: l.te }],
+  ["acidspray", { s: "drain", c: l.be, c2: l.we }],
+  ["luminacrash", { s: "wave", n: 4, c: l.le, c2: l.$e }],
+  ["spiritbreak", { go: "dash", h: "slam", c: l.le, c2: l.$e }],
+  ["headlongrush", { go: "dash", h: "slam", big: 1, c: l.Oe, c2: l.Ke }],
+  ["armorcannon", { s: "storm", K: [255, 90, 20, 0.35] }],
+  ["pollenpuff", { s: "wave", n: 2, c: l.we, c2: l.be }],
+  ["floralhealing", { k: "heal", c: l.be, c2: l.$e }],
+  ["junglehealing", { k: "heal", c: l.be, c2: l.we }],
+  ["magneticflux", { k: "buff", c: l.Ue, c2: l.we }],
+  ["gearup", { k: "buff", c: l.O, c2: l.we }],
+  ["aromaticmist", { k: "buff", c: l.$e, c2: l.be }],
+  ["dragoncheer", { k: "buff", c: l.te, c2: l.we }],
+  ["matblock", { k: "screen", c: l.Oe, c2: l.Ke }],
+  ["craftyshield", { k: "screen", c: l.$e, c2: l.le }],
+  ["spotlight", { k: "mark", mark: "heart", c: l.we, c2: l.O }],
+  ["psychup", { k: "buff", c: l.le, c2: l.te }],
+  ["heartswap", { k: "trick", c: l.$e }],
+  ["venomdrench", { k: "debuff", c: l.le, c2: l.dark }],
+  ["poisongas", { k: "ail", st: "psn", cloud: 1, c: l.le, c2: l.dark }],
+  ["darkvoid", { k: "ail", st: "slp", cloud: 1, c: l.dark, c2: l.le }],
+  ["stringshot", { k: "debuff", c: l.O, c2: l.be }],
+  ["sweetscent", { k: "debuff", c: l.$e, c2: l.O }],
+  ["acupressure", { k: "buff", c: l.te, c2: l.O }],
+  ["holdhands", { k: "heart", c: l.$e, c2: l.te }],
 ])
   ((c.ty = F[k].type), (c.pw = F[k].$ > 1 ? F[k].$ : 80), (c.mk = k), F[k].ze && (c.multi = 1), (F[k].anim = k), (Q[k] = rf(c)));
 for (const k of ["kingsshield", "spikyshield", "banefulbunker", "burningbulwark"]) ((F[k].anim = k), (Q[k] = Q.protect));

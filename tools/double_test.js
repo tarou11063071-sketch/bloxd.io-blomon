@@ -86,27 +86,30 @@ if (on('data')) {
       if (!DB_SETS[id]) return b2.push(c.n + ' ? ' + id);
       const mv = DB_SETS[id][5].split(' ');
       (c.s[i] || []).forEach((k) => k.replace(/>a$/, '').split('+').some((z) => z === '*' || mv.indexOf(z) >= 0) || b2.push(`${c.n}: ${id} ${k}`));
+      (c.s[i] || []).forEach((k) => k.replace(/>a$/, '').split('+').forEach((z) => z === '*' || F[z] || b2.push(`${c.n}: unknown move ${z}`)));
     }));
   }
   check(!b2.length && uniq(DB_COMBO.map((c) => c.n)) && uniq(DB_COMBO.map((c) => c.en)), `${DB_COMBO.length} combos (${pairs} pairs) are valid ${b2.slice(0, 6).join(', ')}`);
-  const cnt = {}, tb = [];
+  const cnt = {}, tb = [], pl = {};
   for (const a of t.Ao) for (const reg of Object.keys(t.qe)) {
     const seen = new Set();
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 100; i++) {
       const r = call(t.dbTeam, a, null, reg); if (!r) { tb.push('null'); continue; }
-      seen.add(r.combo.n); call(t.evoTeam, r.team, a, reg);
+      r.combo.plain ? (pl[a.id] = (pl[a.id] || 0) + 1) : seen.add(r.combo.n); call(t.evoTeam, r.team, a, reg);
       const kk = r.team.map((m) => m.key), it = r.team.map((m) => m.item).filter(Boolean), rar = kk.map((k) => j[k].W);
       (kk.length !== 6 || !uniq(kk)) && tb.push(a.id + reg + ' size/dup ' + kk);
       uniq(it) || tb.push(a.id + reg + ' item ' + it);
       rar.filter((x) => x === '禁止伝説').length > 1 && tb.push(a.id + reg + ' legend');
       rar.some((x) => t.qe[reg].rt.indexOf(x) < 0 || a.rt.indexOf(x) < 0) && tb.push(a.id + reg + ' rarity ' + rar);
       (r.team.filter((m) => m.cmb).length !== 2 || !r.team[0].cmb || !r.team[1].cmb) && tb.push(a.id + reg + ' leads');
-      r.combo.m.some((x, i) => !r.team[i].moves.some((z) => z.id === x)) && tb.push(a.id + ' combo move ' + r.combo.n + ' ' + r.combo.m + ' ' + r.team.slice(0, 2).map((m) => m.setId + ':' + m.moves.map((z) => z.id)));
+      !r.combo.plain && r.combo.m.some((x, i) => !r.team[i].moves.some((z) => z.id === x)) && tb.push(a.id + ' combo move ' + r.combo.n + ' ' + r.combo.m + ' ' + r.team.slice(0, 2).map((m) => m.setId + ':' + m.moves.map((z) => z.id)));
     }
     cnt[a.id + reg] = seen.size;
   }
   check(!tb.length, `teams for 6 ranks x ${Object.keys(t.qe).length} rules are legal ${[...new Set(tb)].slice(0, 5).join(' / ')}`);
-  check(Object.values(cnt).every((n) => n >= 20), 'different combos in 60 teams: ' + JSON.stringify(cnt));
+  check(Object.values(cnt).every((n) => n >= 8), 'different combos in 100 teams: ' + JSON.stringify(cnt));
+  const pv = t.Ao.map((a) => pl[a.id] || 0);
+  check(pv.every((n, i) => !i || n < pv[i - 1]), 'weaker CPUs fight without a combo more often (teams without combo / 300): ' + pv);
 }
 
 // ===================== rule =====================
@@ -216,6 +219,30 @@ if (on('rule')) {
     call(t.dFuR, b); until(() => b.oe === 'select'); check(t.act(b).length === 4 && t.act(b).every((q) => q.hp > 0 && !q.perish), 'four new Bromon are in');
     quit(b);
   }
+  {
+    // ついかの わざ
+    const A = [mk('sheep', 'round pollenpuff boomburst psychup'), mk('sheep', 'round spotlight craftyshield junglehealing'), FILL(), FILL()],
+      B = [mk('sheep', 'assurance poisongas bellydrum growl', { sp: t.Cu('H1') }), mk('sheep', 'venomdrench swift magneticflux holdhands'), FILL(), FILL()];
+    for (const m of A.concat(B)) for (const q of m.moves) F[q.id] || check(false, 'no move ' + q.id);
+    const b = start(A, B, true), [a, s] = b.A[0], [x, y] = b.A[1], N0 = { type: 'none' }, L = (m) => m.F - m.hp;
+    const go = (a1, a2, c1, c2, r) => { for (const m of t.act(b)) { m.hp = m.F; m.status = null; m.Ve = 0; for (const k in m.ie) m.ie[k] = 0; m.moves.forEach((q) => (q.pp = 20)); } return turn(b, [a1 || N0, a2 || N0], [c1 || N0, c2 || N0], r); };
+    go(ac(a, 'round', x)); const r1 = L(x); go(ac(a, 'round', x), ac(s, 'round', x)); check(Math.abs(L(x) / r1 - 3) < 0.15, `round: the second one is x2 (${(L(x) / r1).toFixed(2)} = 1 + 2)`);
+    s.moves.forEach((q) => 0); go(null, null, ac(x, 'assurance', a)); const as1 = L(a); go(null, null, ac(x, 'assurance', a), ac(y, 'swift')); const b1 = L(a); go(null, null, null, ac(y, 'swift')); const sw = L(a);
+    check(as1 > 0 && (Math.abs(b1 - sw - as1 * 2) <= 3 || Math.abs(b1 - sw - as1) <= 3), `assurance x1/x2 by order (${as1}, ${b1 - sw})`);
+    x.Ie.spe = 1; go(null, null, ac(x, 'assurance', a), ac(y, 'swift')); check(Math.abs(L(a) - sw - as1 * 2) <= 3, 'assurance is x2 on a target that already took damage');
+    for (const m of t.act(b)) m.hp = m.F; s.hp = 5; turn(b, [ac(a, 'pollenpuff', s), N0], [N0, N0]); check(s.hp > s.F / 2, 'pollen puff heals the ally'); go(ac(a, 'pollenpuff', x)); check(L(x) > 0, 'pollen puff damages a foe');
+    go(ac(a, 'boomburst')); check(L(x) > 0 && L(y) > 0 && L(s) > 0, 'boomburst hits everyone else');
+    go(null, null, ac(x, 'poisongas')); check(a.status === 'psn' && s.status === 'psn', 'poison gas hits both foes');
+    turn(b, [N0, N0], [N0, ac(y, 'venomdrench')]); check(a.ie.spa === -1 && s.ie.spe === -1, 'venom drench lowers poisoned foes'); a.hp = 9; turn(b, [N0, ac(s, 'junglehealing')], [N0, N0]); check(!a.status && !s.status && a.hp > 9, 'jungle healing heals and cures both');
+    go(null, null, null, ac(y, 'venomdrench')); check(a.ie.spa === 0, 'venom drench fails on healthy foes');
+    go(null, ac(s, 'craftyshield'), ac(x, 'growl')); check(a.ie.atk === 0 && s.ie.atk === 0, 'crafty shield blocks status moves'); go(null, null, ac(x, 'growl')); check(a.ie.atk === -1 && s.ie.atk === -1, 'growl lowers both foes');
+    go(ac(a, 'round', y), null, ac(x, 'bellydrum')); go(ac(a, 'psychup', x), null, null, null); x.ie.atk = 6; turn(b, [ac(a, 'psychup', x), N0], [N0, N0]); check(a.ie.atk === 6, 'psych up copies stat changes');
+    go(null, null, null, ac(y, 'magneticflux')); check(x.ie.def === 1 && y.ie.spd === 1, 'magnetic flux raises both');
+    go(null, ac(s, 'spotlight', x), null, null); go(ac(a, 'round', y), ac(s, 'spotlight', x)); check(L(x) > 0 && L(y) === 0, 'spotlight redirects moves');
+    check(/つないだ/.test(go(null, null, null, ac(y, 'holdhands'))), 'hold hands does nothing but works'); quit(b);
+    const c = start([mk('gorilla', 'matblock rest'), FILL(), FILL(), FILL()], [mk('sheep', 'swift growl'), FILL(), FILL(), FILL()], true), g = c.A[0][0], f = c.A[1][0]; g.Ie.spe = 999;
+    turn(c, [ac(g, 'matblock'), N0], [ac(f, 'swift'), N0]); check(L(g) === 0 && L(c.A[0][1]) === 0, 'mat block protects both on the first turn'); turn(c, [ac(g, 'matblock'), N0], [ac(f, 'swift'), N0]); check(L(g) > 0, 'mat block fails after the first turn'); quit(c);
+  }
   check(!errs.length && !ctx.__perr.length, 'rule: no runtime errors ' + (errs[0] || ctx.__perr[0] || ''));
 }
 
@@ -277,6 +304,7 @@ if (on('mode')) {
   randomParty(); call(t.Er, P, 'gold', null, true); tick(3); b = t.ie[P]; until(() => b.oe === 'preview', 900); tick(5); mu = Math.max(mu, ui()); b.orders[0] = [0, 1, 2, 3]; call(t.Ds, b); until(() => b.oe === 'select'); tick(3); mu = Math.max(mu, ui()); call(t.J0, b, 0, 0); tick(2); mu = Math.max(mu, ui()); quit(b);
   check(mu > 10 && mu <= 66, 'UI meshes per player: ' + mu);
   for (const c of DB_COMBO) { const a = DB_SETS[c.A[0]], d = DB_SETS[c.B[0]]; call(t.dPlanMsg, { combo: { n: c.n, en: c.en, k: [a[0], d[0]], m: [a[5].split(' ')[0], d[5].split(' ')[0]] } }, P); }
+  call(t.dPlanMsg, { combo: { plain: 1 } }, P);
   // タワー
   call(t.bi, P, 'tower'); tick(10); call(t.towerClick, P, t.T[P].its, 413); tick(5); mu = ui();
   check(t.T[P].twD === 1 && mu < 55, 'tower screen has the doubles switch');

@@ -12,6 +12,9 @@ const DB_LV = [
   { r: 0, n: 0.04, s: 1, k: 3, sw: 1 },
   { r: 0, n: 0.01, s: 1, k: 4, sw: 1 },
 ];
+// チームが コンボなしに なる かくりつ / コンボを つかうとき「あまり つよくない コンボ」に なる かくりつ(木→ムーンオーブ)
+const DB_PLAIN = [0.75, 0.6, 0.45, 0.3, 0.18, 0.08],
+  DB_WEAK = [0.7, 0.5, 0.3, 0.15, 0.07, 0.02];
 function dLvI(e) {
   if (e.dlv !== void 0) return e.dlv;
   const i = Ao.findIndex((x) => x.id === e.Ft);
@@ -95,7 +98,25 @@ function dUtil(e, m, r, x) {
     case "hpulse":
       return x.q === q ? (x.hp < x.F * 0.75 ? Math.min(0.5, 1 - x.hp / x.F) * 0.75 : -0.3) : -1;
     case "dew":
-      return [m, y].reduce((s, a) => s + (a ? Math.min(0.25, 1 - a.hp / a.F) * 0.6 : 0), -0.05);
+      return [m, y].reduce((s, a) => s + (a ? Math.min(0.25, 1 - a.hp / a.F) * 0.6 + (r.cure && a.status ? 0.2 : 0) : 0), -0.05);
+    case "aroma":
+      return y ? dBoost(y, { spd: 1 }) : -0.5;
+    case "cheer":
+      return y && !y.focus ? 0.12 : -0.4;
+    case "mat":
+    case "craft":
+      return y ? -0.04 : -0.4;
+    case "acu":
+      return 0.06;
+    case "hands":
+      return -0.18;
+    case "spot":
+      return x.q === q ? -0.02 : -0.3;
+    case "psych":
+    case "heart":
+      return x.q === q && r.db === "heart" ? -0.1 : Hn(x) > Hn(m) ? 0.12 * (Hn(x) - Hn(m)) * (r.db === "heart" ? 1.6 : 1) : -0.3;
+    case "venom":
+      return x && x.status === "psn" ? -dBoost(x, { atk: -1, spa: -1, spe: -1 }) * 0.8 : -0.05;
     case "coach":
       return y ? dBoost(y, { atk: 1, def: 1 }) * 1.2 : -0.5;
     case "deco":
@@ -199,6 +220,7 @@ function dActs(e, m, lv) {
     const t = on(m, r).type,
       g2 = r.g !== "status";
     (r.al ||
+      (r.pollen && y.hp < y.F * 0.7) ||
       (r.De === "brn" && y.ability === "guts" && !y.status) ||
       (g2 && ((he(y) === "policy" && He(t, y.G) > 1) || (y.ability === "weakarmor" && r.g === "physical" && r.$ <= 40) || (y.ability === "sapsipper" && t === "grass") || (y.ability === "icebody" && t === "ice" && y.hp < y.F * 0.7)))) &&
       add(ee, y);
@@ -219,6 +241,8 @@ function dSim(e, as, D, q) {
   const cen = [null, null],
     wg = [0, 0],
     qg = [0, 0],
+    mb = [0, 0],
+    duo = [null, null],
     tail = [1, 1],
     tr = e.trickRoom > 0 ? -1 : 1,
     sg = (s) => (s.m.q === q ? 1 : -1),
@@ -229,7 +253,10 @@ function dSim(e, as, D, q) {
       if ((sp && wg[t.m.q]) || (s.a.pr > 0 && qg[t.m.q] && t.m.q !== s.m.q)) return;
       const m = t.m,
         y = m.q === s.m.q;
-      let d = D.dmg(s.m, m, r, sp) * s.bo;
+      if (mb[m.q] && !y) return;
+      if (y && r.pollen) return void (t.hp = Math.min(m.F, t.hp + m.F / 2));
+      let d = D.dmg(s.m, m, r, sp) * s.bo * (r.dbHit && t.dm ? 2 : 1);
+      t.dm = 1;
       if (y) {
         const ty = r.type;
         ((m.ability === "sapsipper" && ty === "grass" && m.ie.atk < 4) || (m.ability === "icebody" && ty === "ice" && t.hp < m.F * 0.8)) && (v += sg(s) * 0.22);
@@ -261,6 +288,13 @@ function dSim(e, as, D, q) {
     if (r.protect) {
       left.length ? (s.pro = 1 / Math.pow(3, Math.min(6, s.m.Ve))) : (u -= 0.3);
     } else if (r.db === "follow") cen[me] = s;
+    else if (r.db === "spot") al && al.m === s.a.x && al.a.r && (cen[me] = al);
+    else if (r.db === "mat") left.length ? (mb[me] = 1) : (u -= 0.3);
+    else if (r.duo) {
+      // りんしょう・ちかい: あいかたが さきに つかっていれば 2ばい
+      duo[me] === r.duo ? (s.bo *= 2) : w && al.a.r && al.a.r.duo === r.duo && (al.ord = 1);
+      duo[me] = r.duo;
+    }
     else if (r.db === "help") w && al.a.type === "move" && al.a.r.g !== "status" ? (al.bo *= 1.5) : (u -= 0.35);
     else if (r.db === "wide") left.length ? (wg[me] = 1) : (u -= 0.3);
     else if (r.db === "quick") left.length ? (qg[me] = 1) : (u -= 0.3);
@@ -529,7 +563,11 @@ function dPick(e) {
     i = dLvI(e);
   let ld = t.filter((m) => m.cmb).slice(0, 2);
   const gr = new Map(t.map((m) => [m, i <= 0 ? Math.random() : Gr(evoPrev(m), n) + Math.random() * DB_LV[i].n * 4]));
-  if (ld.length < 2) {
+  if (ld.length < 2 && Math.random() < DB_PLAIN[i]) {
+    // コンボなし: あいてに つよい じゅん(よわい CPU ほど よく ある)
+    ld = t.slice().sort((x, y) => gr.get(y) - gr.get(x)).slice(0, 2);
+    e.combo = { plain: 1 };
+  } else if (ld.length < 2) {
     // コンボが きまっていない チーム(ドラフトなど): いちばん かみあう 2たいを さがす
     let b2 = null;
     for (let x = 0; x < t.length; x++)
@@ -593,9 +631,15 @@ function dbTeam(a, foe, reg) {
     gr = (id) => (gc[id] === void 0 && (gc[id] = foe && foe.length ? Gr(evoPrev(dMon(id, a.ev, 1)), foe) / foe.length : 0), gc[id]);
   // 1) コンボを えらぶ: つよい ランクほど たくさん くらべて、あいてに つよい せんぱつを えらぶ
   let best = null;
+  // コンボなしで ふつうに たたかう わりあい・あまり つよくない コンボの わりあい(よわい CPU ほど おおい)
+  const plain = Math.random() < DB_PLAIN[i];
   for (let n = 0, N2 = [1, 1, 2, 3, 5, 8][i]; n < N2 || (!best && n < 40); n++) {
     let A2, B2, c;
-    if (Math.random() < 0.2) {
+    if (plain) {
+      const l2 = DB_GRP.at.split(" ").filter(ok);
+      ((A2 = pick(l2)), (B2 = pick(l2)), (c = { n: "", en: "", bk: "", s: [[], []], plain: 1 }));
+      if (dBS(A2) === dBS(B2) || (bn2(A2) && bn2(B2))) continue;
+    } else if (Math.random() < [0, 0.05, 0.1, 0.2, 0.2, 0.2][i]) {
       // じどうで くみあわせを さがす(表に ない コンボ)
       let b2 = null;
       for (let z = 0; z < 25; z++) {
@@ -608,7 +652,8 @@ function dbTeam(a, foe, reg) {
       if (!b2 || b2.r.v < 0.5) continue;
       ((A2 = b2.r.a.setId), (B2 = b2.r.b.setId), (c = { n: F[b2.r.n[0]].name + "・" + F[b2.r.n[1]].name, en: null, bk: "", s: b2.r.s, m: b2.r.n }));
     } else {
-      c = pick(DB_COMBO.filter((x) => x.lv <= i + (i > 2 ? 9 : 0)));
+      const wk = Math.random() < DB_WEAK[i] ? 1 : 0;
+      c = pick(DB_COMBO.filter((x) => x.w === wk && x.lv <= i + (i > 2 ? 9 : 0)));
       const la = c.A.filter(ok),
         lb = c.B.filter(ok);
       if (!la.length || !lb.length) continue;
@@ -641,6 +686,7 @@ function dbTeam(a, foe, reg) {
     const s = c.m && c.m[k] ? c.m[k] : (c.s[k] || []).map((x) => x.replace(/>a$/, "").split("+").find((y) => y !== "*" && m.moves.some((z) => z.id === y))).find((x) => x);
     return s || (m.moves.find((x) => F[x.id].g !== "status") || m.moves[0]).id;
   };
+  if (c.plain) return { team, plan: null, combo: { plain: 1 } };
   return { team, plan: null, combo: { n: c.n, en: c.en, k: [team[0].key, team[1].key], m: [mk(team[0], 0), mk(team[1], 1)] } };
 }
 // 持ち物が かぶった ときの かわり
@@ -653,6 +699,7 @@ function dAlt(m, team) {
 function dPlanMsg(e, pid) {
   const c = e.combo;
   if (!c) return;
+  if (c.plain) return ee(pid, drT(pid, "あいては コンボを つかわず ふつうに たたかってきた", "The opponent fought normally without a combo"), { color: "#cbd5e1" });
   const nm = (k) => R(pid, j[k].name),
     mv = (k) => R(pid, F[k].name),
     ja = c.n || F[c.m[0]].name + "・" + F[c.m[1]].name,

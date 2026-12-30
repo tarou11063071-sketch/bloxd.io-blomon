@@ -25,7 +25,7 @@ node tools/items_moves_test.js # 持ち物 全種・変化技 全部・トリッ
 node tools/double_test.js # ダブルバトル。引数 data(型/コンボ/チームの整合) / rule(まもる・全体技・新技) / ai(6段階の対戦と強さの順) / mode(メニュー・タワー・ドラフト・フレンド・英語・メッシュ数・退出)で分けて並列に動かせる("ALL PASSED")
 node tools/draft_test.js # ドラフトバトル(型データ検証・ドラフト進行・4形式の大会・日英UI・メッシュ数・報酬/称号/保存・退出後の全削除)("ALL PASSED")
 ```
-- Bloxd.io には **`dist_world_code.js` の中身をそのまま貼り付ける**(1ファイル)。**ワールドコードは全ファイル合計で 512,000 文字まで**(超えた分は切り捨てられ構文エラーになる)。`build.js` は超過すると失敗する(現在 約44.4万文字。残り約6.8万文字)。エディタで index.js 以外のファイルを足しても合計の上限は同じなので、ファイル分割では解決しない(import も使わない)。
+- Bloxd.io には **`dist_world_code.js` の中身をそのまま貼り付ける**(1ファイル)。**ワールドコードは全ファイル合計で 512,000 文字まで**(超えた分は切り捨てられ構文エラーになる)。`build.js` は超過すると失敗する(現在 約45.4万文字。残り約5.8万文字)。エディタで index.js 以外のファイルを足しても合計の上限は同じなので、ファイル分割では解決しない(import も使わない)。
 - **本番ビルドは 辞書・文字列・データ表を まとめて圧縮する**(`tools/pack.js`。以前の packdict/packstr を統合): `16_1_ja_dict.js`(`ja`)と `16_0_i18n_extra.js`(`I18N_EXTRA`)、日本語/長い ASCII の文字列リテラル(→ `$S[n]`)、起動時に1回だけ評価される配列/オブジェクトの表(→ `$D(n, …)`)を、BPE + ハフマンの1つの圧縮データ + 起動時の展開コードに置き換える。ソースは今まで通り普通に書けばよく、build が展開結果を元と完全一致で検証する。デバッグ版 `dist_world_code.debug.js` は圧縮せず元のまま。
 - **構文は ES2015 互換にする**(Bloxd.io の新エンジンは新しい構文で「Unexpected token」になり、更新が通らず全コマンドが `Command not recognised.` になった実例あり)。`src/` では **`??` `?.` `catch {`(変数なし)`??=` などを使わない**(`catch (_) {` や `=== null || === void 0` で書く)。`build.js` は terser を `ecma: 2017` で出力し、`dist_world_code.js` が acorn の ES2015 で通ることを確認済み。確認: `node -e "require('acorn').parse(require('fs').readFileSync('dist_world_code.js','utf8'),{ecmaVersion:2015})"`
 - **フック代入は本番ビルドで先頭階層に出す**: IIFE は `const __H = (()=>{ ... return {tick, playerCommand, ...}; })();` で、末尾に `tick = __H.tick;` などを1行ずつ出力する(Bloxd.io が先頭階層の代入をコールバックとして検出するため。`build.js` の `HOOKS` に名前を足す)。フックを新しく増やしたら `HOOKS` にも追加すること。
@@ -71,7 +71,7 @@ node tools/draft_test.js # ドラフトバトル(型データ検証・ドラフ�
 | 24_0_draft_sets | ドラフトバトルの型データ `DR_SETS`(全38種×6〜8型。ソースは容量節約のため `"型名ja|型名en|AEND+技コード"` の短縮形式で、実行時に `[型名ja, 型名en, とくせい, 努力値, せいかく, "技4つ", 持ち物キー]` へ展開)。独自型(ふしのきし全抜き・ゆきふらしふぶき・いたずらごころ妨害・すなおこし砂エース・さいせいりょく耐久 など)入り |
 | 24_draft_battle | ドラフトバトルのロジック(`DR_FMT` 4形式, 候補プール `drMakePool`(一般→600族→準伝説→禁止伝説), 全巡一斉指名・競合くじ引き `drResolve`, CPU指名 `drCpuPick`, 日程 `drBuildSchedule`, CPU同士の自動シミュ `drSim`/`drProceed`, 順位・報酬 `drFinish`, 対戦開始 `draftStart`, フック `draftBattle`/`draftAfter`/`draftForfeit`/`draftLeave`) |
 | 24_1_draft_ui | ドラフトバトルの画面 `draftScreen`(形式選択/指名/オープン・くじ引き/チーム確認/大会表/結果)とクリック `draftClick`。文言は `drT(e, 日, 英)` で直接日英指定 |
-| 25_0_double_sets | ダブルの CPU 用: 型 `DB_SETS`(203種)・役割グループ `DB_GRP`・コンボ表 `DB_COMBO`(160種) |
+| 25_0_double_sets | ダブルの CPU 用: 型 `DB_SETS`(317種)・役割グループ `DB_GRP`・コンボ表 `DB_COMBO`(323種) |
 | 25_double_ai | ダブルの CPU: 強さ `DB_LV`(6段階)、判断 `dCpu`、交代 `dRepl`、チーム作り `dbTeam`、選出 `dPick`、試合後のコンボ発表 `dPlanMsg` |
 | 21_world_hooks | Bloxd フック代入(`tick`, `playerCommand`, `onPlayerClick`, `onPlayerClickUp`, `onPlayerPressedButton`, `onPlayerSelectInventorySlot`, `onPlayerJoin`) |
 
@@ -101,7 +101,7 @@ node tools/draft_test.js # ドラフトバトル(型データ検証・ドラフ�
 - ワールドコードはフック関数のグローバル代入で動く(`tick = e => {...}` 等。IIFE 内でも `var`/宣言なしの代入でグローバル扱い)。フック名は Bloxd 公式のものと完全一致させる。`tick` は毎 tick 呼ばれるので重い処理を避け、周期処理は `oe%100===0` のように間引く。
 - プレイヤーデータは `api.getPlayerDbValue/setPlayerDbValue`(キー例 `bromon_profile`)に JSON として保存する。DB サイズ・書き込み頻度に制限があるため、保存はバトル終了/重要イベント時のみにする。保存失敗は `api.log` に記録される。
 - UI は画面上のテキスト(`queueMiddleText*`)・メッシュエンティティ・ブロックで構成(HTML/DOM は無い)。入力は `onPlayerClick`/`onPlayerPressedButton`/`playerCommand` から受ける。
-- 貼り付け用コードは **1 行が長すぎない** 形式(約400文字ごとに CRLF)。`build.js` が自動で行う。サイズは現状 約44.4万文字(上限 512,000。圧縮後。残り約6.8万文字)。肥大化させない(特に翻訳辞書・データ表)。
+- 貼り付け用コードは **1 行が長すぎない** 形式(約400文字ごとに CRLF)。`build.js` が自動で行う。サイズは現状 約45.4万文字(上限 512,000。圧縮後。残り約5.8万文字)。肥大化させない(特に翻訳辞書・データ表)。
 - コード内の文字列は日本語(ひらがな中心)。UI 文言を足す場合は `16_i18n.js` の翻訳辞書 `ja`(日→英)にも追加する。
 
 ## 変更時チェックリスト
@@ -148,9 +148,12 @@ node tools/draft_test.js # ドラフトバトル(型データ検証・ドラフ�
 - 2対2・6たいから4たい選出(`selN(e)`)。`e.A[q]=[slot0,slot1]`(シングルは null)、`m.sl`=場の位置。**シングル用の関数は `e.Q[q]` を見るので、必ず `foc(e, m)` で対象を入れてから呼ぶ**。場の全員は `act(e)`、相手は `foesOf`、みかたは `allyOf`。
 - 開始: メニュー9枚目のタイル `double`(画面 `li.double`: CPU 6段階・フリー `free2`・フレンド `friend2`)、`/double [つよさ]`、`Er(pid, rank, null, true)`。フレンド画面は `room_s`/`room_d` で切りかえ(`n.fdbl`)。シングルとダブルはマッチングしない。
 - 全体技 0.75倍(`_spm`)、壁は 2/3。みかたにも当たる技は `tg:"all"`。
-- 型 `DB_SETS`: `番号=種族|特性|持ち物|性格|努力値|技4つ`。コンボ `DB_COMBO`: `名前|英名|最低レベル|A|B|うしろ|台本A/台本B`(`#fm` などは `DB_GRP` の役割グループ。台本: `*`=自由, `a+b`=どちらか, `>a`=みかたへ)。手書き160種(先発の組み合わせ 6,463通り)+ `dPair` が作る自動コンボ。
+- 型 `DB_SETS`: `番号=種族|特性|持ち物|性格|努力値|技4つ`。コンボ `DB_COMBO`: `名前|英名|最低レベル|A|B|うしろ|台本A/台本B`(`#fm` などは `DB_GRP` の役割グループ。台本: `*`=自由, `a+b`=どちらか, `>a`=みかたへ)。手書き323種(先発の組み合わせ 9,283通り)+ `dPair` が作る自動コンボ。
 - CPU(`DB_LV`): r=でたらめ率 / n=判断のぶれ / s=台本に従う率 / k=相手の動きの読みの数 / sw=交代する。`dCpu` は2たいの行動の全組み合わせを1ターン分シミュレーションして選ぶ。`e.dlv` があれば優先(タワー・ドラフト)、なければランク。先発の2たいには `m.cmb`(台本)が付き、`evoTeam` は `cmb` の子を入れ替えない。
 - 重みを変えたら AI 同士を戦わせて確認する(`double_test.js ai`)。
 - タワー: `T[pid].twD` でダブル(ヒット番号 412/413)。記録は `prof.tw2`={best,run,boss}(保存キー `t2`)。ランキングは シングルの記録だけ。強さは `towerDbl`(階が進むと上がる)。
 - ドラフト: 形式画面の 652/653 で切りかえ(`dr.dbl`)。型は `DB_SETS` の番号(文字列)を `dr.sets` に入れ、`drSt(k, si)` が読む。
 - 成績 `prof.dw`=[勝利, ダイヤ以上のCPUに勝利, ムーンに勝利](保存キー `dw`)。称号 `db_win`/`db_win10`/`db_win50`/`db_moon`/`tw2_5`/`tw2_10`。
+- **コンボなし・弱いコンボ**(25_double_ai): `DB_PLAIN`=コンボなしで普通に戦う確率(木75%→ムーン8%。弱いほど多い)、`DB_WEAK`=コンボを使うとき「あまり強くないコンボ」(表の8列目 `w`、50種)になる確率。コンボなしの先発は `DB_GRP.at` から選び、`e.combo={plain:1}`。ドラフトの CPU は `dPick` が同じ確率で判定。
+- 追加技2(03_zz の「ついか 2」44種): `duo`(りんしょう・ちかい=みかたに続けると2倍。`e.duo`)、`dbHit`(ダメおし)、`pollen`(かふんだんご=みかたは回復)、`cure`、たたみがえし `e.mb`/トリックガード `e.cg`。処理は `dHit`/`dbSelf`/`dbOne`、AI は `dUtil`/`dSim`。
+- **コンボ一覧**: `docs/double_combos.md`。コンボを変えたら `node build.js && node tools/combo_list.js` で作り直す。
