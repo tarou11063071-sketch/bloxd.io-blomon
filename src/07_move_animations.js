@@ -1522,7 +1522,6 @@ function br(e, t, n) {
     o &&
       o !== n &&
       ((o.nt = null),
-      (o.dome = []),
       (o.drowsy = 0),
       (o.destinyBond = !1),
       (o.bound = null),

@@ -512,6 +512,13 @@ function El(e, t) {
       A(e, S.ui, 0.8, 2.8));
   }
 }
+// まもるの ガラスを ターンの おわりに ぜんぶ けす。ガラスは 演出の さいせい中に おかれるので、
+// 「あるか どうか」は かならず 演出の じゅんばんが きてから しらべる(交代・ひんし・まもりを やぶられた 子の ぶんも けす)
+function domeOff(e) {
+  Je(e, () => {
+    for (const l2 of e.J) for (const m of l2) El(e, m);
+  });
+}
 function je(e, t) {
   mt(e, (n) => p(() => z(n, "cameraTint", t || e0(e))));
 }

@@ -141,7 +141,7 @@ function dSf(e) {
     }
     dMove(e, s);
   }
-  for (const o of act(e)) o.dome.length && Je(e, () => El(e, o));
+  domeOff(e);
   e.Me || Hf(e);
   for (const o of act(e)) ((o.St = !1), (o.enduring = !1), (o.flinched = !1), o.jt++, (o.At = null), (o.hh = 0), (o.cen = 0));
   ((e.acts = null), (e.wg = [0, 0]), (e.qg = [0, 0]), (e.cg = [0, 0]), (e.mb = [0, 0]), (e.duo = null));

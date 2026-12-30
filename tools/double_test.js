@@ -19,7 +19,8 @@ src = src.slice(0, cut) + ';globalThis.__t={DB_SETS,DB_COMBO,DB_LV,Ao,qe,Pr,EVO,
 let clock = 1e6, nid = 1000, maxMesh = 0;
 const players = [], meshes = new Map(), drops = new Set(), throws = new Set(), mobs = new Set(), errs = [], db = {}, jp = {};
 const JP = /[\u3040-\u30ff\u4e00-\u9fff]/;
-let en = false;
+let en = false, onBlock = null;
+const world = new Map(); // おいた ブロック
 const text = (s) => { if (en && JP.test(s)) jp[s] = (jp[s] || 0) + 1; };
 const api = new Proxy({}, { get: (_, k) => {
   if (k === 'now') return () => clock;
@@ -27,7 +28,8 @@ const api = new Proxy({}, { get: (_, k) => {
   if (k === 'getPlayerDbValue') return (p, key) => db[p + key] || '';
   if (k === 'setPlayerDbValue') return (p, key, v) => { db[p + key] = v; return true; };
   if (k === 'getEntityName') return (id) => 'P' + id;
-  if (k === 'getBlock') return () => 'Air';
+  if (k === 'getBlock') return (x, y, z) => world.get([x, y, z].join()) || 'Air';
+  if (k === 'setBlock') return (x, y, z, b) => { world.set([x, y, z].join(), b); onBlock && onBlock(); };
   if (k === 'attemptCreateMeshEntity') return (type, opts) => { if (meshes.size >= 400) return null; const id = ++nid; meshes.set(id, opts); maxMesh = Math.max(maxMesh, meshes.size); return id; };
   if (k === 'setOtherEntitySetting') return (p, id, key, v) => { if (key === 'nameTagInfo' && v && Array.isArray(v.content)) for (const c of v.content) c && typeof c.str === 'string' && text(c.str); };
   if (k === 'deleteEntity') return (id) => meshes.delete(id) || drops.delete(id) || throws.delete(id);
@@ -221,6 +223,25 @@ if (on('rule')) {
     until(() => b.oe === 'replace' || b.oe === 'select'); check(b.oe === 'replace', 'both sides choose two replacements');
     call(t.dFuR, b); until(() => b.oe === 'select'); check(t.act(b).length === 4 && t.act(b).every((q) => q.hp > 0 && !q.perish), 'four new Bromon are in');
     quit(b);
+  }
+  {
+    // まもるの ガラスは、どんな ばめんでも その ターンの おわりに かならず きえる(つぎの ターンに のこらない)
+    const N0 = { type: 'none' }, left = {};
+    const glass = () => [...world.values()].filter((k) => k === 'Glass').length;
+    const run = (n, b, f) => { let mx = 0; world.clear(); onBlock = () => { mx = Math.max(mx, glass()); }; f(); onBlock = null; const g = glass(); (g || !mx) && (left[n] = g + '/' + mx); quit(b); };
+    const D2 = (am, bm, o) => start([mk('sheep', am), mk('sheep', 'protect rest kingsshield', o), FILL(), FILL()], [mk('sheep', bm), mk('sheep', 'protect rest'), FILL(), FILL()], true);
+    const go = (n, am, bm, f) => { const b = D2(am, bm); run(n, b, () => f(b, b.A[0][0], b.A[0][1], b.A[1][0], b.A[1][1])); };
+    for (const k of ['earthquake', 'surf', 'boomburst', 'lavaplume', 'explosion', 'petalblizzard', 'discharge'].filter((q) => F[q])) go('ally ' + k, k + ' rest', 'rest', (b, a, s) => turn(b, [ac(a, k), ac(s, 'protect')], [N0, N0]));
+    go('no attack', 'rest', 'rest', (b, a, s, x) => turn(b, [N0, ac(s, 'protect')], [ac(x, 'rest'), N0]));
+    go('both sides + quake', 'earthquake rest', 'rest', (b, a, s, x, y) => turn(b, [ac(a, 'earthquake'), ac(s, 'protect')], [N0, ac(y, 'protect')]));
+    go('both allies', 'protect rest', 'rest', (b, a, s) => turn(b, [ac(a, 'protect'), ac(s, 'protect')], [N0, N0]));
+    go('kings shield', 'earthquake rest', 'rest', (b, a, s) => turn(b, [ac(a, 'earthquake'), ac(s, 'kingsshield')], [N0, N0]));
+    go('feint', 'rest', 'feint rest', (b, a, s, x) => turn(b, [N0, ac(s, 'protect')], [ac(x, 'feint', s), N0]));
+    go('roar', 'rest', 'roar rest', (b, a, s, x) => turn(b, [N0, ac(s, 'protect')], [ac(x, 'roar', s), N0]));
+    go('faints after feint', 'earthquake rest', 'feint rest', (b, a, s, x) => { s.hp = 1; turn(b, [N0, ac(s, 'protect')], [ac(x, 'feint', s), N0]); });
+    { const a = mk('sheep', 'protect rest'), b = start([a, FILL(), FILL()], [mk('sheep', 'feint rest'), FILL(), FILL()], false); run('single feint', b, () => turn(b, ac(b.Q[0], 'protect'), ac(b.Q[1], 'feint'))); }
+    { const a = mk('sheep', 'protect rest'), b = start([a, FILL(), FILL()], [mk('sheep', 'roar rest'), FILL(), FILL()], false); run('single roar', b, () => turn(b, ac(b.Q[0], 'protect'), ac(b.Q[1], 'roar'))); }
+    check(!Object.keys(left).length, 'protect glass is gone at the end of the turn ' + JSON.stringify(left));
   }
   {
     // みかたの 特性を いかす: もらいび・いかりのつぼ・ぼうおん・てつのトゲ

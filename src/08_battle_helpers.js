@@ -170,7 +170,7 @@ function Sf(e) {
       (s.mon.Je = !0),
       Je(e, () => Jn(e, 400)));
   }
-  for (const o of e.Q) o.St && Je(e, () => El(e, o));
+  domeOff(e);
   e.Me || Hf(e);
   for (const o of e.Q) ((o.St = !1), (o.enduring = !1), (o.flinched = !1), o.jt++, (o.At = null));
 }
