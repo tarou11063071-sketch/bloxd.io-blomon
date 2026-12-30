@@ -864,7 +864,8 @@ N!  ${o}の かち！`
       }),
     Je(e, () => {
       Xe(e) ||
-        (e.plan &&
+        (e.combo && dPlanMsg(e, e.pid),
+        e.plan &&
           ee(e.pid, `あいての ほうしん：${e.plan.name}（${e.plan.a}）`, { color: "#facc15" }),
         ee(
           e.pid,

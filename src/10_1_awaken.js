@@ -94,12 +94,18 @@ function evoTeam(team, o, rule) {
   const req = o.id === "diamond" || o.id === "moon" ? ["m", "pc"] : o.id === "gold" ? ["m"] : ["mpc"],
     rt = qe[Pr(rule)].rt.filter((w) => o.rt.indexOf(w) >= 0);
   for (const k of req) {
-    let m = team.find((x) => !x.evoMust && EVO[x.key] && k.indexOf(EVO[x.key].t) >= 0);
+    // ダブルの コンボの 2たい(cmb)は 持ち物・わざを かえない(もう 覚醒アイテムを もっていれば それで OK)
+    const ev = team.find((x) => !x.evoMust && evoOf(x) && k.indexOf(EVO[x.key].t) >= 0 && (x.cmb || x.setId));
+    if (ev) {
+      ev.evoMust = 1;
+      continue;
+    }
+    let m = team.find((x) => !x.evoMust && !x.cmb && EVO[x.key] && k.indexOf(EVO[x.key].t) >= 0);
     if (!m) {
       const ks = Object.keys(EVO).filter(
           (s) => k.indexOf(EVO[s].t) >= 0 && rt.indexOf(j[s].W) >= 0 && !team.some((x) => x.key === s) && !(j[s].W === bs && team.some((x) => x.sp.W === bs)),
         ),
-        i = team.map((x, n) => (x.evoMust || EVO[x.key] || x.sp.W === bs ? -1 : n)).filter((n) => n >= 0).pop();
+        i = team.map((x, n) => (x.evoMust || x.cmb || EVO[x.key] || x.sp.W === bs ? -1 : n)).filter((n) => n >= 0).pop();
       if (!ks.length || i === void 0) continue;
       const s = ks[Math.floor(Math.random() * ks.length)],
         st = X[s][Math.floor(Math.random() * X[s].length)];
