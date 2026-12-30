@@ -8,8 +8,7 @@ const path = require('path');
 const vm = require('vm');
 const acorn = require('acorn');
 const { minify } = require('terser');
-const { packDict } = require('./tools/packdict');
-const { packStrings } = require('./tools/packstr');
+const { packAll } = require('./tools/pack');
 
 const SRC_DIR = path.join(__dirname, 'src');
 const OUT = path.join(__dirname, 'dist_world_code.js');
@@ -45,17 +44,20 @@ function wrapLines(code) {
 (async () => {
   const srcs = readSources();
   const joined = '(()=>{\n' + srcs.map(s => s.code).join('\n') + '\n})();';
-  // 本番用: 翻訳辞書(16_1_ja_dict + 16_0_i18n_extra)を圧縮データに置き換える(展開後は同一。build 時に検証)
+  // 本番用: 翻訳辞書(16_1_ja_dict + 16_0_i18n_extra)は __JA として tools/pack.js が 圧縮データから作る(展開後は同一。build 時に検証)
   const jaSrc = srcs.find(s => s.f === '16_1_ja_dict.js'), exSrc = srcs.find(s => s.f === '16_0_i18n_extra.js');
-  const pk = packDict(jaSrc.code, exSrc.code);
-  console.log(`  辞書圧縮: ${pk.stats.entries} 項目 ${pk.stats.raw} 文字 -> ${pk.stats.packed} 文字 (トークン ${pk.stats.tokens})`);
+  const evalC = (code, name) => new vm.Script(code + '\n;' + name).runInNewContext({});
+  const dict = Object.assign({}, evalC(jaSrc.code, 'ja'), evalC(exSrc.code, 'I18N_EXTRA'));
+  // k("…")(わざの番号の列)は 名前の配列に ひらいておく(圧縮が よく きく)
+  const vl = evalC(srcs[0].code.split('function k(')[0], 'vl');
+  const openK = c => c.replace(/\bk\("([0-9a-z]*)"\)/g, (a, s) => JSON.stringify((s.match(/../g) || []).map(x => vl[parseInt(x, 36)])));
   // 本番は フック代入を IIFE の外(トップレベル)で行う: Bloxd.io は ワールドコードの先頭階層の `tick = ...` などを
   // コールバックとして検出する(「Found 1 callback: playerCommand」)ため、IIFE の中での暗黙グローバル代入だと検出されず動かない恐れがある。
   // IIFE の中では同名のローカル変数に代入させ、最後に返して、外側で `tick = r.tick;` のように代入する。
   const HOOKS = ['tick', 'playerCommand', 'onPlayerJoin', 'onPlayerLeave', 'onPlayerClick', 'onPlayerClickUp', 'onPlayerPressedButton', 'onPlayerSelectInventorySlot'];
   const allCode = srcs.map(s => s.code).join('\n');
   for (const h of HOOKS) if (!new RegExp('(^|[^\\w.$])' + h + ' = ').test(allCode)) throw new Error('hook not assigned in src: ' + h);
-  const prodBody = srcs.map(s => (s === jaSrc ? pk.jaCode : s === exSrc ? pk.extraCode : s.code)).join('\n');
+  const prodBody = srcs.map(s => (s === jaSrc ? 'const ja = __JA;' : s === exSrc ? 'const I18N_EXTRA = {};' : openK(s.code))).join('\n');
   const prodJoined = `const __H = (()=>{\nlet ${HOOKS.join(', ')};\n${prodBody}\nreturn { ${HOOKS.join(', ')} };\n})();\n`;
   // 代入は 圧縮せず、1文ずつ別の行に そのまま足す(terser がカンマ式にまとめないように)
   const hookTail = HOOKS.map(h => `${h} = __H.${h};`).join(EOL);
@@ -72,13 +74,12 @@ function wrapLines(code) {
   const res = await minify(prodJoined, {
     ecma: 2017,
     compress: { passes: 3, toplevel: true, top_retain: ['__H'], unsafe: false, keep_fargs: true, side_effects: true, ecma: 2017, pure_getters: false },
-    mangle: { toplevel: true, reserved: ['__H'] },
+    mangle: { toplevel: true, reserved: ['__H', '$S', '$D'] },
     format: { comments: false, semicolons: true, ascii_only: false },
   });
   if (res.error) throw res.error;
-  // 日本語の文字列リテラルを BPE 圧縮した表 __S に置き換える(展開後は同一。build 時に検証)
-  const ps = packStrings(res.code);
-  console.log(`  文字列圧縮: ${ps.stats.strings} 個(${ps.stats.uniq} 種類) ${ps.stats.raw} 文字 -> 表 ${ps.stats.packed} 文字 (トークン ${ps.stats.tokens})`);
+  const ps = packAll(res.code, dict);
+  console.log(`  圧縮データ: 文字列 ${ps.stats.strings} 個・データ表 ${ps.stats.datas} 個・辞書 ${Object.keys(dict).length} 項目 ${ps.stats.raw} 文字 -> ${ps.stats.packed} 文字 (記号 ${ps.stats.syms} / ${ps.stats.tokens})`);
   const out = wrapLines(ps.code) + EOL + hookTail + EOL;
   new vm.Script(out, { filename: 'dist_world_code.js' }); // 構文チェック(実行はしない)
   fs.writeFileSync(OUT, out);
