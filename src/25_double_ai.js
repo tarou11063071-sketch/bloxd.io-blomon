@@ -548,7 +548,7 @@ function dPick(e) {
 function dMon(id, ev, it2) {
   const s = DB_SETS[id],
     ms2 = s[5].split(" "),
-    m = Hu(s[0], [F[ms2[0]].name + "がた", "", s[3], s[1], ev ? s[4] : "", ms2]);
+    m = Hu(s[0], [F[ms2[0]].name, "", s[3], s[1], ev ? s[4] : "", ms2]);
   ((m.setId = id), it2 && (m.item = s[2]));
   return m;
 }

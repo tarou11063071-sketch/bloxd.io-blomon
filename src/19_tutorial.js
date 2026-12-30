@@ -290,8 +290,17 @@ function Ii(e, t) {
     (Se[e] && Se[e].mode === r ? Et(e) : xu(e, r), Ko(e), Fn(e));
     return;
   }
-  if (t === "friend" || t === "watch") {
-    ht(e, t);
+  if (t === "friend" || t === "friend2" || t === "watch" || t === "double") {
+    t[0] === "f" && (n.fdbl = t === "friend2" ? 1 : 0);
+    ht(e, t === "friend2" ? "friend" : t);
+    return;
+  }
+  if (t === "free2") {
+    (Se[e] && Se[e].mode === "casual" && Se[e].dbl ? Et(e) : xu(e, "casual", !0), Ko(e), Fn(e));
+    return;
+  }
+  if (t === "room_s" || t === "room_d") {
+    ((n.fdbl = t === "room_d" ? 1 : 0), Se[e] && Se[e].mode === "private" && Et(e), G(e, S.cursor, 1.2), Gt(e));
     return;
   }
   if (t === "lang") {
@@ -309,7 +318,7 @@ function Ii(e, t) {
   }
   if (t === "room_go" || t === "room_show") {
     const r = Se[e];
-    (r && r.mode === "private" ? Et(e) : (Et(e, !0), zo(e, "private", n.friendRoom || 1)),
+    (r && r.mode === "private" ? Et(e) : (Et(e, !0), zo(e, "private", n.friendRoom || 1, !!n.fdbl)),
       G(e, S.open, 1),
       Gt(e));
     return;
@@ -320,7 +329,7 @@ function Ii(e, t) {
     return;
   }
   if (t.indexOf("tier_") === 0) {
-    Er(e, t.slice(5));
+    Er(e, t.slice(5), null, n.homeScreen === "double");
     return;
   }
 }

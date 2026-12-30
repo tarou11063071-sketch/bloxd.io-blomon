@@ -27,6 +27,12 @@ const ACH = [
   { id: "dr_win", ja: "ドラフト おう", da: "ドラフトバトルで ゆうしょうした", ok: (t) => t.dv && t.dv[0] >= 1 },
   { id: "dr_win5", ja: "ドラフト レジェンド", da: "ドラフトバトルで 5かい ゆうしょうした", ok: (t) => t.dv && t.dv[0] >= 5 },
   { id: "dr_perfect", ja: "ぜんしょう ゆうしょう", da: "ドラフトバトルで ぜんしょうで ゆうしょうした", ok: (t) => t.dv && t.dv[3] >= 1 },
+  { id: "db_win", ja: "ダブル デビュー", da: "ダブルバトルで はじめて かった", ok: (t) => t.dw && t.dw[0] >= 1 },
+  { id: "db_win10", ja: "コンボ つかい", da: "ダブルバトルに 10かい かった", ok: (t) => t.dw && t.dw[0] >= 10 },
+  { id: "db_win50", ja: "ダブル マスター", da: "ダブルバトルに 50かい かった", ok: (t) => t.dw && t.dw[0] >= 50 },
+  { id: "db_moon", ja: "コンボ やぶり", da: "ダブルバトルで ムーンオーブの CPUに かった", ok: (t) => t.dw && t.dw[2] >= 1 },
+  { id: "tw2_5", ja: "ダブルタワー 5れんしょう", da: "ダブルの バトルタワーで 5れんしょう した", ok: (t) => t.tw2 && t.tw2.best >= 5 },
+  { id: "tw2_10", ja: "ダブルタワー 10れんしょう", da: "ダブルの バトルタワーで 10れんしょう した", ok: (t) => t.tw2 && t.tw2.best >= 10 },
   { id: "rank_moon", ja: "ムーンオーブランク とうたつ", da: "ランクが ムーンオーブ に なった", ok: (t) => Bn(t.rp || 0) >= 15 },
 ];
 const ACH_BY_ID = {};
@@ -48,9 +54,14 @@ function initFeatureData(t) {
   const sk = Array.isArray(t.sk) ? t.sk : [];
   t.sk = [0, 1, 2, 3, 4].map((i) => Number(sk[i]) || 0);
   t.lc === void 0 && (t.lc = 1);
-  const tw = t.tw || {};
-  t.tw = { best: Math.max(0, tw.best | 0), run: Math.max(0, tw.run | 0), boss: Math.max(0, tw.boss | 0) };
-  t.tw.run > t.tw.best && (t.tw.best = t.tw.run);
+  for (const k of ["tw", "tw2"]) {
+    const tw = t[k] || {};
+    t[k] = { best: Math.max(0, tw.best | 0), run: Math.max(0, tw.run | 0), boss: Math.max(0, tw.boss | 0) };
+    t[k].run > t[k].best && (t[k].best = t[k].run);
+  }
+  // dw = ダブルバトル [かった かず, ダイヤ いじょうの CPU に かった かず, ムーンオーブの CPU に かった かず]
+  const dw = Array.isArray(t.dw) ? t.dw : [];
+  t.dw = [0, 1, 2].map((i) => Math.max(0, Number(dw[i]) || 0));
   const dv = Array.isArray(t.dv) ? t.dv : [];
   t.dv = [0, 1, 2, 3].map((i) => Math.max(0, Number(dv[i]) || 0));
 }
@@ -91,6 +102,8 @@ function achBattle(b) {
       const team = b.J[s],
         alive = team.filter((m) => m.hp > 0);
       (t.sk[0]++, (t.sk[1] = Math.max(t.sk[1], t.sk[0])), t.sk[2]++);
+      // ダブルバトルの きろく
+      b.A && t.dw && (t.dw[0]++, b.pvp || b.draft || b.tower || (dLvI(b) >= 4 && t.dw[1]++, dLvI(b) >= 5 && t.dw[2]++));
       team.every((m) => m.hp >= m.F) && t.sk[3]++;
       alive.length === 1 && alive[0].hp <= alive[0].F / 4 && t.sk[4]++;
     } else t.sk[0] = 0;

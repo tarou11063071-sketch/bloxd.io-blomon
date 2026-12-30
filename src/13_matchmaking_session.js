@@ -775,7 +775,7 @@ function vu(e) {
 function Mu(e, t) {
   return t === "rank" ? vu(W(e).rp || 0) : "casual";
 }
-function xu(e, t) {
+function xu(e, t, dbl) {
   const n = W(e),
     o = Cr(jt(n), gt);
   if (o) {
@@ -784,11 +784,11 @@ function xu(e, t) {
   }
   const s = Mu(e, t);
   if (nc() === s) {
-    (Et(e, !0), zo(e, t));
+    (Et(e, !0), zo(e, t, 0, dbl));
     return;
   }
   (ze(e),
-    p(() => api.setPlayerDbValue(e, "bromon_autoq", t)),
+    p(() => api.setPlayerDbValue(e, "bromon_autoq", dbl ? "casual2" : t)),
     ee(
       e,
       t === "rank"
@@ -799,7 +799,7 @@ function xu(e, t) {
     Et(e, !0),
     il(e),
     p(() => (api.matchmakeToVariation(e, s), !0)) ||
-      (p(() => api.setPlayerDbValue(e, "bromon_autoq", "")), zo(e, t)));
+      (p(() => api.setPlayerDbValue(e, "bromon_autoq", "")), zo(e, t, 0, dbl)));
 }
 function oc(e) {
   if (!Ba()) {

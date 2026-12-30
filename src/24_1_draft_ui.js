@@ -70,7 +70,10 @@ function drSetupView(e, t, n, s) {
   drL(e, s, "lz", 0.6, 2.75, drT(e, "リーグせんの 1チームの たいすう：", "League team size:"), be, 0.24, 8);
   drBtn(e, s, n, "z4", 6.1, 2.75, 1.9, 0.7, drT(e, "4たい", "4"), 650, lsz === 4 ? "sel" : "def");
   drBtn(e, s, n, "z6", 8.3, 2.75, 1.9, 0.7, drT(e, "6たい", "6"), 651, lsz === 6 ? "sel" : "def");
-  drL(e, s, "st", 3.75, 1.7, drT(e, `ゆうしょう ${dv[0]}かい　じゅんゆうしょう ${dv[1]}かい　かんそう ${dv[2]}かい`, `Titles: ${dv[0]}   Runner-up: ${dv[1]}   Completed: ${dv[2]}`), "#a7f3d0", 0.24, 16);
+  drL(e, s, "ld", 0.6, 1.95, drT(e, "バトルの しゅるい：", "Battle type:"), be, 0.24, 8);
+  drBtn(e, s, n, "d1", 6.1, 1.95, 1.9, 0.7, drT(e, "シングル", "Singles"), 652, n.ddb ? "def" : "sel", 0.22);
+  drBtn(e, s, n, "d2", 8.3, 1.95, 1.9, 0.7, drT(e, "ダブル", "Doubles"), 653, n.ddb ? "sel" : "def", 0.22);
+  drL(e, s, "st", 3.75, 1.25, drT(e, `ゆうしょう ${dv[0]}かい　じゅんゆうしょう ${dv[1]}かい　かんそう ${dv[2]}かい`, `Titles: ${dv[0]}   Runner-up: ${dv[1]}   Completed: ${dv[2]}`), "#a7f3d0", 0.24, 16);
   drBack(e, s, n);
   Cs(e, s);
 }
@@ -370,11 +373,12 @@ function draftClick(e, o, s) {
   }
   if (!dr) {
     if (s >= 650 && s <= 651) ((o.lsz = s === 650 ? 4 : 6), G(e, S.cursor, 1.1));
+    else if (s === 652 || s === 653) ((o.ddb = s - 652), G(e, S.cursor, 1.1));
     else if (s >= 640 && s <= 643) {
       if (pf.tut !== 1) ke(e, drT(e, "チュートリアルが おわってから ちょうせんしてね", "Finish the tutorial first"), "#f87171");
       else {
         const f = DR_FMT[s - 640];
-        ((t.dr = drNew(s - 640, f.sizes.length > 1 ? o.lsz || 4 : f.sizes[0])), (o.page = 0), (o.sub = null), G(e, S.ok, 1.2));
+        ((t.dr = drNew(s - 640, f.sizes.length > 1 ? o.lsz || 4 : f.sizes[0], o.ddb)), (o.page = 0), (o.sub = null), G(e, S.ok, 1.2));
       }
     } else G(e, S.cursor, 0.8);
     return Si(e);

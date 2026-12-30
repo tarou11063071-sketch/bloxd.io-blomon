@@ -1186,6 +1186,8 @@ function Xu(e) {
     e.lc && (n.lc = 1),
     e.dm && (n.dm = msSer(e.dm)),
     e.tw && (e.tw.best || e.tw.run || e.tw.boss) && (n.tw = [e.tw.best, e.tw.run, e.tw.boss || 0]),
+    e.tw2 && (e.tw2.best || e.tw2.run) && (n.t2 = [e.tw2.best, e.tw2.run, e.tw2.boss || 0]),
+    e.dw && e.dw.some((s) => s) && (n.dw = e.dw),
     e.dv && e.dv.some((s) => s) && (n.dv = e.dv),
     (n.t = e.tut ? 1 : 0),
     e.tutStep && (n.ts = e.tutStep),
@@ -1244,5 +1246,7 @@ function e1(e) {
     dm: msParse(e.dm),
     dv: Array.isArray(e.dv) ? e.dv.map((s) => Number(s) || 0) : void 0,
     tw: Array.isArray(e.tw) ? { best: Number(e.tw[0]) || 0, run: Number(e.tw[1]) || 0, boss: Number(e.tw[2]) || 0 } : void 0,
+    tw2: Array.isArray(e.t2) ? { best: Number(e.t2[0]) || 0, run: Number(e.t2[1]) || 0, boss: Number(e.t2[2]) || 0 } : void 0,
+    dw: Array.isArray(e.dw) ? e.dw.map((s) => Number(s) || 0) : void 0,
   };
 }

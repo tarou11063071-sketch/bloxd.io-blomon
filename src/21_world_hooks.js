@@ -416,7 +416,7 @@ onPlayerJoin = (e) => {
   } else sc(e);
   {
     const n = String(p(() => api.getPlayerDbValue(e, "bromon_autoq")) || "");
-    (n === "rank" || n === "casual") &&
+    (n === "rank" || n === "casual" || n === "casual2") &&
       (p(() => api.setPlayerDbValue(e, "bromon_autoq", "")), ((T[e] || (T[e] = {})).autoQ = n));
   }
   ($n(e) && tu(e), ru(e));

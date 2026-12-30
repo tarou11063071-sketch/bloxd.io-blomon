@@ -157,6 +157,7 @@ function Gt(e) {
       "home",
       "battle",
       "cpu",
+      "double",
       "fri\
 end",
       "watch",
@@ -664,14 +665,21 @@ lass",
       "Moonstone Orb",
       "ひとりよう：ドラフト会議で チームを つくって トーナメント・リーグせんに ちょうせん！",
     ],
+    [
+      "double",
+      "ダブルバトル",
+      "Magenta Concrete",
+      "Gold Sword",
+      "2たい 対 2たいの バトル！ コンボを つかう 6だんかいの CPUや、フリーマッチ・フレンドと たいせん",
+    ],
   ].map((e, t) => ({
     key: e[0],
     label: e[1],
     xe: e[2],
     icon: e[3],
     a: e[4],
-    x0: t === 6 ? 0 : t === 7 ? 6 : (t % 3) * 4,
-    x1: t === 6 ? 5 : t === 7 ? 11 : (t % 3) * 4 + 3,
+    x0: (t % 3) * 4,
+    x1: (t % 3) * 4 + 3,
     y0: [6, 3, 0][Math.floor(t / 3)],
     y1: [6, 3, 0][Math.floor(t / 3)] + 2,
   })),
@@ -679,44 +687,26 @@ lass",
     const t = e.friendRoom || 1,
       n = Se[e.pid],
       o = n && n.mode === "private",
-      s = (a, r, i, c, f, u, h, m, y) => ({
-        key: a,
-        label: r,
-        xe: i,
-        x0: c,
-        x1: f,
-        y0: u,
-        y1: h,
-        a: m,
-        icon: y,
-      });
+      d = e.fdbl ? 1 : 0,
+      s = (a, r, i, c, f, u, m, y) => ({ key: a, label: r, xe: i, x0: c, x1: f, y0: u, y1: u + 2, a: m, icon: y });
     return [
-      s("room_m1", "−1", "Light Gray Concrete", 0, 2, 5, 8, "へやばんごうを 1 へらす"),
-      s(
-        "room_show",
-        `へや ${t}`,
-        "White Concrete",
-        3,
-        8,
-        5,
-        8,
-        "ともだちと おなじ ばんごうに してね",
-        "Moonstone Dagger",
-      ),
-      s("room_p1", "＋1", "Light Gray Concrete", 9, 11, 5, 8, "へやばんごうを 1 ふやす"),
-      s("room_m10", "−10", "Gray Concrete", 0, 2, 1, 4, "へやばんごうを 10 へらす"),
+      s("room_m1", "−1", "Light Gray Concrete", 0, 2, 6, "へやばんごうを 1 へらす"),
+      s("room_show", `へや ${t}`, "White Concrete", 3, 8, 6, "ともだちと おなじ ばんごうに してね", "Moonstone Dagger"),
+      s("room_p1", "＋1", "Light Gray Concrete", 9, 11, 6, "へやばんごうを 1 ふやす"),
+      s("room_m10", "−10", "Gray Concrete", 0, 2, 3, "へやばんごうを 10 へらす"),
       s(
         "room_go",
         o ? `へや ${n.room}で さがしています（やめる）` : `へや ${t}で さがす`,
         o ? "Yellow Concrete" : "Lime Concrete",
         3,
         8,
-        1,
-        4,
+        3,
         o ? "クリックで マッチングを やめる" : "この へやばんごうで あいてを まつ",
         "Iron Door",
       ),
-      s("room_p10", "＋10", "Gray Concrete", 9, 11, 1, 4, "へやばんごうを 10 ふやす"),
+      s("room_p10", "＋10", "Gray Concrete", 9, 11, 3, "へやばんごうを 10 ふやす"),
+      s("room_s", d ? "シングルバトル" : "シングルバトル（いま）", d ? "Light Gray Concrete" : "Lime Concrete", 0, 5, 0, "1たい 対 1たいの バトルに する（ともだちも おなじに してね）", "Iron Sword"),
+      s("room_d", d ? "ダブルバトル（いま）" : "ダブルバトル", d ? "Magenta Concrete" : "Light Gray Concrete", 6, 11, 0, "2たい 対 2たいの バトルに する（ともだちも おなじに してね）", "Gold Sword"),
     ];
   },
   watch: () => {
@@ -789,12 +779,27 @@ lass",
     a: `${e.a}（かち +${e.Mt * 3}コイン）`,
   })),
 };
+// ダブルバトルの がめん: CPU 6だんかい + フリーマッチ + フレンド
+li.double = li.cpu
+  .map((e, t) =>
+    Object.assign({}, e, {
+      label: "ダブル " + e.label,
+      y0: t < 3 ? 6 : 3,
+      y1: t < 3 ? 8 : 5,
+      a: ["たまに コンボを つかう。れんしゅうに ぴったり", "コンボを おぼえはじめた CPU", "コンボを しっかり つかってくる", "あいての うごきを よんで コンボを つかう", "まもる・いれかえも つかう つよい CPU", "さいきょう！ パーティに あわせた コンボで せめてくる"][t] + `（かち +${Ao[t].Mt * 3}コイン）`,
+    }),
+  )
+  .concat([
+    { key: "free2", label: "ダブル フリーマッチ", xe: "Light Blue Concrete", icon: "Gold Sword", x0: 0, x1: 5, y0: 0, y1: 2, a: "ほかの プレイヤーと ダブルバトル。ランクは かわらない" },
+    { key: "friend2", label: "ダブル フレンド", xe: "Lime Concrete", icon: "Moonstone Dagger", x0: 6, x1: 11, y0: 0, y1: 2, a: "へやばんごうを あわせて ともだちと ダブルバトル" },
+  ]);
 function _n(e) {
   const t = li[e.homeScreen] || li.M;
   return typeof t == "function" ? t(e) : t;
 }
 const Dc = {
   cpu: "battle",
+  double: "battle",
   friend: "battle",
   watch: "battle",
   rule: "battle",
@@ -885,7 +890,8 @@ function Ko(e) {
       m =
         u &&
         ((a.key === "rank" && u.mode === "rank") ||
-          (a.key === "free" && u.mode === "casual") ||
+          (a.key === "free" && u.mode === "casual" && !u.dbl) ||
+          (a.key === "free2" && u.mode === "casual" && u.dbl) ||
           (a.key === "friend" && u.mode === "private"))
           ? `${a.label}（さがしています…）`
           : a.label,
@@ -921,6 +927,7 @@ KeyG",
 ボックスで かえられるよ。",
     "トレーニングで わざや とくせいを かえてみよう！",
     "CPUバトルは 木から ムーンオーブまで 6だんかい。",
+    "ダブルバトルは 2たいの コンボが だいじ！ まもるも うまく つかおう。",
     "フレンドたいせんは おなじ へやばんごうを えらんでね。",
     "かんせんも できるよ。/watch で いちらん！",
   ];
@@ -1137,7 +1144,7 @@ function k1(e) {
       if (((t.homeReady = !0), (n.paint = {}), t.autoQ)) {
         const o = t.autoQ;
         ((t.autoQ = null),
-          p(() => zo(e, o)),
+          p(() => zo(e, o === "casual2" ? "casual" : o, 0, o === "casual2")),
           ee(
             e,
             Ba()

@@ -57,11 +57,18 @@ function drMakePool(n) {
 
 // ===================== 型(セット) =====================
 function drSetOf(m) {
-  return DR_SETS[m.key][m.si];
+  return drSt(m.key, m.si);
+}
+// si が 文字なら ダブル用の 型(DB_SETS の 番号)。DR_SETS と おなじ ならびに する
+function drSt(k, si) {
+  if (typeof si != "string") return DR_SETS[k][si];
+  const s = DB_SETS[si],
+    n = F[s[5].split(" ")[0]].name;
+  return [n, n, s[1], s[4], s[3], s[5], s[2]];
 }
 // 型は 候補が プールに ならんだ時点で ぜんぶ きまっている(dr.sets[種族] = 型の番号)。指名する人は その中身を みて えらぶ
 function drMon(key, si, side) {
-  const s = DR_SETS[key][si],
+  const s = drSt(key, si),
     m = i0(key, side, { sp: Cu(s[3]), nature: s[4], ability: s[2], moves: s[5].split(" "), item: s[6] });
   return ((m.setName = s[0]), (m.setTags = ""), m);
 }
@@ -74,7 +81,7 @@ function drSetInfo(e, m) {
   const s = drSetOf(m),
     ja = zs(e) === "ja";
   return {
-    set: ja ? s[0] : s[1],
+    set: ja ? s[0] : R(e, s[1]),
     ab: R(e, _e[s[2]] ? _e[s[2]].name : s[2]),
     item: ne[s[6]] ? R(e, ne[s[6]].name) : drT(e, "なし", "None"),
     ev: s[3],
@@ -95,7 +102,7 @@ const drBst = (k) => {
 };
 
 // ===================== 大会の作成 =====================
-function drNew(fi, size) {
+function drNew(fi, size, dbl) {
   const f = DR_FMT[fi],
     n = f.teams,
     sz = f.sizes.indexOf(size) >= 0 ? size : f.sizes[0],
@@ -124,7 +131,11 @@ function drNew(fi, size) {
     };
   dr.pool = drMakePool(drTotal(dr));
   dr.sets = {};
-  dr.pool.forEach((k) => (dr.sets[k] = drRnd(DR_SETS[k].length)));
+  dr.dbl = dbl ? 1 : 0;
+  dr.pool.forEach((k) => {
+    const l2 = dbl ? Object.keys(DB_SETS).filter((x) => DB_SETS[x][0] === k) : [];
+    dr.sets[k] = l2.length ? l2[drRnd(l2.length)] : drRnd(DR_SETS[k].length);
+  });
   return (drBeginRound(dr), dr);
 }
 function drBeginRound(dr) {
@@ -136,7 +147,7 @@ function drBeginRound(dr) {
 // CPU が 型の中身を みて つける 点数: 努力値の ふりかたが 種族値の とくいな 方向と あっているほど よい
 function drSetFit(k, si) {
   const b = j[k].base,
-    s = DR_SETS[k][si],
+    s = drSt(k, si),
     ev = {};
   String(s[3]).replace(/([HABCDS])(\d+)/g, (a, c, n) => (ev[c] = +n));
   const atk = (ev.A || 0) >= 32 && b.atk >= b.spa ? 1 : (ev.C || 0) >= 32 && b.spa >= b.atk ? 1 : 0,
@@ -299,20 +310,21 @@ function drSim(dr, m) {
   const A = dr.teams[m.a],
     B = dr.teams[m.b];
   let s = 0;
+  const N2 = dr.dbl ? 4 : 3;
   p(() => {
     const ma = drTeamMons(A, 0),
       mb = drTeamMons(B, 1),
-      a3 = ma.slice().sort((x, y) => Gr(y, mb) - Gr(x, mb)).slice(0, 3),
-      b3 = mb.slice().sort((x, y) => Gr(y, ma) - Gr(x, ma)).slice(0, 3);
-    for (const x of a3) s += Gr(x, b3) / 3;
-    for (const y of b3) s -= Gr(y, a3) / 3;
+      a3 = ma.slice().sort((x, y) => Gr(y, mb) - Gr(x, mb)).slice(0, N2),
+      b3 = mb.slice().sort((x, y) => Gr(y, ma) - Gr(x, ma)).slice(0, N2);
+    for (const x of a3) s += Gr(x, b3) / N2;
+    for (const y of b3) s -= Gr(y, a3) / N2;
     s /= 2;
   });
   isFinite(s) || (s = 0);
   const pa = 1 / (1 + Math.exp(-s * 1.3)),
     awin = Math.random() < pa,
     pw = awin ? pa : 1 - pa,
-    rem = Math.max(1, Math.min(3, 1 + Math.round((pw - 0.5) * 3 + Math.random() * 1.6)));
+    rem = Math.max(1, Math.min(N2, 1 + Math.round((pw - 0.5) * 3 + Math.random() * 1.6)));
   ((m.w = awin ? m.a : m.b), (m.ra = awin ? rem : 0), (m.rb = awin ? 0 : rem));
 }
 
@@ -413,6 +425,8 @@ function draftStart(e) {
     ty = DR_FMT[dr.f].type,
     late = ty === "tour" ? dr.si >= tot - 2 : ty === "lg2" ? dr.si >= 2 : dr.si >= 1,
     u = _r(e, null, drTeamMons(dr.teams[0], 0), drTeamMons(foe, 1), i);
+  // ダブル: 1かいせん 鉄 → 準決勝 ダイヤ → 決勝 ムーンオーブ くらいの つよさ
+  dr.dbl && (dInit(u), (u.dlv = !late ? 2 + (dr.si > 0 ? 1 : 0) : dr.si >= tot - 1 ? 5 : 4));
   ((u.level = late ? "strong" : "normal"),
     (u.plan = null),
     (u.Ft = "draft"),
@@ -423,7 +437,7 @@ function draftStart(e) {
     (i.b = u),
     (ie[e] = u),
     Ta(e, 0, i),
-    ee(e, drT(e, `ドラフトバトル：${drStg(e, drStageLabel(dr))}  vs ${foe.name}`, `Draft Battle: ${drStg(e, drStageLabel(dr))}  vs ${foe.en}`), { color: "#facc15" }));
+    ee(e, drT(e, `ドラフトバトル${dr.dbl ? "（ダブル）" : ""}：${drStg(e, drStageLabel(dr))}  vs ${foe.name}`, `Draft Battle${dr.dbl ? " (Doubles)" : ""}: ${drStg(e, drStageLabel(dr))}  vs ${foe.en}`), { color: "#facc15" }));
 }
 function drStageLabel(dr) {
   return drStageNames(dr)[dr.si] || "";

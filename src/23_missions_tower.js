@@ -199,15 +199,23 @@ function towerGear(team, f) {
     used[k] || ((m.item = k), (used[k] = 1));
   }
 }
-function towerData(e) {
-  return W(e).tw;
+// ダブルの タワー(T[pid].twD)の きろくは tw2 に べつで のこす
+function towerRec(e) {
+  const t = W(e);
+  return T[e] && T[e].twD ? t.tw2 : t.tw;
+}
+// ダブル: CPU の つよさ(0-5)と ランクの わく
+function towerDbl(f, cfg) {
+  const dl = cfg.boss ? (f <= 5 ? 3 : f <= 10 ? 4 : 5) : f <= 2 ? 1 : f <= 4 ? 2 : f <= 9 ? 3 : f <= 14 ? 4 : 5;
+  return Object.assign({}, cfg, { dl, ev: f > 2, id: cfg.boss ? "diamond" : f >= 6 ? "gold" : "iron" });
 }
 function towerStart(e) {
   const n = T[e],
     o = W(e);
   if (!n || !n.M || ie[e]) return;
   if (o.tut !== 1) return void ke(e, "チュートリアルが おわってから ちょうせんしてね", "#f87171");
-  const f = o.tw.run + 1,
+  const D2 = !!n.twD,
+    f = towerRec(e).run + 1,
     s = jt(o),
     r = Cr(s, "C");
   if (r) return void ke(e, `パーティが ルールに あっていません。${r}`, "#f87171");
@@ -215,21 +223,22 @@ function towerStart(e) {
   if (!i) return void ke(e, "いま バトル場が いっぱいです。すこし まってね", "#f87171");
   (Et(e, !0), _s(e, !0), Ws(i));
   const c = Za(o, 0),
-    cfg = towerCfg(f),
-    t = fc(cfg, c, "C");
-  (evoGear(t.team, cfg.boss ? 1 : f >= 6 ? 0.6 : f >= 3 ? 0.35 : 0), towerGear(t.team, f));
+    cfg = D2 ? towerDbl(f, towerCfg(f)) : towerCfg(f),
+    t = D2 ? dbTeam(cfg, c, "C") : fc(cfg, c, "C");
+  D2 ? f >= 3 && evoTeam(t.team, cfg, "C") : (evoGear(t.team, cfg.boss ? 1 : f >= 6 ? 0.6 : f >= 3 ? 0.35 : 0), towerGear(t.team, f));
   const u = _r(e, null, c, t.team, i);
+  D2 && (dInit(u), (u.dlv = cfg.dl), (u.combo = t.combo));
   ((u.level = cfg.ai),
     (u.plan = t.plan),
     (u.Ft = "tower"),
     (u.Xe = cfg.Xe),
     (u.pt = "C"),
-    (u.tower = { floor: f, boss: !!cfg.boss }),
+    (u.tower = { floor: f, boss: !!cfg.boss, dbl: D2 }),
     (u.names = [Ro(e), cfg.boss ? `タワーボス（${f}せんめ）` : `タワー ${f}せんめ`]),
     (i.b = u),
     (ie[e] = u),
     Ta(e, 0, i),
-    ee(e, cfg.boss ? `バトルタワー ${f}せんめ：タワーボスが あらわれた！` : `バトルタワー ${f}せんめ：じゅんび中...`, {
+    ee(e, (D2 ? "ダブルバトル " : "") + (cfg.boss ? `バトルタワー ${f}せんめ：タワーボスが あらわれた！` : `バトルタワー ${f}せんめ：じゅんび中...`), {
       color: "#facc15",
     }));
 }
@@ -241,7 +250,7 @@ function towerBattle(b) {
   const pid = b.pid,
     t = pid && Ft[pid];
   if (!t || !t.tw) return;
-  const tw = t.tw,
+  const tw = f.dbl ? t.tw2 : t.tw,
     win = b.Fe === 0;
   if (win) {
     tw.run = f.floor;
@@ -252,7 +261,7 @@ function towerBattle(b) {
     tw.run = 0;
     ke(pid, `バトルタワーに まけた...（さいこう ${tw.best}れんしょう）`, "#fca5a5");
   }
-  T[pid] && (T[pid].towerLast = { win, floor: f.floor, boss: f.boss });
+  T[pid] && (T[pid].towerLast = { win, floor: f.floor, boss: f.boss, dbl: f.dbl });
   p(() => achCheck(pid));
   p(() => $i(pid));
 }
@@ -277,13 +286,21 @@ function towerPendPass() {
 }
 function towerScreen(e, t, n) {
   const o = W(e),
-    tw = o.tw,
+    D2 = !!t.twD,
+    tw = towerRec(e),
     s = xs(n.P),
     f = tw.run + 1,
     cfg = towerCfg(f),
-    last = t.towerLast;
+    last = t.towerLast && !t.towerLast.dbl === !D2 ? t.towerLast : null;
   N(s, "bg", 3.75, 5, 17.6, 10.4, [14, 16, 40], -1);
-  B(s, "hd", 3.75, 9.55, [{ str: "バトルタワー", b: 1, c: "#facc15" }], 0.38);
+  B(s, "hd", 1.2, 9.55, [{ str: "バトルタワー", b: 1, c: "#facc15" }], 0.38);
+  for (const k of [0, 1]) {
+    const x = 6.7 + k * 3.2,
+      on = k === (D2 ? 1 : 0);
+    N(s, "m" + k, x, 9.52, 3, 0.72, on ? O.sel : n.hov === 412 + k ? O.cardHi : O.card, 1, 412 + k);
+    B(s, "mt" + k, x, 9.51, [{ str: k ? "ダブル" : "シングル", b: 1, c: on ? "#fff" : be }], 0.27);
+    ye(s, 412 + k, x - 1.5, x + 1.5, 9.16, 9.88);
+  }
   const row = (id, y, label, val, col) => {
     N(s, "c" + id, 3.75, y, 15.8, 0.95, O.move, 1);
     B(s, "k" + id, -0.6, y, [{ str: label, b: 1, c: be }], 0.26);
@@ -337,14 +354,18 @@ function towerScreen(e, t, n) {
   Cs(e, s);
 }
 function towerClick(e, o, s) {
-  const t = W(e);
   if (s === 300) return (ht(e, "home"), Gs(e), Fn(e));
   if (s === 410) {
     G(e, S.ok, 1.2);
     return towerStart(e);
   }
-  if (s === 411 && t.tw.run) {
-    ((t.tw.run = 0), ze(e), G(e, S.close, 1), ke(e, `リタイアした（さいこうれんしょう：${t.tw.best}）`, "#cbd5e1"), ht(e, "home"), Gs(e), Fn(e));
+  if (s === 412 || s === 413) {
+    ((T[e].twD = s - 412), G(e, S.cursor, 1.1));
+    return Si(e);
+  }
+  const tw = towerRec(e);
+  if (s === 411 && tw.run) {
+    ((tw.run = 0), ze(e), G(e, S.close, 1), ke(e, `リタイアした（さいこうれんしょう：${tw.best}）`, "#cbd5e1"), ht(e, "home"), Gs(e), Fn(e));
     return;
   }
   Si(e);
