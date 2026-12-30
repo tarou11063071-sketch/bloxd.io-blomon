@@ -40,8 +40,8 @@ const ja = {
   "タネを うえつけ、まいターン あいての HPを 1/8 すいとって かいふくする。":
     "Plants a seed that drains 1/8 of the foe's max HP every turn.",
   まもる: "Protect",
-  "そのターン あいての こうげきを うけない。れんぞくで つかうと しっぱいしやすい。":
-    "Blocks attacks this turn. Likely to fail if used in a row.",
+  "そのターン わざを ふせぐ。れんぞくで せいこう するたびに せいこうりつが 1/3 に なる。さいごに うごくと しっぱいする。":
+    "Blocks moves this turn. Each success in a row cuts the chance to 1/3. Fails if you move last.",
   フレアドライブ: "Flare Blitz",
   "ほのおを まとって とっしんする。あたえた ダメージの 1/3を じぶんも うける。10%で やけど。":
     "A fiery charge. The user takes 1/3 of the damage dealt. 10% burn.",
@@ -1795,8 +1795,8 @@ Current move: {0} ({1} {2})`,
   "あさひを あびて さいだいHPの はんぶんを かいふく。かいせいなら 2/3、ほかの てんきなら 1/4。":
     "Restores half of max HP with morning light. 2/3 in sun, 1/4 in other weather.",
   こらえる: "Endure",
-  "その ターンは どんな こうげきを うけても HPが 1 のこる。れんぞくで つかうと しっぱいしやすい。":
-    "Survives any attack this turn with at least 1 HP. Likely to fail if used in a row.",
+  "その ターンは どんな こうげきを うけても HPが 1 のこる。れんぞくで せいこう するたびに せいこうりつが 1/3 に なる。":
+    "Survives any attack this turn with at least 1 HP. Each success in a row cuts the chance to 1/3.",
   うたう: "Sing",
   "ここちよい うたで あいてを ねむらせる。": "A soothing song that puts the foe to sleep.",
   さいみんじゅつ: "Hypnosis",

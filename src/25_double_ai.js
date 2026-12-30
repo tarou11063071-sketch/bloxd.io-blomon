@@ -5,10 +5,10 @@
 // ・コンボ(DB_COMBO)の せんぱつ には m.cmb = ターンごとの わざ が つき、その わざに ボーナスが つく。
 // ・つよさ DB_LV: r=てきとうに うごく かくりつ / n=はんだんの ぶれ / s=コンボどおりに うごく かくりつ / k=よみの ふかさ(あいての うごきの パターン数) / sw=こうたいする
 const DB_LV = [
-  { r: 0.45, n: 0.45, s: 0.4, k: 1 },
-  { r: 0.15, n: 0.3, s: 0.65, k: 1 },
-  { r: 0.04, n: 0.18, s: 0.8, k: 1 },
-  { r: 0, n: 0.1, s: 0.9, k: 2, sw: 1 },
+  { r: 0.6, n: 0.6, s: 0.35, k: 1 },
+  { r: 0.3, n: 0.4, s: 0.6, k: 1 },
+  { r: 0.12, n: 0.25, s: 0.8, k: 1 },
+  { r: 0.03, n: 0.12, s: 0.9, k: 2, sw: 1 },
   { r: 0, n: 0.04, s: 1, k: 3, sw: 1 },
   { r: 0, n: 0.01, s: 1, k: 4, sw: 1 },
 ];
@@ -205,7 +205,7 @@ function dActs(e, m, lv) {
   }
   o.length || add(-1, null);
   if ((lv.sw || m.perish === 1) && !So(e, m))
-    for (const b2 of Lt(e, q)) o.push({ type: "switch", to: b2, m, u: -0.16 - Math.max(0, Hn(m)) * 0.08 + (b2.ability === "intimidate" ? 0.12 : 0) + (b2.ability === "hospitality" && y && y.hp < y.F * 0.8 ? 0.15 : 0) + (m.ability === "regenerator" && m.hp < m.F * 0.7 ? 0.15 : 0) });
+    for (const b2 of Lt(e, q)) o.push({ type: "switch", to: b2, m, u: -0.2 - Math.max(0, Hn(m)) * 0.08 + (b2.ability === "intimidate" ? 0.12 : 0) + (b2.ability === "hospitality" && y && y.hp < y.F * 0.8 ? 0.15 : 0) + (m.ability === "regenerator" && m.hp < m.F * 0.7 ? 0.15 : 0) });
   return o;
 }
 // 1ターンの シミュレーション。as = 4たいの こうどう。もどり値 = CPU(q=1)から みた ねうち
@@ -427,13 +427,15 @@ function dCpu(e, q, i) {
   for (const a of rnd[0])
     for (const c of rnd[1]) {
       if (a.type === "switch" && c.type === "switch" && a.to === c.to) continue;
+      // 2たいとも まもるのは たいてい そん(ほろびのうた・トリックルームなどの じかんかせぎは べつ)
       let v = 0,
         w = 0;
+      const dp = a.r && c.r && a.r.protect && c.r.protect && !act(e).some((x) => x.perish > 0) ? 0.3 : 0;
       for (const g2 of gs) {
         const as = [a, c].concat(g2[1]);
         ((v += g2[0] * dSim(e, as, D, q)), (w += g2[0]));
       }
-      v = v / w + Math.random() * lv.n + (sc[0] ? dScr(a.m || {}, a) : 0) + (sc[1] ? dScr(c.m || {}, c) : 0);
+      v = v / w - dp + Math.random() * lv.n + (sc[0] ? dScr(a.m || {}, a) : 0) + (sc[1] ? dScr(c.m || {}, c) : 0);
       v > bv && ((bv = v), (b2 = [a, c]));
     }
   return b2 ? b2.map(out) : ls.map((l2) => out(l2[0]));
@@ -499,14 +501,14 @@ function dPair1(a, b2) {
   if (boom) {
     const saf = He(boom.type, b2.G) === 0 || b2.ability === "telepathy" || (b2.ability === "sapsipper" && boom.type === "grass"),
       k = b2.moves.find((x) => F[x.id].protect);
-    saf ? put(0.85, boom.id, (hb || boom).id, [boom.id, boom.id], ["*", "*"]) : boom.selfKO && k && put(0.7, boom.id, k.id, [boom.id], [k.id, "*"]);
+    saf ? put(0.85, boom.id, (hb || b2.moves[0]).id, [boom.id, boom.id], ["*", "*"]) : boom.selfKO && k && put(0.7, boom.id, k.id, [boom.id], [k.id, "*"]);
   }
   // てんき
   const w = hr[a.ability];
   if (w) {
     const bz = w === "snow" && b2.moves.some((x) => F[x.id].snowSure),
       f = Vi[w] === b2.ability || (w === "sun" && b2.ability === "solarpower") || (w === "sand" && b2.ability === "sandforce") || (w === "snow" && b2.ability === "snowbody");
-    (f || bz || (hb && hb.type === Rt[w].boost)) && put(f ? 1 : 0.6, (dSpread(a) || a.moves[0]).id, bz ? "blizzard" : (sp || hb || F.protect).id, ["*", "*"], ["*", "*"]);
+    (f || bz || (hb && hb.type === Rt[w].boost)) && put(f ? 1 : 0.6, (dSpread(a) || a.moves[0]).id, bz ? "blizzard" : (sp || hb || b2.moves[0]).id, ["*", "*"], ["*", "*"]);
   }
   (a.ability === "stalker" || h("meanlook") || h("warppull")) && b2.moves.some((x) => x.id === "perishsong") && put(1, h("protect") ? "protect" : a.moves[0].id, "perishsong", ["*", "protect", "*", "protect"], ["perishsong", "protect", "*", "protect"]);
   return o;

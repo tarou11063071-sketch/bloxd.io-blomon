@@ -272,9 +272,9 @@ const DB_COMBO = `
 ねこだまし・ぜんたいこうげき|Fake Out + Spread|0|#fo|#sp||fakeout */* *
 ねこだまし・メガシンカ|Fake Out + Mega|1|#fo|#mg||fakeout */* *
 ねこだまし・コアかいほう|Fake Out + Core|2|#fo|#co||fakeout */* *
-いたずらごころ・トリックルーム|Prankster Trick Room|2|crnT crnI|#tb|tr|trickroom */protect *
+いたずらごころ・トリックルーム|Prankster Trick Room|2|crnT crnI|#tb|tr|trickroom */protect+* *
 トリックルーム・ふんか|Trick Room + Eruption|2|#tr|magQ|tr|trickroom */protect eruption
-トリックルーム・だいばくはつ|Trick Room + Explosion|2|cavT sgoX|#tb|tr|trickroom explosion/* protect
+トリックルーム・だいばくはつ|Trick Room + Explosion|2|cavT sgoX|#tb|tr|trickroom explosion/* protect+*
 トリックルーム・ゲンシカイキ|Trick Room + Primal|3|#tr|irgO|tr|trickroom */protect *
 トリックルーム・じしん|Trick Room + Earthquake|1|sgoT dgdT warT cavT|berQ irgE cavG||trickroom */* *
 トリックルーム・ジャイロボール|Trick Room + Gyro Ball|3|cavT warT sgoT fzoT sliT crnT skeT|dgdS dgdP|tr|trickroom */* *
@@ -396,7 +396,7 @@ const DB_COMBO = `
 メガシンカ・コアかいほう|Mega + Core|3|#mg|#co||* */* *
 せんせいわざ ラッシュ|Priority Rush|0|catH stkF pigR|reaL horM horP wolH wolB gorF knP||fakeout */* *
 みちづれ・ちょうはつ|Destiny Bond + Taunt|2|wraD fskH|swoT wolI stkF catF||taunt destinybond/* *
-たましいのきょうめい・だいばくはつ|Soul Resonance + Explosion|2|magX irgX frgX|irgX sgoX zomX fzoX|soul|explosion/protect explosion+selfdestruct
+たましいのきょうめい・だいばくはつ|Soul Resonance + Explosion|2|magX irgX frgX|irgX sgoX zomX fzoX|soul|explosion/protect+* explosion+selfdestruct
 トゲトゲ まもり|Contact Punisher|1|magW zomB|knK cowR ggdH irgT||burningbulwark+banefulbunker */* *
 おもてなし・はらだいこ|Hospitality + Belly Drum|3|pigF catF gorW|#bd|host|fakeout+followme+wideguard */bellydrum *
 ゲンシマグマ・ねっぷう|Primal Fire + Heat Wave|3|magO|hunH hunN tikH||magmastorm+eruption */heatwave heatwave

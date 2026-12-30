@@ -22,15 +22,23 @@ function run(file) {
   } });
   const ctx = { api, console, Math: M, JSON, Date, Object, Array, Map, Set };
   vm.createContext(ctx); vm.runInContext(src, ctx);
-  const errs = [];
+  const errs = []; let dcalls = 0, dtxt = '';
   const call = (f, ...a) => { try { return f(...a); } catch (e) { errs.push(String(e).slice(0, 200)); } };
   const tick = (n) => { for (let i = 0; i < n; i++) { clock += 50; call(ctx.tick); } };
   players.push('a', 'b'); call(ctx.onPlayerJoin, 'a'); call(ctx.onPlayerJoin, 'b'); tick(400);
   call(ctx.playerCommand, 'a', 'tutorial'); tick(300);
   for (let i = 0; i < 40; i++) { call(ctx.onPlayerSelectInventorySlot, 'a', i % 4); call(ctx.onPlayerPressedButton, 'a', 'bm_' + (i % 9)); tick(60); }
   call(ctx.onPlayerChat, 'b', 'こんにちは'); tick(100);
+  // ダブルバトル: どの クリック(ボタン・スロット・チャット)でも すすむ ように いろいろ おす
+  const dbl = log.length;
+  for (const lv of ['moon', 'iron']) {
+    call(ctx.playerCommand, 'b', 'double ' + lv); tick(200);
+    for (let i = 0; i < 70; i++) { call(ctx.onPlayerSelectInventorySlot, 'b', i % 4); call(ctx.onPlayerPressedButton, 'b', 'bm_' + (i % 9)); call(ctx.onPlayerChat, 'b', String(1 + (i % 4))); tick(50); }
+    tick(400);
+  }
+  dcalls = log.length - dbl; dtxt = log.slice(dbl).join(' ');
   call(ctx.onPlayerLeave, 'b', false); players.splice(1, 1); tick(200);
-  return { log, errs };
+  return { log, errs, dcalls, dtxt };
 }
 const a = run('dist_world_code.debug.js'), b = run('dist_world_code.js');
 let i = 0;
@@ -41,5 +49,7 @@ if (!same) console.log('first diff:\n  debug: ' + (a.log[i] || '').slice(0, 300)
 // 表示文字(日本語→英語の翻訳を通った文も含む)が たくさん出ていること
 const txt = a.log.filter((x) => /"str":"[^"]{12,}/.test(x)).length;
 console.log('calls with text:', txt, ' errors:', a.errs.length, b.errs.length);
-const ok = same && a.log.length > 1000 && txt > 100 && !a.errs.length && !b.errs.length;
+const dm = (a.dtxt.match(/Double|ダブル/g) || []).length;
+console.log('doubles calls:', a.dcalls, ' doubles words:', dm);
+const ok = same && a.dcalls > 3000 && dm > 0 && a.log.length > 1000 && txt > 100 && !a.errs.length && !b.errs.length;
 console.log(ok ? 'ALL PASSED' : 'FAILED'); process.exit(ok ? 0 : 1);

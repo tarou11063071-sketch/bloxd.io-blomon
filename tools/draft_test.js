@@ -222,7 +222,7 @@ const { j, F, ne, DR_SETS, DR_FMT } = t;
 const P = 'p1'; players.push(P); call(ctx.onPlayerJoin, P);
 const prof = t.W(P); prof.tut = 1; prof.lc = 1; prof.coins = 0; tick(300);
 if (t.ie[P]) { call(t.Xr, t.ie[P], true); } tick(100); prof.tut = 1; prof.tutStep = null;
-check(t.li.battle.some((x) => x.key === 'draft') && t.li.battle.length === 8, 'battle menu has the draft tile (8 tiles)');
+check(t.li.battle.some((x) => x.key === 'draft') && t.li.battle.length === 9 && t.li.battle.some((x) => x.key === 'double'), 'battle menu has the draft and double tiles (9 tiles)');
 check(t.li.battle.every((a, i) => t.li.battle.every((b, k) => i === k || a.x1 < b.x0 || b.x1 < a.x0 || a.y1 < b.y0 || b.y1 < a.y0)), 'battle tiles do not overlap');
 let maxMesh = 0;
 const shot = (label) => { tick(3); maxMesh = Math.max(maxMesh, t.mbCnt[P] || 0); check((t.mbCnt[P] || 0) > 5 && t.mbTotal() <= 400, `${label}: meshes ${t.mbCnt[P]}`); };

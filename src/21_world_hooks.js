@@ -229,7 +229,8 @@ facc15",
     for (const s of p(() => api.getPlayerIds()) || []) Gt(s);
     return !0;
   }
-  if (n[0] === "battle")
+  // /battle [つよさ] = シングル、/double [つよさ] = ダブル
+  if (n[0] === "battle" || n[0] === "double")
     return (
       Er(
         e,
@@ -238,6 +239,8 @@ facc15",
             n[1] ||
             "iron",
         ).id,
+        null,
+        n[0] === "double",
       ),
       !0
     );

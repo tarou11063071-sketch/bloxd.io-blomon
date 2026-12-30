@@ -89,13 +89,14 @@ for (const [mvId, st] of [['willowisp', 'brn'], ['toxic', 'psn'], ['thunderwave'
 { let [a, b] = reset(['tackle'], ['swordsdance']); const d0 = t.Vs(a, b, t.F.flamethrower, false, 100); a.item = 'wise'; const d1 = t.Vs(a, b, t.F.flamethrower, false, 100); it('wise', d1 > d0 * 1.05, `${d0}->${d1}`); }
 { // せんせいのつるぎ: 20%(遅いのに先に動いた回数)
   let n = 0;
-  for (let i = 0; i < 40; i++) { let [a, b] = reset(['tackle'], ['tackle']); a.item = 'quick'; a.Ie.spe = 1; b.Ie.spe = 999; turn(); ctx.__ord[0] === 0 && n++; }
-  it('quick', n >= 2 && n <= 18, `moved first ${n}/40 times while slower`);
+  let solo = 0; // CPU が こうたい・ひるみで うごかなかった ターンは かぞえない
+  for (let i = 0; i < 40; i++) { let [a, b] = reset(['tackle'], ['tackle']); a.item = 'quick'; a.Ie.spe = 1; b.Ie.spe = 999; turn(); ctx.__ord[0] === 0 && (ctx.__ord.length > 1 ? n++ : solo++); }
+  it('quick', n >= 2 && n <= 18, `moved first ${n}/40 times while slower (CPU did not move: ${solo})`);
 }
 { let n = 0; for (let i = 0; i < 60; i++) { let [a, b] = reset(['tackle'], ['tackle']); a.item = 'axe'; a.Ie.spe = 999; b.Ie.spe = 1; b.ie.acc = 0; const m = turn(); /ひるんで/.test(m) && n++; } it('axe', n >= 1 && n <= 16, `flinched ${n}/60`); }
 { let [a] = reset(['tackle'], ['swordsdance']); a.ie.acc = 6; a.item = 'coin'; a.hp = a.Ye = Math.floor(a.F / 2); const h = a.hp; turn(); it('coin', a.hp > h && /コイン/.test(ctx.__msg.join()), `hp ${h}->${a.hp}`); }
 { let [a, b] = reset(['swordsdance'], ['tackle']); b.Ie.atk = 1; a.item = 'mango'; a.hp = a.Ye = Math.floor(a.F / 4) - 1; turn(); it('mango', a.ie.spe === 1 && a.itemGone, `spe ${a.ie.spe}`); }
-{ let [a, b] = reset(['swordsdance'], ['flamethrower']); a.item = 'policy'; a.G = ['grass']; turn(); it('policy', a.ie.atk >= 2 && a.ie.spa === 2 && a.itemGone, `atk ${a.ie.atk} spa ${a.ie.spa}`); }
+{ let [a, b] = reset(['swordsdance'], ['flamethrower']); a.item = 'policy'; a.F = a.hp = a.Ye = 9999; a.G = ['grass']; const m = turn(); it('policy', a.ie.atk >= 2 && a.ie.spa === 2 && a.itemGone, `atk ${a.ie.atk} spa ${a.ie.spa} hp ${a.hp}/${a.F} ${m.slice(0, 200)}`); }
 for (const k of Object.keys(t.ne).filter((k) => t.ne[k].boostType)) {
   const ty = t.ne[k].boostType, m = Object.keys(t.F).find((x) => t.F[x].type === ty && t.F[x].g !== 'status' && t.F[x].$ >= 60 && !t.F[x].fixedDamage);
   let [a, b] = reset(['tackle'], ['swordsdance']); b.G = ['normal']; const d0 = t.Vs(a, b, t.F[m], false, 100); a.item = k; const d1 = t.Vs(a, b, t.F[m], false, 100);
@@ -144,7 +145,7 @@ check(!missing.length, 'every item tested ' + missing.join(','));
 
 // ================= 変化技 全部 =================
 {
-  const snap = () => JSON.stringify([bt.Q.map((m) => [m.hp, m.status, m.ie, m.Ee, m.Te, !!m.nt, m.drowsy, m.focus, !!m.ht, m.item, m.itemGone, m.ability, m.G, m.Ie, m.moves.map((x) => x.pp), m.destinyBond, m.St, m.enduring, m.salted, m.key]), bt.field, bt.He.map((h) => [h.rocks, h.spikes]), bt.ce, bt.trickRoom, bt.Q[0].key, bt.wish]);
+  const snap = () => JSON.stringify([bt.Q.map((m) => [m.hp, m.status, m.ie, m.Ee, m.Te, !!m.nt, m.drowsy, m.focus, !!m.ht, m.item, m.itemGone, m.ability, m.G, m.Ie, m.moves.map((x) => x.pp), m.destinyBond, m.St, m.enduring, m.salted, m.key]), bt.field, bt.He.map((h) => [h.rocks, h.spikes]), bt.ce && Object.assign({}, bt.ce, { own: bt.ce.own && bt.ce.own.key }), bt.trickRoom, bt.Q[0].key, bt.wish]);
   const bad = [], rows = [];
   const stat = Object.keys(t.F).filter((k) => t.F[k].g === 'status' && k !== 'struggle');
   for (const k of stat) {
