@@ -65,6 +65,8 @@ function Cn(e, t) {
 function An(e, t, n, o, s) {
   return t.hp <= 0 || t.status || Cn(t, n)
     ? !1
+    : o && o.q !== t.q && e.field[t.q].safe > 0
+      ? (s && M(e, `${H(t)}は しんぴのまもりに まもられている！`), !1)
     : t.ability === "ironbody" && o !== t && Math.random() < 0.5
       ? (se(e, t, "ironbody"), M(e, `${H(t)}は てつのからだで ${ns[n]}を ふせいだ！`), !1)
       : ((t.status = n),
@@ -95,7 +97,9 @@ function Pf(e, t) {
   const n = t.mon,
     o = e.Q[1 - t.q];
   n.ne = o;
-  const s = n.vt;
+  const s = n.vt,
+    pv = n.Ve; // れんぞくで まもった かいすう。まもる系が せいこう しなかったら(ちがう わざ・うごけない・しっぱい) 0に もどる
+  n.Ve = 0;
   ((n.vt = !1),
     n.Te > 0 &&
       t.ee !== n.Re &&
@@ -113,12 +117,12 @@ function Pf(e, t) {
     if (Math.random() < 0.2 || r.thaws)
       ((n.status = null), (e.pe = !0), M(e, `${H(n)}の こおりが とけた！`));
     else {
-      (U(e, a0(n), n, o), M(e, `${H(n)}は こおってしまって うごけない！`), (n.Ve = 0));
+      (U(e, a0(n), n, o), M(e, `${H(n)}は こおってしまって うごけない！`));
       return;
     }
   if (n.status === "slp") {
     if (((n.It -= n.ability === "earlybird" ? 2 : 1), n.It > 0)) {
-      (M(e, `${H(n)}は ぐうぐう ねむっている`), (n.Ve = 0));
+      M(e, `${H(n)}は ぐうぐう ねむっている`);
       return;
     }
     ((n.status = null), M(e, `${H(n)}は めを さました！`));
@@ -126,12 +130,11 @@ function Pf(e, t) {
   if (n.flinched) {
     (U(e, r0(n), n, o),
       M(e, `${H(n)}は ひるんで わざが だせない！`),
-      n.ability === "steadfast" && (se(e, n, "steadfast"), $e(e, n, { spe: 1 })),
-      (n.Ve = 0));
+      n.ability === "steadfast" && (se(e, n, "steadfast"), $e(e, n, { spe: 1 })));
     return;
   }
   if (n.status === "par" && Math.random() < 0.25) {
-    (M(e, `${H(n)}は からだが しびれて うごけない！`), (n.Ve = 0));
+    M(e, `${H(n)}は からだが しびれて うごけない！`);
     return;
   }
   if (n.Ee > 0 && r.g === "status") {
@@ -146,7 +149,7 @@ function Pf(e, t) {
       (n.vt = !0),
       (n.gn = t.ee),
       (n._e = t.ee >= 0 ? n.moves[t.ee].id : "struggle"),
-      (n.Ve = 0),
+      (n.vtg = t.tg),
       (e.pe = !0),
       M(e, `${H(n)}の ${r.name}！`, 16),
       U(e, Q.solarcharge, n, o),
@@ -169,39 +172,41 @@ function Pf(e, t) {
     (r.selfKO && (n._boom = !0),
     r.un && r.dn > 0 && M(e, `たおれた なかま ${r.dn}たいの たましいが ちからを かした！`),
     (n._e = t.ee >= 0 ? n.moves[t.ee].id : "struggle"),
-    !r.protect && !r.endure && (n.Ve = 0),
     r.destinyBond || (n.destinyBond = !1),
     (e.pe = !0),
     r.endure)
   ) {
-    const v = 1 / Math.pow(3, n.Ve);
-    if (t.isLast || Math.random() >= v) {
-      ((n.Ve = 0), M(e, "しかし うまく きまらなかった！"));
-      return;
-    }
+    if (!guardOk(t, pv)) return M(e, "しかし うまく きまらなかった！");
     ((n.enduring = !0),
-      n.Ve++,
+      (n.Ve = pv + 1),
       U(e, Q.protect, n, o),
       M(e, `${H(n)}は こらえる たいせいに はいった！`));
     return;
   }
   if (r.protect) {
-    const v = 1 / Math.pow(3, n.Ve);
-    if (t.isLast || Math.random() >= v) {
-      ((n.Ve = 0), M(e, "しかし うまく きまらなかった！"));
-      return;
-    }
-    ((n.St = !0), n.Ve++, U(e, Q.protect, n, o), M(e, `${H(n)}は まもりの たいせいに はいった！`));
+    if (!guardOk(t, pv)) return M(e, "しかし うまく きまらなかった！");
+    ((n.St = r.protect), (n.Ve = pv + 1), U(e, Q.protect, n, o), M(e, `${H(n)}は まもりの たいせいに はいった！`));
     return;
   }
+  n._pv = pv;
   if (r.Xt && n.jt > 0) {
     M(e, "しかし うまく きまらなかった！");
     return;
   }
-  PfB(e, t, n, o, r);
+  e.A ? dHit(e, t, n, o, r) : PfB(e, t, n, o, r);
+}
+// まもる・こらえるの せいこう はんてい(本家と おなじ): このターン さいごに うごくなら しっぱい。
+// れんぞくで せいこう させるたびに せいこうりつは 1/3 → 1/9 → 1/27 …(さいてい 1/729)
+function guardOk(t, pv) {
+  return !t.isLast && Math.random() < 1 / Math.pow(3, Math.min(6, pv));
+}
+// まもった あいてに あたらない わざ: ほえる・ふきとばし・くろいまなざし・なみだめ(本家で まもるを すりぬける わざ)と みかたを たすける わざ
+function skipGuard(r) {
+  return !!(r.phaze || r.meanLook || r.np || r.id === "tearfullook");
 }
 // 技の本体(ゴールドコートの はねかえしでも つかう: 使い手と あいてを いれかえて よぶ)
 function PfB(e, t, n, o, r) {
+  if (r.db && r.Y === "self") return dbSelf(e, t, n, o, r);
   if (r.Y === "self") {
     if (r.pivot && r.g === "status") {
       if (!Lt(e, n.q).length) {
@@ -250,12 +255,13 @@ function PfB(e, t, n, o, r) {
       return;
     }
     if (r.wish) {
-      const P = e.field[n.q];
-      if (P.wish) {
+      const P = e.field[n.q],
+        k = n.sl ? "wish2" : "wish"; // ねがいごとは 場の いち ごと(ダブルの みぎがわ = wish2)
+      if (P[k]) {
         M(e, "しかし うまく きまらなかった！");
         return;
       }
-      ((P.wish = { turns: 2, hp: Math.max(1, J(n.F / 2)), name: n.name }),
+      ((P[k] = { turns: 2, hp: Math.max(1, J(n.F / 2)), name: n.name }),
         U(e, Q[r.anim], n, o),
         M(e, `${H(n)}は ねがいごとを した！`));
       return;
@@ -296,7 +302,7 @@ function PfB(e, t, n, o, r) {
     }
     if (r.haze) {
       U(e, Q[r.anim], n, o);
-      for (const P of [n, o]) if (P) for (const _ in P.ie) P.ie[_] = 0;
+      for (const P of e.A ? act(e) : [n, o]) if (P) for (const _ in P.ie) P.ie[_] = 0;
       ((e.pe = !0), M(e, "すべての のうりょくの へんかが もとに もどった！"));
       return;
     }
@@ -335,6 +341,9 @@ function PfB(e, t, n, o, r) {
       for (const P in r.me) v[P] = r.me[P] * 2;
     }
     $e(e, n, v);
+    // とおぼえ: ダブルでは となりの みかたも あがる
+    const y = r.party && allyOf(e, n);
+    y && $e(e, y, v);
     return;
   }
   if (!o || o.hp <= 0) {
@@ -360,7 +369,7 @@ function PfB(e, t, n, o, r) {
       (e.pe = !0));
     return;
   }
-  if (r.defog) {
+  if (r.defog && !(o.St && o.q !== n.q)) {
     U(e, Q[r.anim], n, o);
     for (const P of [0, 1]) {
       const _ = e.He[P];
@@ -400,8 +409,11 @@ function PfB(e, t, n, o, r) {
     M(e, "しかし うまく きまらなかった！");
     return;
   }
-  if ((o.St && r.breakProtect && ((o.St = !1), M(e, `${H(o)}の まもりを やぶった！`)), o.St)) {
-    (U(e, Q.blocked, n, o), M(e, `${H(o)}は こうげきから みを まもった！`));
+  if (r.breakProtect && (o.St || (e.wg && o.q !== n.q && (e.wg[o.q] || e.qg[o.q])))) {
+    ((o.St = !1), o.q !== n.q && e.wg && (e.wg[o.q] = e.qg[o.q] = 0), M(e, `${H(o)}の まもりを やぶった！`));
+  }
+  if (o.St && !skipGuard(r)) {
+    (U(e, Q.blocked, n, o), M(e, `${H(o)}は こうげきから みを まもった！`), r.E && r.g !== "status" && dGuardHit(e, n, o));
     return;
   }
   if (r.sound && o.ability === "soundproof") {
@@ -430,11 +442,11 @@ dy" &&
         : ((o.flashFire = !0), M(e, `${H(o)}の ほのおの いりょくが あがった！`)));
     return;
   }
-  if (r.g === "status" && n.ability === "prankster" && o.G.indexOf("dark") >= 0 && !r.hazard) {
+  if (r.g === "status" && n.ability === "prankster" && o.G.indexOf("dark") >= 0 && !r.hazard && o.q !== n.q) {
     M(e, `${H(o)}には こうかが ないようだ...`);
     return;
   }
-  if (r.g === "status" && o.ability === "ironbody") {
+  if (r.g === "status" && o.ability === "ironbody" && o.q !== n.q) {
     (se(e, o, "ironbody"), M(e, `${H(o)}には こうかが ないようだ...`));
     return;
   }
@@ -457,7 +469,8 @@ dy" &&
           : n.ie.acc - o.ie.eva,
       );
     if (
-      (n.ability === "compoundeyes" && (v *= 1.3),
+      (e.grav > 0 && (v *= 5 / 3),
+      n.ability === "compoundeyes" && (v *= 1.3),
       n.ability === "hustle" && r.g === "physical" && (v *= 0.8),
       !(n.ability === "noguard" || o.ability === "noguard" || (r.snowSure && nn(e) === "snow")) &&
         Math.floor(Math.random() * 100) >= v)
@@ -467,6 +480,7 @@ dy" &&
     }
   }
   if (r.g === "status") {
+    if (r.db) return dbOne(e, t, n, o, r);
     if (r.spite) {
       const v = o.moves.find((_) => _.id === o._e);
       if (!v || v.pp <= 0) {
@@ -530,7 +544,7 @@ dy" &&
       return;
     }
     if (r.yawn) {
-      if (o.status || o.drowsy || Cn(o, "slp")) {
+      if (o.status || o.drowsy || Cn(o, "slp") || (e.field[o.q].safe > 0 && o.q !== n.q)) {
         M(e, "しかし うまく きまらなかった！");
         return;
       }
@@ -611,7 +625,7 @@ dy" &&
         M(e, "しかし うまく きまらなかった！");
         return;
       }
-      ((o.nt = { q: n.q }), U(e, Q[r.anim], n, o), M(e, `${H(o)}に タネを うえつけた！`));
+      ((o.nt = { q: n.q, s: n.sl || 0 }), U(e, Q[r.anim], n, o), M(e, `${H(o)}に タネを うえつけた！`));
     }
     return;
   }
@@ -655,7 +669,7 @@ dy" &&
     (n._afterFoe = o.Je),
     (n._lastOne = e.J[n.q].every((v) => v === n || v.hp <= 0)),
     (n._first = !o.Je),
-    (n._streak = r.g !== "status" && n.lastAtkTurn === e.turn - 1),
+    n.lastAtkTurn !== e.turn && (n._streak = r.g !== "status" && n.lastAtkTurn === e.turn - 1),
     r.g !== "status" && (n.lastAtkTurn = e.turn),
     (n._allyDown = e.J[n.q].some((v) => v !== n && v.hp <= 0)));
   const f = o.hp;
@@ -694,17 +708,17 @@ dy" &&
   if (
     (U(e, Q[r.anim], n, o, { V: !0, crit: C, eff: i, hits: h }),
     re(e, o),
-    C && (Sr(e, "きゅうしょ！", "#fb923c", 25), M(e, "きゅうしょに あたった！")),
+    C && (Sr(e, "きゅうしょ！", "#fb923c", 25), M(e, e.A ? `${H(o)}の きゅうしょに あたった！` : "きゅうしょに あたった！")),
     y && (se(e, o, "thickhide"), M(e, `${H(o)}は ぶあつい かわで きゅうしょを ふせいだ！`)),
     w && (o.enduring || se(e, o, "sturdy"), M(e, `${H(o)}は こうげきを こらえた！`)),
     d && (se(e, o, "undyingknight"), M(e, `${H(o)}は ふしの ちからで もちこたえた！`)),
     o._sashMsg && ((o._sashMsg = !1), xo(e, o), M(e, `${H(o)}は かたいダイヤで もちこたえた！`)),
     i > 1
-      ? (p(() => missionEff(e, n, o)), Sr(e, "こうかは ばつぐん！", "#f87171", 25), M(e, "こうかは ばつぐんだ！"))
-      : i < 1 && M(e, "こうかは いまひとつの ようだ"),
+      ? (p(() => missionEff(e, n, o)), Sr(e, "こうかは ばつぐん！", "#f87171", 25), M(e, e.A ? `${H(o)}に こうかは ばつぐんだ！` : "こうかは ばつぐんだ！"))
+      : i < 1 && M(e, e.A ? `${H(o)}に こうかは いまひとつの ようだ` : "こうかは いまひとつの ようだ"),
     r.ze && M(e, `${h}かい あたった！`),
     r.recharge && (n.Nt = !0),
-    u > 0 && (o.tookDmg = { amt: u, g: r.g, turn: e.turn }),
+    u > 0 && o.q !== n.q && (o.tookDmg = { amt: u, g: r.g, turn: e.turn, by: n }),
     r.bind &&
       u > 0 &&
       o.hp > 0 &&
@@ -733,6 +747,7 @@ dy" &&
         M(e, `${H(n)}は こがねのコインで すこし かいふくした！`)),
       he(n) === "lifeorb" &&
         n.hp > 0 &&
+        !(e.spl && e.spl.sf) &&
         ((n.hp -= Math.min(n.hp, Math.max(1, J(n.F / 10)))),
         xo(e, n),
         re(e, n),
@@ -811,8 +826,8 @@ dy" &&
       ((o.salted = !0), (e.pe = !0), M(e, `${H(o)}は しおづけに なった！`)),
     r.j && n.ability !== "sheerforce" && n.hp > 0)
   )
-    for (const v of r.j) v.self && Math.random() * 100 < v.N && $e(e, n, v.self);
-  if ((r.zt && n.hp > 0 && $e(e, n, r.zt), o.hp > 0 && r.j && n.ability !== "sheerforce" && o.ability !== "koutetsu"))
+    for (const v of r.j) v.self && !(e.spl && e.spl.sf) && Math.random() * 100 < v.N && $e(e, n, v.self);
+  if ((r.zt && n.hp > 0 && !(e.spl && e.spl.sf) && $e(e, n, r.zt), e.spl && (e.spl.sf = 1), o.hp > 0 && r.j && n.ability !== "sheerforce" && o.ability !== "koutetsu"))
     for (const v of r.j)
       v.self ||
         Math.random() * 100 >= v.N ||
@@ -840,7 +855,7 @@ dy" &&
     o.hp > 0 &&
       r.g === "physical" &&
       o.ability === "weakarmor" &&
-      (se(e, o, "weakarmor"), $e(e, o, { def: -1, spe: 2 })),
+      (se(e, o, "weakarmor"), $e(e, o, { def: -h, spe: 2 * h })),
     r.E &&
       n.hp > 0 &&
       !n.status &&
@@ -892,12 +907,12 @@ dy" &&
       `${H(o)}の こうげ\
 きが さいだいまで あがった！`,
     )),
-    o.hp > 0 && u > 0 && o.ability === "stamina" && (se(e, o, "stamina"), $e(e, o, { def: 1 })),
+    o.hp > 0 && u > 0 && o.ability === "stamina" && (se(e, o, "stamina"), $e(e, o, { def: h })),
     o.hp > 0 &&
       u > 0 &&
       o.ability === "rattled" &&
       (r.type === "dark" || r.type === "ghost") &&
-      (se(e, o, "rattled"), $e(e, o, { spe: 1 })),
+      (se(e, o, "rattled"), $e(e, o, { spe: h })),
     o.hp > 0 &&
       o.ability === "skittish" &&
       f > o.F / 2 &&
@@ -996,6 +1011,12 @@ const Co = {
     off: ["みかたの おいかぜが やんだ！", "あいての おいかぜが やんだ！"],
     short: "おいかぜ",
   },
+  safe: {
+    turns: 5,
+    on: ["みかたは しんぴの ベールに つつまれた！", "あいては しんぴの ベールに つつまれた！"],
+    off: ["みかたの しんぴのまもりが きえた！", "あいての しんぴのまもりが きえた！"],
+    short: "しんぴのまもり",
+  },
 };
 function Cf(e, t, n, o) {
   if (o.screen === "trick") {
@@ -1030,10 +1051,11 @@ function k0(e, t) {
 function Af(e) {
   for (const t of [0, 1]) {
     const n = e.field[t];
-    if (n.wish && --n.wish.turns <= 0) {
-      const o = n.wish,
-        s = e.Q[t];
-      ((n.wish = null),
+    for (const k of ["wish", "wish2"])
+    if (n[k] && --n[k].turns <= 0) {
+      const o = n[k],
+        s = e.A ? e.A[t][k === "wish" ? 0 : 1] : e.Q[t];
+      ((n[k] = null),
         s &&
           s.hp > 0 &&
           s.hp < s.F &&
@@ -1048,9 +1070,10 @@ function Af(e) {
   e.trickRoom > 0 &&
     --e.trickRoom <= 0 &&
     (M(e, "ゆがんだ じくうが もとに もどった！"), (e.pe = !0));
-  for (const t of e.Q)
+  e.grav > 0 && --e.grav <= 0 && (M(e, "じゅうりょくが もとに もどった！"), (e.pe = !0));
+  for (const t of act(e))
     if (!(!t || t.hp <= 0 || !t.bound)) {
-      if (e.Q[t.bound.by.q] !== t.bound.by || t.bound.by.hp <= 0) {
+      if (!onF(e, t.bound.by) || t.bound.by.hp <= 0) {
         t.bound = null;
         continue;
       }
@@ -1068,7 +1091,7 @@ function Af(e) {
       )
         return;
     }
-  for (const t of e.Q)
+  for (const t of act(e))
     !t || t.hp <= 0 || !t.drowsy || --t.drowsy > 0 || t.status || An(e, t, "slp", t.ne || t, !0);
 }
 function Mr(e) {
@@ -1081,11 +1104,12 @@ function Mr(e) {
     for (const i in Co) o[i] > 0 && r.push(`${Co[i].short}${o[i]}`);
     (s.rocks && r.push("ステロ"),
       s.spikes && r.push(`まきびし${s.spikes}`),
-      o.wish && r.push("ねがいごと"),
+      (o.wish || o.wish2) && r.push("ねがいごと"),
       r.length && t.push(`${a}：${r.join(" ")}`));
   }
   return (
     e.trickRoom > 0 && t.push(`トリックルーム${e.trickRoom}`),
+    e.grav > 0 && t.push(`じゅうりょく${e.grav}`),
     t.length
       ? {
           str:
@@ -1117,7 +1141,7 @@ function ot(e, t) {
     Xn(e.J[t.q]).length === 0 && !e.Me && ((e.Me = !0), (e.Fe = 1 - t.q)));
 }
 function Hf(e) {
-  const t = e.Q.slice().sort((o, s) => nt(s) - nt(o) || Math.random() - 0.5);
+  const t = act(e).slice().sort((o, s) => nt(s) - nt(o) || Math.random() - 0.5);
   evoHf(e);
   e.ce && --e.ce.turns <= 0 && ql(e);
   veilCheck(e);
@@ -1190,7 +1214,7 @@ slp" &&
     for (const o of t) {
       if (e.Me) return;
       if (o.hp <= 0 || !o.nt) continue;
-      const s = e.Q[o.nt.q];
+      const s = e.A ? e.A[o.nt.q][o.nt.s || 0] : e.Q[o.nt.q];
       if (!s || s.hp <= 0 || s.he) continue;
       const a = Math.min(o.hp, Math.max(1, J(o.F / 8)));
       ((o.hp -= a),
@@ -1245,7 +1269,7 @@ slp" &&
         (o.Te <= 0 || !s || s.pp <= 0) &&
           ((o.Te = 0), M(e, `${H(o)}の アンコールじょうたいが とけた！`), (e.pe = !0));
       }
-      w0(e, t, "orb");
+      (w0(e, t, "orb"), dEnd(e, t));
     }
   }
 }
@@ -1262,7 +1286,7 @@ function ha(e, t, n) {
     (n.type === "ice" && nn(e.bt) === "volcano")
   )
     return 0;
-  const s = !!n.alwaysCrit;
+  const s = !!n.alwaysCrit && t.ability !== "thickhide" && t.ability !== "kongou";
   let a = (Vs(e, t, n, s, 85) + Vs(e, t, n, s, 100)) / 2;
   return (
     n.ze && (a *= n.ze[0] === n.ze[1] ? n.ze[0] : 3.1),

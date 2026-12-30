@@ -116,7 +116,7 @@ const tickMain = (e) => {
       Gh(o),
       Vl(o, 24),
       Jl(o));
-    for (const a of o.Q)
+    for (const a of act(o))
       a &&
         (a.evoM && oe % 2 === 0 && p(() => evoUpd(o, a)),
         a.Se !== null && a.ne && !a.Sn && oa(a),
@@ -126,7 +126,7 @@ const tickMain = (e) => {
             ? (Pt(o, a.ot), (a.ot = null))
             : oe % 2 === 0 && De(a.ot, [a.X[0], a.X[1] + a.sp.I + 0.35, a.X[2]])));
     if ((o.oe === "select" || o.oe === "replace") && oe % 10 === 0)
-      for (const a of o.Q) !a || a.hp <= 0 || (a.Se === null && !Ur(o, a, a.M)) || Ct(a);
+      for (const a of act(o)) !a || a.hp <= 0 || (a.Se === null && !Ur(o, a, a.M)) || Ct(a);
     o.pe && oe % 3 === 0 && fn(o);
   }
 };
@@ -153,7 +153,7 @@ function Gh(e) {
       }
       t.born = oe;
     }
-  for (const t of e.Q)
+  for (const t of act(e))
     !t ||
       !t.ot ||
       oe - (t.seedBorn || 0) < bl ||
@@ -328,8 +328,9 @@ function Li(e, t) {
       if (
         o.oe === "preview" &&
         !o.ready[$] &&
-        /^[1-6]{3}$/.test(s) &&
-        new Set(s.split("")).size === 3 &&
+        /^[1-6]+$/.test(s) &&
+        s.length === selN(o) &&
+        new Set(s.split("")).size === s.length &&
         s.split("").every((a) => Number(a) <= o.J[$].length)
       )
         return (
@@ -339,6 +340,8 @@ function Li(e, t) {
         );
       if (/^[1-6]$/.test(s)) {
         const a = Number(s);
+        // ダブル: ねらう あいてを えらんでいる ときは 1=ひだり 2=みぎ 3=みかた 4=もどる
+        if (o.A && o.oe === "select" && o.tsel[$]) return (a <= 4 && dClick(o, 9 + a), !1);
         return (
           o.oe === "select" && a <= 4
             ? ((o.sels[$] = a - 1), _a(o, o.sels[$]))

@@ -50,7 +50,7 @@ function evoGo(e, m, ent) {
   M(e, v.t === "p" ? `${H(m)}は ゲンシカイキした！` : v.t === "c" ? `${H(m)}の コアが かいほうされた！` : `${H(m)}は メガシンカした！`);
   const o = m.F,
     c = evoPrev(m);
-  ((m.evo = v), (m.sp = c.sp), (m.name = v.name), (m.G = c.G), (m.ability = v.ab), (m.Ie = c.Ie));
+  ((m.evo = v), (m.ab0 = null), (m.sp = c.sp), (m.name = v.name), (m.G = c.G), (m.ability = v.ab), (m.Ie = c.Ie));
   ((m.F = m.Ie.hp), (m.hp = Math.max(1, Math.round((m.hp * m.F) / o))), (m.Ye = m.hp), (e.pe = !0));
   (U(e, evoAnim(m), m, m.ne), M(e, `${v.name}に なった！`), hr[m.ability] || se(e, m, m.ability), ent || g0(e, m));
 }
@@ -124,8 +124,10 @@ function evoPick(e, sel) {
 function evoAuto(e, t) {
   const v = evoOf(t);
   if ((v && v.t === "p" && !t.evo && t.hp > 0 && evoLeft(e, t.q, "p") && evoGo(e, t, 1), t.ability !== "fearspell")) return !1;
-  const o = e.Q[1 - t.q];
-  return (o && o.hp > 0 && (se(e, t, "fearspell"), $e(e, o, { spd: -1 }, !0)), !0);
+  const o = foesOf(e, t);
+  o.length && se(e, t, "fearspell");
+  for (const x of o) $e(e, x, { spd: -1 }, !0);
+  return !0;
 }
 // ターンのはじめ(Sf): 予約した/CPU の コア・メガを 発動
 function evoTurn(e) {
@@ -139,7 +141,7 @@ function evoTurn(e) {
 // コマンド画面の 覚醒ボタン(予約の ON/OFF)
 function evoTgl(e) {
   const m = e.Q[$];
-  if (e.oe !== "select" || e.choice[$] || !evoCan(e, m)) return;
+  if (e.oe !== "select" || e.choice[$] || !evoCan(e, m) || dPend(e, $, m)) return;
   const r = e.evoReq || (e.evoReq = [0, 0]);
   ((r[$] = !r[$]), (e.pe = !0), p(() => api.playSound(Ve(e), S.ui, 0.7, r[$] ? 2 : 1)));
   ft(e, [{ str: r[$] ? `${EVK[evoOf(m).t]}：わざを えらぶと ターンの はじめに へんしんする！` : `${EVK[evoOf(m).t]}を やめた`, style: { color: r[$] ? "#facc15" : "#cbd5e1" } }]);
@@ -148,7 +150,7 @@ function evoTgl(e) {
 // コマンド画面に ボタンを 描く(こうさんボタンの うえ)
 function evoBtn(s, e, q, hov) {
   const m = e.Q[q];
-  if (!evoCan(e, m)) return;
+  if (!evoCan(e, m) || dPend(e, q, m)) return;
   const on = e.evoReq && e.evoReq[q],
     v = evoOf(m),
     c = "#" + v.col.map((x) => ("0" + x.toString(16)).slice(-2)).join("");
@@ -160,7 +162,7 @@ function evoBtn(s, e, q, hov) {
 // てんき: げっしょく中は ムーンコアが まいターン 1/8 かいふく(ターン減算の まえ)
 function evoHf(e) {
   if (nn(e) !== "eclipse") return;
-  for (const o of e.Q)
+  for (const o of act(e))
     o && o.hp > 0 && o.hp < o.F && o.ability === "mooncore" &&
       ((o.hp = Math.min(o.F, o.hp + Math.max(1, J(o.F / 8)))), re(e, o), M(e, `${H(o)}は げっしょくの ちからで かいふくした！`));
 }
@@ -215,7 +217,7 @@ function evoMB(e, t, n, o, s, a) {
 function evoBlock(e, t, n, o, r) {
   if (r.type === "ice" && r.g !== "status" && nn(e) === "volcano")
     return (M(e, "かざんふんかの ねつで こおりわざは きえてしまった！"), !0);
-  if (r.g !== "status" || r.Y === "self") return !1;
+  if (r.g !== "status" || r.Y === "self" || o.q === n.q) return !1;
   if (o.ability === "koutetsu") return (se(e, o, "koutetsu"), M(e, `${H(o)}には こうかが ないようだ...`), !0);
   if (o.ability !== "goldcoat" || t.bnc) return !1;
   (se(e, o, "goldcoat"), M(e, `${H(o)}は ${r.name}を はねかえした！`));

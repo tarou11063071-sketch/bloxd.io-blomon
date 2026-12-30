@@ -438,6 +438,7 @@ switch",
   return { type: "move", ee: Math.random() < 0.5 ? x0(e, t) : M0(e, t) };
 }
 function Ar(e) {
+  // シングル用(ダブルは dRepl)
   const t = e.Q[0],
     n = e.J[1].filter((a) => !a.he && a !== e.Q[1]);
   if (e.level === "weak") return n.length ? n[Math.floor(Math.random() * n.length)] : null;
@@ -496,7 +497,8 @@ function C0(e) {
     e.Te > 0 && t.push("アンコール"),
     e.Ee > 0 && t.push("ちょうはつ"),
     e.vt && t.push("ひかりを ためている"),
-    e.bt && e.bt.Q[e.q] === e && So(e.bt, e) && t.push("にげられない"),
+    e.perish > 0 && t.push("ほろび" + e.perish),
+    e.bt && onF(e.bt, e) && So(e.bt, e) && t.push("にげられない"),
     t.join(" ")
   );
 }
@@ -595,6 +597,7 @@ ${t.name}  ${ga(e, $)}
   );
 }
 function Df(e) {
+  if (e.A) return dDf(e);
   const t = e.Q[$],
     n = e.Q[1 - $],
     o = [],
@@ -632,7 +635,7 @@ ${t.name} ${t.ability ? _e[t.ability].name : ""} ${ga(e, $)}${
 function If(e) {
   const t = [
     {
-      str: `せんしゅつ  ${e.orders[$].length}/${Ke}
+      str: `せんしゅつ  ${e.orders[$].length}/${selN(e)}
 `,
       style: { color: "#fcd34d", fontWeight: "bold" },
     },
@@ -660,7 +663,7 @@ function If(e) {
   }
   return (
     t.push({
-      str: `F ${e.orders[$].length >= Math.min(Ke, e.J[$].length) ? "せんしゅつ かんりょう！" : "あと " + (Math.min(Ke, e.J[$].length) - e.orders[$].length) + "たい えらぶと けってい できる（" + e.orders[$].length + "/" + Ke + "）"}
+      str: `F ${e.orders[$].length >= Math.min(selN(e), e.J[$].length) ? "せんしゅつ かんりょう！" : "あと " + (Math.min(selN(e), e.J[$].length) - e.orders[$].length) + "たい えらぶと けってい できる（" + e.orders[$].length + "/" + selN(e) + "）"}
 あいて：${e.J[1 - $].map((n, o) => o + 1 + n.name).join(" ")}
 ◎ゆうり ○ややゆうり －ごかく △ややふり ×ふり`,
       style: { color: "#94a3b8" },

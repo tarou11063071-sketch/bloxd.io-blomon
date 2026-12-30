@@ -62,9 +62,7 @@ function ks(e, t, n, o) {
       M(e, `まきびしが ${H(n)}を きずつけた！`),
       ot(e, n));
   }
-  (St(e, n),
-    g0(e, n),
-    o && n.hp > 0 && n.ability === "packbond" && (se(e, n, "packbond"), $e(e, n, { atk: 1 })));
+  (St(e, n), e.hold ? e.hold.push(n) : g0(e, n), o && n.hp > 0 && n.ability === "packbond" && (se(e, n, "packbond"), $e(e, n, { atk: 1 })));
 }
 function g0(e, t) {
   if (t.hp <= 0 || evoAuto(e, t)) return;
@@ -78,21 +76,22 @@ function g0(e, t) {
     return;
   }
   if (t.ability === "stalker") {
-    const s = e.Q[1 - t.q];
-    s &&
-      s.hp > 0 &&
-      (se(e, t, "stalker"), M(e, `${H(t)}が じっと みつめている... ${H(s)}は にげられない！`));
+    const s = foesOf(e, t);
+    s.length && se(e, t, "stalker");
+    for (const o of s) M(e, `${H(t)}が じっと みつめている... ${H(o)}は にげられない！`);
+    return;
+  }
+  if (t.ability === "hospitality") {
+    const s = allyOf(e, t);
+    s && s.hp < s.F && (se(e, t, "hospitality"), dHeal(e, s, 1 / 4), M(e, `${H(s)}は おもてなしを うけて かいふくした！`));
     return;
   }
   if (t.ability !== "intimidate") return;
-  const o = e.Q[1 - t.q];
-  if (!(!o || o.hp <= 0)) {
-    if ((se(e, t, "intimidate"), o.ability === "innerfocus" || o.ability === "oblivious")) {
-      (se(e, o, o.ability), M(e, `${H(o)}には いかくが きかない！`));
-      return;
-    }
-    $e(e, o, { atk: -1 }, !0);
-  }
+  const f = foesOf(e, t);
+  f.length && se(e, t, "intimidate");
+  for (const o of f)
+    if (o.ability === "innerfocus" || o.ability === "oblivious") (se(e, o, o.ability), M(e, `${H(o)}には いかくが きかない！`));
+    else $e(e, o, { atk: -1 }, !0);
 }
 function kf(e, t) {
   const n = e.Q[t];
@@ -112,6 +111,7 @@ function bf(e, t) {
   return t < 0 ? F.struggle : F[e.moves[t].id];
 }
 function Sf(e) {
+  if (e.A) return dSf(e);
   evoTurn(e);
   const t = [];
   for (let o = 0; o < 2; o++) {
@@ -152,6 +152,7 @@ function Sf(e) {
     if (s.mon.hp <= 0 || s.mon.he || e.Q[s.q] !== s.mon) continue;
     if (s.type === "recharge") {
       ((s.mon.Nt = !1),
+        (s.mon.Ve = 0),
         U(e, r0(s.mon), s.mon, s.mon.ne),
         M(e, `${H(s.mon)}は はんどうで うごけない！`),
         (s.mon.Je = !0));
@@ -181,7 +182,7 @@ function vf(e, t, n) {
   if (!o.length) return null;
   if (n && o.indexOf(n) >= 0) return n;
   if (t === 1 && !ta(e, 1)) {
-    const i = Ar(e);
+    const i = e.A ? dRepl(e, 1, [])[0] : Ar(e);
     if (i && o.indexOf(i) >= 0) return i;
   }
   const s = e.Q[1 - t];

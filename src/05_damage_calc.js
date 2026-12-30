@@ -55,7 +55,7 @@ function Vs(e, t, n, o, s, a) {
     fe > 0 && ((i = te(i, 1 + 0.3 * fe)), c(e, "soulresonance"));
   }
   e.ability === "moonguard" && r === "moon" && ((i = te(i, 1.33)), c(e, "moonguard"));
-  i = evoPw(e, t, n, i);
+  i = dPw(e, evoPw(e, t, n, i));
   const f = he(e),
     u = he(t);
   (f && ne[f].boostType === n.type && (i = te(i, 1.2)),
@@ -92,6 +92,7 @@ function Vs(e, t, n, o, s, a) {
     e.ability === "solarpower" && !h && r === "sun" && ((w = te(w, 1.3)), c(e, "solarpower")),
     Cl && (n.Pe || 0) > 0 && e.G.indexOf("normal") >= 0 && (i = te(i, 1.2)));
   let P = J(J((J((2 * C) / 5 + 2) * i * w) / x) / 50) + 2;
+  e._spm && (P = te(P, 0.75)); // ダブル: 2体いじょうに あたる 全体技
   (r && Rt[r].boost === n.type && (P = te(P, Rt[r].mul)),
     o && (P = J(P * (e.ability === "sniper" ? 2.25 : 1.5))));
   const _ = s === void 0 ? 85 + Math.floor(Math.random() * 16) : s;
@@ -122,7 +123,8 @@ ndead" &&
     le &&
       !o &&
       ((h && (le.reflect > 0 || le.veil > 0)) || (!h && (le.light > 0 || le.veil > 0))) &&
-      (P = te(P, 0.5)),
+      (P = te(P, t.bt.A ? 2732 / 4096 : 0.5)),
+    t.bt && t.bt.A && dGuard(t) && (P = te(P, 0.75)),
     f === "lifeorb" && (P = te(P, 1.3)),
     P < 1 && (P = 1),
     P

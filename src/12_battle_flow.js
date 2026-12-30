@@ -101,7 +101,7 @@ function Wh(e, t) {
           `${r + 1} ${i >= 0 ? "［" + (i + 1) + "］" : ""}${a.name}`,
         );
       }),
-      s(We, "fa-solid fa-check", `F せんしゅつ かんりょう（${e.orders[$].length}/${Ke}）`)),
+      s(We, "fa-solid fa-check", `F せんしゅつ かんりょう（${e.orders[$].length}/${selN(e)}）`)),
     o
   );
 }
@@ -240,14 +240,14 @@ function jf(e, t) {
     o = Sa(1 - t),
     s = Be(n, o),
     a = [s[2], 0, -s[0]],
-    r = g(g(n, D(s, -3.4)), g(D(a, 1.9), [0, 2.1, 0])),
-    i = g(g(r, D(s, 10)), [0, -0.95, 0]);
+    r = e.A ? g(g(n, D(s, -5.4)), g(D(a, 1.1), [0, 3.9, 0])) : g(g(n, D(s, -3.4)), g(D(a, 1.9), [0, 2.1, 0])),
+    i = g(g(r, D(s, 10)), [0, e.A ? -2.5 : -0.95, 0]);
   return Br(r, i, 2.4);
 }
 function R0(e, t) {
   if (!!e.namesHidden !== t) {
     e.namesHidden = t;
-    for (const n of e.Q)
+    for (const n of act(e))
       n &&
         n.Se !== null &&
         n.Se !== void 0 &&
@@ -710,8 +710,8 @@ function Yf(e, t, n, o) {
       "h2",
       4.4,
       8.25,
-      [{ str: `${Ke}たい えらんでください`, b: 1 }],
-      ae(R(ve(t, n), `${Ke}たい えらんでください`), 0.33, 13.5),
+      [{ str: t.A ? "4たい（さいしょの 2たいが せんぱつ）" : `${Ke}たい えらんでください`, b: 1 }],
+      ae(R(ve(t, n), t.A ? "4たい（さいしょの 2たいが せんぱつ）" : `${Ke}たい えらんでください`), 0.33, 13.5),
     ),
     N(e, "lg2", 4.4, 6.25, 4.88, 2.58, O.navy, 1),
     [
@@ -792,7 +792,7 @@ function Yf(e, t, n, o) {
       }));
   }
   const x = i.length,
-    NEED = Math.min(Ke, a.length),
+    NEED = Math.min(selN(t), a.length),
     C = x >= NEED;
   (N(e, "ok", h, 1.55, m, 1, c ? O.none : !C ? O.moveOff : o === We ? O.btnHi : O.btnOk, 1, We),
     B(
@@ -911,6 +911,7 @@ function G0(e, t, n, o) {
     E0(e, "mhH", o, -5, -1.75, 0.12, 0.24));
 }
 function Vf(e, t, n, o) {
+  if (t.A) return dVf(e, t, n, o);
   const s = t.Q[n],
     a = t.Q[1 - n],
     r = et(t, n),
@@ -1101,6 +1102,7 @@ function Jf(e, t) {
     n.length && B(e, "fi", -1.3, 8.7, n, 0.26));
 }
 function Qf(e, t, n, o) {
+  if (t.A) return dQf(e, t, n, o);
   const s = et(t, n),
     a = o === 4 || o === 5 ? s[o - 4] : s.find((r) => !r.he);
   (N0(e, t, n),

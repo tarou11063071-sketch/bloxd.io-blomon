@@ -210,7 +210,7 @@ function Kr(e) {
   mt(e, (o, s) =>
     p(() =>
       z(o, "middleTextTop", [
-        { str: `${n}　シングルバトル    `, style: { color: "#e2e8f0", fontWeight: "bold" } },
+        { str: `${n}　${e.A ? "ダブル" : "シングル"}バトル    `, style: { color: "#e2e8f0", fontWeight: "bold" } },
         Nt(
           "fa\
 -solid fa-stopwatch",
@@ -223,7 +223,7 @@ function Kr(e) {
         {
           str: e.ready[s]
             ? "あいてを まっています"
-            : `たいせん じゅんびちゅう  ${e.orders[s].length}/${Ke}`,
+            : `たいせん じゅんびちゅう  ${e.orders[s].length}/${selN(e)}`,
           style: { color: "#cbd5e1" },
         },
       ]),
@@ -340,9 +340,9 @@ function Yr(e, t) {
         { str: "けってい：", style: { color: "#4d8" } },
         {
           str:
-            e.orders[$].length === Ke
-              ? "この 3たいで バトルを はじめる"
-              : `あと ${Ke - e.orders[$].length}たい えらんでね（えらばないと パーティの うえから はいります）`,
+            e.orders[$].length === selN(e)
+              ? `この ${selN(e)}たいで バトルを はじめる`
+              : `あと ${selN(e) - e.orders[$].length}たい えらんでね（えらばないと パーティの うえから はいります）`,
           style: { color: "#fff" },
         },
       ]);
@@ -356,7 +356,7 @@ function wc(e, t) {
   if (t >= 0 && t < e.J[$].length) {
     const o = n.indexOf(t);
     if (o >= 0) n.splice(o, 1);
-    else if (n.length < Ke) n.push(t);
+    else if (n.length < selN(e)) n.push(t);
     else {
       p(() => api.playSound(Ve(e), S.cursor, 0.5, 0.6));
       return;
@@ -368,7 +368,7 @@ function wc(e, t) {
       (b(I(s), 0.5, l.we, l.ye, 25, 0.25, 0.6, 3), (e.Ut = { m: s, t: 0 }));
   } else if (t === We) {
     // 3たい(てもちが 3たい みまんなら ぜんいん)えらぶまで「けってい」できない
-    const need = Math.min(Ke, e.J[$].length);
+    const need = Math.min(selN(e), e.J[$].length);
     if (n.length < need) {
       (p(() => api.playSound(Ve(e), S.cursor, 0.5, 0.6)),
         ft(e, [
@@ -383,7 +383,7 @@ function wc(e, t) {
       Ds(e);
       return;
     }
-    for (let o = 0; o < e.J[$].length && n.length < Ke; o++) n.indexOf(o) < 0 && n.push(o);
+    for (let o = 0; o < e.J[$].length && n.length < selN(e); o++) n.indexOf(o) < 0 && n.push(o);
     if (
       ((e.ready[$] = !0), p(() => api.playSound(Ve(e), S.up, 0.7, 1.2)), e.ready[0] && e.ready[1])
     ) {
@@ -398,12 +398,12 @@ function Ds(e) {
   e.tut && p(() => Zo(e.pid, "picked"));
   for (const o of Ye(e)) {
     const s = e.orders[o];
-    for (let a = 0; a < e.J[o].length && s.length < Ke; a++) s.indexOf(a) < 0 && s.push(a);
+    for (let a = 0; a < e.J[o].length && s.length < selN(e); a++) s.indexOf(a) < 0 && s.push(a);
   }
   const t = rr(e),
-    n = e.pvp ? null : evoPick(e, Ou(e));
-  ((e.J[0] = e.orders[0].slice(0, Ke).map((o) => e.J[0][o])),
-    (e.J[1] = n || e.orders[1].slice(0, Ke).map((o) => e.J[1][o])));
+    n = e.pvp ? null : evoPick(e, e.A ? dPick(e) : Ou(e));
+  ((e.J[0] = e.orders[0].slice(0, selN(e)).map((o) => e.J[0][o])),
+    (e.J[1] = n || e.orders[1].slice(0, selN(e)).map((o) => e.J[1][o])));
   for (const o of t) (Da(o), (o.ne = null));
   (Lu(e), mt(e, (o) => p(() => Ms(o))), A(e, S.up, 0.8, 1.2), Nu(e));
 }
@@ -472,6 +472,7 @@ function Fu(e, t) {
   (Fo(e, t),
     p(() => ee(ve(e, t), "じかんぎれ！ じどうで えらびました。", { color: "#f87171" })),
     Tt(e, t, () => {
+      if (e.A) return e.oe === "select" ? dFu(e) : dFuR(e);
       if (e.oe === "select") {
         const n = Ss(e.Q[$]);
         ((e.sels[$] = n.length ? n[0] : 0), _a(e, n.length ? n[0] : -1));
@@ -518,6 +519,7 @@ function ju(e) {
   (Fo(e, 0), Fo(e, 1), (e.Zt = $ + 1), (e.Me = !0), (e.Fe = 1 - $), (e.oe = "anim"), Is(e));
 }
 function Nu(e) {
+  if (e.A) return dNu(e);
   const t = e.J[0][0],
     n = e.J[1][0];
   ((e.oe = "intro"),
@@ -544,7 +546,7 @@ function Gu(e) {
       (e.Jt = api.now()),
       (e.choice = [null, null]),
       Jn(e, 500));
-    for (const t of Ye(e)) Tt(e, t, () => Uu(e));
+    for (const t of Ye(e)) Tt(e, t, () => (e.A ? dUu(e) : Uu(e)));
     La(e);
   }
 }
@@ -580,7 +582,7 @@ function La(e) {
       fn(e);
       return;
     }
-    (e.pvp || (e.choice[1] = Tf(e)), (e.oe = "anim"), fn(e), Sf(e));
+    (e.pvp || (e.choice[1] = e.A ? dCpu(e) : Tf(e)), (e.oe = "anim"), fn(e), Sf(e));
   }
 }
 function Jr(e) {
@@ -627,6 +629,7 @@ function _a(e, t, n) {
       if (o.moves.every((i) => i.pp <= 0)) t = -1;
       else return a("その わざは もう PPが ない！");
   }
+  if (e.A) return dMv(e, t, n);
   (p(() => api.playSound(Ve(e), S.ui, 0.7, 1.4)),
     Fo(e, $),
     (e.choice[$] = { type: "move", ee: t, pivotTo: n || null, evo: !!(e.evoReq && e.evoReq[$]) }),
@@ -645,6 +648,7 @@ function Ea(e, t) {
   }
   if (e.oe === "replace") {
     if (!e.replNeed[$] || e.repl[$]) return;
+    if (e.A) return dPutR(e, n);
     (p(() => api.playSound(Ve(e), S.ui, 0.7, 1.4)), Fo(e, $), (e.repl[$] = n), Jr(e), Qr(e));
     return;
   }
@@ -659,6 +663,10 @@ function Ea(e, t) {
     ]),
       p(() => api.playSound(Ve(e), S.ui, 0.6, 0.5)));
     return;
+  }
+  if (e.A) {
+    if (dTaken(e, $, n)) return;
+    return dPut(e, { type: "switch", to: n });
   }
   (p(() => api.playSound(Ve(e), S.ui, 0.7, 1.4)),
     Fo(e, $),
@@ -676,8 +684,8 @@ function qu(e, t) {
     t[1] &&
       !e.pvp &&
       (e.bot
-        ? ((e.botRepl = Ar(e)), (e.botReplAt = api.now() + 2500 + Math.floor(Math.random() * 4500)))
-        : (e.repl[1] = Ar(e))));
+        ? ((e.botRepl = e.A ? dReplAll(e, 1, e.dn[1]) : Ar(e)), (e.botReplAt = api.now() + 2500 + Math.floor(Math.random() * 4500)))
+        : (e.repl[1] = e.A ? dReplAll(e, 1, e.dn[1]) : Ar(e))));
   let n = !1;
   for (const o of Ye(e))
     t[o] &&
@@ -715,7 +723,8 @@ function Qr(e) {
         return;
       }
     e.oe = "anim";
-    for (const t of [0, 1]) e.replNeed[t] && e.repl[t] && ks(e, t, e.repl[t], !0);
+    if (e.A) dSend(e);
+    else for (const t of [0, 1]) e.replNeed[t] && e.repl[t] && ks(e, t, e.repl[t], !0);
     fn(e);
   }
 }
@@ -734,6 +743,7 @@ function Wu(e) {
     ((e.Me = !0), (e.Fe = t[0] && t[1] ? -1 : t[0] ? 1 : 0), Is(e));
     return;
   }
+  if (e.A) return void (dQu(e) || Gu(e));
   const n = [0, 1].map((o) => e.Q[o].he);
   if (n[0] || n[1]) {
     qu(e, n);
@@ -807,7 +817,7 @@ function Is(e) {
     (e.oe = "end"),
     (e.clk[0].on = !1),
     (e.clk[1].on = !1));
-  const t = e.Q[e.Fe],
+  const t = e.A ? act(e).find((m) => m.q === e.Fe && m.hp > 0) : e.Q[e.Fe],
     n = Sc(e);
   (Je(e, () => Xt(e, 700)),
     e.ln && M(e, `しあい じかん ぎれ！ ${e.ln} で はんてい`, 50),

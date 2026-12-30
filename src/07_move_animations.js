@@ -1513,7 +1513,7 @@ function Xn(e) {
   return e.filter((t) => !t.he);
 }
 function et(e, t) {
-  return e.J[t].filter((n) => n !== e.Q[t]);
+  return e.J[t].filter((n) => (e.A ? e.A[t].indexOf(n) < 0 : n !== e.Q[t]));
 }
 function br(e, t, n) {
   const o = e.Q[t];
@@ -1536,8 +1536,10 @@ function br(e, t, n) {
       o.ability === "regenerator" &&
         o.hp > 0 &&
         ((o.hp = Math.min(o.F, o.hp + J(o.F / 3))), (o.Ye = o.hp)),
-      (o.flashFire = !1)),
-    (n.M = t === 0 ? [V.x + 0.5, V.y, V.z + 5.5] : [V.x + 0.5, V.y, V.z - 4.5]),
+      (o.flashFire = !1),
+      dReset(o)),
+    dReset(n),
+    (n.M = dPos(e, t)),
     (n.X = n.M.slice()));
   for (const a of e.J) for (const r of a) r.bt = e;
   ((n.ie = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0 }),
@@ -1561,6 +1563,7 @@ function br(e, t, n) {
     (n.Je = !1),
     (n.choiceLock = null),
     (e.Q[t] = n));
+  if (e.A) return void ((e.A[t][e.fs[t]] = n), (n.sl = e.fs[t]), (n.ne = dOpp(e, n)), (e.pe = !0));
   const s = e.Q[1 - t];
   ((n.ne = s || null), s && (s.ne = n), (e.pe = !0));
 }
@@ -1569,7 +1572,7 @@ function xn(e, t) {
 }
 function M(e, t, n) {
   xn(e, {
-    ue: n || Pl,
+    ue: n || (e.A ? 23 : Pl), // ダブルは 1ターンの メッセージが おおいので すこし みじかく
     start: () => {
       ((e.message = t),
         mt(e, (o, s) => {
@@ -4557,9 +4560,12 @@ for (const e in m0) {
 }
 function U(e, t, n, o, s) {
   let a = null;
+  // 全体技: 2体目からは かるい 命中演出だけ
+  if (e.spl && t === e.spl.an && e.spl.n++ > 0) t = dHitFx;
   xn(e, {
     ue: 1,
     start: function () {
+      e.A && o && o !== n && (n.ne = o); // ダブル: こうげきする あいての ほうを むく
       ((a = t({ b: e, yt: n, Y: o, Kt: s || { V: !0 } })), (this.ue = a.ue));
     },
     ve: (r) => {

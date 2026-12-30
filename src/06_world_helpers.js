@@ -333,6 +333,7 @@ function fs(e, t, n, o, s) {
     }));
 }
 function Jn(e, t) {
+  if (e.A) return dCam(e, t, 0);
   const n = e.Q[0],
     o = Be(n.M, e.Q[1].M),
     s = ct(o),
@@ -355,7 +356,7 @@ function camFrame(e, t, n, o, s) {
     u = Math.max(t.sp.I, n.sp.I),
     h = g(g(f, D(a, -(c * 0.5 + 4.2 + u * 0.6))), g(D(r, i * (c * 0.38 + 3.2)), [0, 3.6 + u * 0.5 + (s || 0), 0])),
     m = g(f, [0, 0.2 + (s || 0) * 0.35, 0]);
-  fs(e, camSafe(h, m, [t, n]), m, o === void 0 ? 380 : o);
+  fs(e, camSafe(h, m, e.A ? act(e) : [t, n]), m, o === void 0 ? 380 : o);
 }
 // 安全な最小距離: どのモブにも近づきすぎない(注視点から離す方向へ押し戻す)
 function camSafe(e, t, n) {
@@ -377,6 +378,7 @@ function camSafe(e, t, n) {
   return o;
 }
 function Xt(e, t) {
+  if (e.A) return dCam(e, t, 1);
   const n = Be(e.Q[0].M, e.Q[1].M),
     o = ct(n);
   fs(e, g(g(Zt(), D(o, -11)), [0, 4, 0]), Zt(), t, !0);
@@ -754,7 +756,7 @@ const Rt = {
   Gl = { sun: "fire", snow: "ice", sand: "rock", moon: "dark" },
   tn = [V.x + 3.5, V.y + 10, V.z - 17];
 function ds(e) {
-  return !!(e && e.Q && e.Q.some((t) => t && t.hp > 0 && pr.indexOf(t.ability) >= 0));
+  return !!(e && e.Q && act(e).some((t) => t && t.hp > 0 && pr.indexOf(t.ability) >= 0));
 }
 function nn(e) {
   return e && e.ce && !ds(e) ? e.ce.type : null;
@@ -776,6 +778,7 @@ function dr(e) {
 }
 const Ul = ["ironguard", "goldguard", "diamondguard"];
 function So(e, t) {
+  if (e.A) return dTrap(e, t);
   const n = e.Q[1 - t.q];
   return (
     t.ht && t.ht !== n && (t.ht = null),
@@ -799,8 +802,16 @@ function on(e, t) {
       $: o < 2 ? 200 : o < 5 ? 150 : o < 10 ? 100 : o < 17 ? 80 : o < 33 ? 40 : 20,
     });
   }
+  // ふくろだたき: じょうたいいじょうの ない げんきな なかま(じぶんも)が 1かいずつ こうげき
+  if (t.beat) {
+    const o = e.bt ? e.bt.J[e.q].filter((s) => s === e || (s.hp > 0 && !s.status)) : [e],
+      s = o.reduce((a, r) => a + r.sp.base.atk, 0) / o.length;
+    return Object.assign({}, t, { $: Math.floor(s / 10) + 5, ze: [o.length, o.length] });
+  }
   if (!t.weatherBall) return t;
-  const n = ms(e);
+  // 超天候(かざんふんか など)は もとになる てんき(Rt.v)で かんがえる(ないと タイプと 演出が なくて エラーに なる)
+  const w = ms(e),
+    n = w && (Rt[w].v || w);
   return n ? Object.assign({}, t, { type: Gl[n], $: 100, anim: "weatherball_" + n }) : t;
 }
 function mr(e, t, n) {

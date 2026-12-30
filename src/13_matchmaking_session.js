@@ -227,6 +227,7 @@ function J0(e, t, n) {
       return;
     }
     if (e.oe !== "select") return;
+    if (e.A && dClick(e, n)) return;
     const o = e.pivotSel || (e.pivotSel = [null, null]);
     if (n >= 0 && n < 4) {
       ((e.sels[$] = n), vs(e, n));
@@ -423,7 +424,7 @@ function _r(e, t, n, o, s) {
     saved2: t ? Z0(t) : null,
   };
 }
-function Er(e, t, n) {
+function Er(e, t, n, dbl) {
   if (ie[e]) {
     ee(e, "もう バトル中です。", { color: "#f87171" });
     return;
@@ -447,9 +448,10 @@ function Er(e, t, n) {
   }
   (Et(e, !0), _s(e, !0), Ws(i));
   const c = Za(o, 0),
-    f = fc(a.id, c, n);
-  (a.ev && tc(f.team, a.ai), evoTeam(f.team, a, n));
+    f = dbl ? dbTeam(a, c, n) : fc(a.id, c, n);
+  (a.ev && !dbl && tc(f.team, a.ai), evoTeam(f.team, a, n));
   const u = _r(e, null, c, f.team, i);
+  dbl && (dInit(u), (u.combo = f.combo || null));
   ((u.level = a.ai),
     (u.plan = f.plan),
     (u.Ft = a.id),
@@ -458,7 +460,7 @@ function Er(e, t, n) {
     (i.b = u),
     (ie[e] = u),
     Ta(e, 0, i),
-    ee(e, `バトルじゅんび中...（CPUの つよさ：${a.name}  ${qe[n].name}）`, { color: "#facc15" }));
+    ee(e, `${dbl ? "ダブルバトル " : ""}バトルじゅんび中...（CPUの つよさ：${a.name}  ${qe[n].name}）`, { color: "#facc15" }));
 }
 const ro = {
   W: "ランクマッチ",
@@ -467,7 +469,7 @@ const ro = {
 フリーマッチ",
   private: "フレンドたいせん",
 };
-function pu(e, t, n, o) {
+function pu(e, t, n, o, dbl) {
   const s = [W(e), W(t)],
     a = gt,
     r = Za(s[0], 0),
@@ -475,6 +477,7 @@ function pu(e, t, n, o) {
   for (const f of [e, t]) _s(f, !0);
   Ws(o);
   const c = _r(e, t, r, i, o);
+  dbl && dInit(c);
   ((c.mode = n),
     (c.pt = a),
     (c.names = [Ro(e), Ro(t)]),
@@ -491,7 +494,7 @@ function pu(e, t, n, o) {
     p(() =>
       ee(
         u,
-        `${ro[n]}：${c.names[h]}${m} と たいせん！ あ\
+        `${ro[n]}${dbl ? "（ダブルバトル）" : ""}：${c.names[h]}${m} と たいせん！ あ\
 なたは ${ls[f]}（${f === 0 ? "みなみ" : "きた"}がわ）  ${qe[a].name}`,
         { color: "#facc15" },
       ),
@@ -526,7 +529,7 @@ function mu(e) {
   return ec[Math.floor(Bn(e) / 3)][1];
 }
 const Se = {};
-function zo(e, t, n) {
+function zo(e, t, n, dbl) {
   if (ie[e]) {
     ke(e, "しあい中です", "#f87171");
     return;
@@ -543,8 +546,8 @@ function zo(e, t, n) {
     );
     return;
   }
-  (io(e), (Se[e] = { mode: t, room: n || 0, since: api.now(), rp: o.rp || 0, pt: s }));
-  const r = t === "private" ? `（へや ${n}）` : t === "rank" ? `（${_t(o.rp || 0)}）` : "";
+  (io(e), (Se[e] = { mode: t, room: n || 0, since: api.now(), rp: o.rp || 0, pt: s, dbl: dbl ? 1 : 0 }));
+  const r = t === "private" ? `（へや ${n}${dbl ? "・ダブル" : ""}）` : t === "rank" ? `（${_t(o.rp || 0)}）` : "";
   (ee(
     e,
     `${ro[t]}${r}の あいてを さがしています...（${qe[s].name}。やめるときは もういちど おす か /cancel）`,
@@ -574,6 +577,7 @@ function gu() {
           if (
             !f ||
             r.pt !== f.pt ||
+            r.dbl !== f.dbl ||
             (n ===
               "priva\
 te" &&
@@ -589,7 +593,7 @@ te" &&
             ((r.full = !0), (f.full = !0));
             break;
           }
-          (delete Se[a], delete Se[c], pu(a, c, n, u));
+          (delete Se[a], delete Se[c], pu(a, c, n, u, r.dbl));
           break;
         }
     }
